@@ -343,6 +343,19 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 .le-row .le-c{width:auto;flex:none}
 .le-row .icon-btn{width:36px;height:40px;font-size:16px;font-weight:700;color:var(--muted)}
 @media(max-width:520px){.le-row .le-c{max-width:110px}.le-row{gap:2px}.le-row .icon-btn{width:30px}}
+/* Agenda: eventos (verde tenue) y asambleas/juntas (ámbar tenue) */
+.ag{border-left:5px solid}
+.ag-ev{background:#f0f8f2;border-color:#cfe6d6;border-left-color:#5aa874}
+.ag-as{background:#fdf6e7;border-color:#f1dfb5;border-left-color:#e0a63c}
+[data-theme=dark] .ag-ev{background:#16281e;border-color:#24402f;border-left-color:#4f9a68}
+[data-theme=dark] .ag-as{background:#2c2414;border-color:#46391c;border-left-color:#c7902f}
+.ag-date{min-width:60px;text-align:center;border-radius:12px;padding:8px 6px;background:var(--surface)}
+.ag-ev .ag-date{color:#2f7d4f}.ag-as .ag-date{color:#a3620b}
+.ag-d{font-size:26px;font-weight:800;line-height:1}
+.ag-ev .ag-tag{background:#dcefe2;color:#2f7d4f}.ag-as .ag-tag{background:#f8e5bd;color:#8a530a}
+[data-theme=dark] .ag-ev .ag-tag{background:#20402c;color:#8fd4a6}[data-theme=dark] .ag-as .ag-tag{background:#4a3a17;color:#f0c46e}
+.ag-dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:0}
+.ag-dot.ag-ev{background:#5aa874}.ag-dot.ag-as{background:#e0a63c}
 /* ---------- Informe a vecinos: estructura común ---------- */
 .rp-paper{border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;background:#fff}
 .rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.45;padding:24px}
@@ -956,7 +969,7 @@ const Seed = {
         telefono: tel(), correo, password: 'demo123', rol: e.rol || 'vecino', cargo: e.cargo || '', foto: null,
         residentes: 1 + Math.floor(R() * 5), vehiculos: Array.from({ length: nv }, () => `${placa()} · ${pick(autos)}`), mascotas: pick(mascotas),
         emergencia: { nombre: pick(['Hermana', 'Hijo', 'Esposa', 'Esposo', 'Mamá', 'Papá']) + ' · ' + pick(['Lucía', 'Pedro', 'Carmen', 'José', 'Elena']), telefono: tel() },
-        telVisible: e.cargo ? true : R() < .55, aceptoReglamento: e.id !== 'u_ana', activo: true, alta: now - 400 * DAY,
+        telVisible: e.cargo ? true : R() < .55, ocultarApellido: !e.cargo && R() < .3, aceptoReglamento: e.id !== 'u_ana', activo: true, alta: now - 400 * DAY,
         estado: [34, 38].includes(i) ? 'pendiente' : 'activo', solicitud: i === 34 ? now - 26 * H : i === 38 ? now - 3 * H : now - 400 * DAY, sesiones: [], _free: [36, 39].includes(i),
       };
     });
@@ -965,7 +978,7 @@ const Seed = {
     usuarios.filter(u => u.estado === 'pendiente').forEach(u => { u.aceptoReglamento = false; u.telVisible = false; });
     ana.sesiones = [{ id: 'dev_ana_iphone', nombre: 'iPhone · Safari (Ana)', inicio: now - 60 * DAY, ultimo: now - 2 * H }, { id: 'dev_carlos', nombre: 'Android · Chrome (Carlos, esposo)', inicio: now - 50 * DAY, ultimo: now - 26 * H }, { id: 'dev_sofi', nombre: 'iPad · Safari (Sofía, hija)', inicio: now - 20 * DAY, ultimo: now - 4 * DAY }];
     usuarios.push({ id: 'u_plat', nombre: 'Mariana', apellidos: 'Ochoa Treviño', calle: null, numero: null, telefono: '3319876543', correo: 'plataforma@losencinos.mx', password: 'demo123', rol: 'plataforma', cargo: '', foto: null, residentes: 0, vehiculos: [], mascotas: '', emergencia: { nombre: '', telefono: '' }, telVisible: false, aceptoReglamento: true, activo: true, estado: 'activo', alta: now - 400 * DAY, sesiones: [] });
-    ana.telVisible = true; ana.residentes = 3; ana.mascotas = '1 perro (Canela)'; ana.vehiculos = ['JKT-482-B · Mazda CX-30 roja'];
+    ana.telVisible = true; ana.ocultarApellido = false; ana.residentes = 3; ana.mascotas = '1 perro (Canela)'; ana.vehiculos = ['JKT-482-B · Mazda CX-30 roja'];
 
     const config = {
       nombre: 'Privada Los Encinos', logo: null, direccion: 'Av. de los Encinos 1500, Zapopan, Jal.', telCaseta: '3312345678',
@@ -1087,6 +1100,7 @@ const Seed = {
       if (k === 2) add('Bacheo entrada Tabachines', 'Obras', 4800, 22, '🕳️');
     }
 
+    const gb = gastos.find(g => /Bacheo/.test(g.concepto)); if (gb) gb.reporteId = reportes[1].id;
     /* --- Encuestas, asambleas, eventos, etc. --- */
     const casasKeys = usuarios.map(U.casaKey);
     const votosCerrada = {}; casasKeys.slice(0, 31).forEach((k, i) => votosCerrada[k] = i % 5 === 0 ? 2 : (i % 3 === 0 ? 1 : 0));
@@ -1174,7 +1188,9 @@ const Seed = {
    LÓGICA DE NEGOCIO (cada módulo = futura tabla/servicio en el backend)
    ========================================================================== */
 const EST_RES = { apartada: ['Apartada · pendiente de pago', 'b-warn'], revision: ['En revisión', 'b-info'], confirmada: ['Confirmada', 'b-ok'], rechazada: ['Rechazada', 'b-danger'], expirada: ['Expirada', 'b-neutral'], cancelada: ['Cancelada', 'b-neutral'], finalizada: ['Finalizada', 'b-primary'] };
-const EST_REP = { recibido: ['Recibido', 'b-neutral'], revision: ['En revisión', 'b-info'], proceso: ['En proceso', 'b-warn'], resuelto: ['Resuelto', 'b-ok'], cerrado: ['Cerrado', 'b-primary'], rechazado: ['Rechazado', 'b-danger'] };
+const EST_REP = { abierto: ['Abierto', 'b-warn'], revision: ['En revisión', 'b-info'], cerrado: ['Cerrado', 'b-neutral'] };
+const RES_REP = { solucionado: ['Solucionado', 'b-ok'], no_solucionado: ['No solucionado', 'b-danger'] };
+const repBadge = r => r.estado === 'cerrado' && r.cierre ? `<span class="badge ${RES_REP[r.cierre.resultado][1]}">Cerrado · ${RES_REP[r.cierre.resultado][0]}</span>` : UI.badge(EST_REP, r.estado);
 const EST_PAGO = { revision: ['En revisión', 'b-info'], validado: ['Validado', 'b-ok'], rechazado: ['Rechazado', 'b-danger'] };
 const EST_MES = { pagado: ['Pagado', 'b-ok'], revision: ['En revisión', 'b-info'], pendiente: ['Pendiente', 'b-neutral'], vencido: ['Vencido', 'b-danger'], futuro: ['Por venir', 'b-neutral'] };
 const CATS_D = { bache: ['Bache', '🕳️'], luminaria: ['Luminaria sin luz', '💡'], cables: ['Cables expuestos', '⚡'], fuga: ['Fuga de agua', '💧'], basura: ['Basura', '🗑️'], jardineria: ['Jardinería', '🌳'], porton: ['Portón / acceso', '🚧'], seguridad: ['Seguridad', '🛡️'], ruido: ['Ruido', '🔊'], otro: ['Otro', '📌'] };
@@ -1199,7 +1215,7 @@ const DEF = {
     sugerencias: ['Áreas comunes', 'Seguridad', 'Mantenimiento', 'Finanzas', 'Convivencia', 'Otro'],
     telefonos: ['Privada', 'Emergencias', 'Servicios', 'Proveedores'],
     cargos: ['Presidente', 'Vicepresidente', 'Vicepresidenta', 'Secretario', 'Secretaria', 'Tesorero', 'Tesorera', 'Vocal de seguridad', 'Vocal de mantenimiento', 'Vocal de áreas comunes', 'Vocal de eventos'],
-    asambleas: ['Ordinaria', 'Extraordinaria'],
+    asambleas: ['Ordinaria', 'Extraordinaria', 'Junta de mesa directiva'],
   },
   reglas: { anunciosDias: 7, repMaxFotos: 3, repFotoObligatoria: true, repPublicoDefault: true, sugAnonimas: true, encOpciones: 'Sí\nNo\nMe abstengo', correoObligatorio: false },
 };
@@ -1211,6 +1227,9 @@ const Listas = {
     if (!c.presupuesto) c.presupuesto = { 'Vigilancia': 22000, 'Jardinería': 6500, 'Luz': 4500, 'Agua': 2000, 'Mantenimiento': 7000, 'Limpieza': 4000, 'Obras': 15000, 'Administración': 1000, 'Otros': 1000 };
     if (!Array.isArray(D().informes)) D().informes = [];
     if (!Array.isArray(c.mesa)) Mesa.migrar();
+    Reportes.migrar();
+    if (!c._junta) { if (!c.listas.asambleas.includes('Junta de mesa directiva')) c.listas.asambleas.push('Junta de mesa directiva'); c._junta = true; }
+    if (c.reglas.repAgente === undefined) { const vm = D().usuarios.find(u => /mantenimiento/i.test(u.cargo || '') && Store.ok(u)); c.reglas.repAgente = vm ? vm.id : ''; }
     D().anuncios.forEach(a => { if (!a.estado) { a.estado = 'aprobado'; a.aprobadoTs = a.aprobadoTs || a.fecha; } });
     D().terrazas.forEach(t => { if (!t.icono) t.icono = t.id === 't_asadores' ? '🔥' : '🏊'; if (t.activa === undefined) t.activa = true; if (t.limpiezaActiva === undefined) { t.limpiezaActiva = false; t.limpiezaMonto = 0; t.limpiezaProveedor = ''; } });
     this.apply();
@@ -1241,6 +1260,20 @@ const Mesa = {
     const porUid = {}; (Store.cfg.mesa || []).forEach(p => { if (p.uid) (porUid[p.uid] = porUid[p.uid] || []).push(p.cargo); });
     D().usuarios.forEach(u => { if (u.rol !== 'plataforma') u.cargo = (porUid[u.id] || []).join(' y '); });
   },
+};
+
+/* ---------------------------- Privacidad en el directorio ----------------------------
+   Cada vecino decide si muestra sus apellidos y su teléfono/WhatsApp.
+   Si tiene un cargo en la mesa directiva, sus datos completos son públicos mientras lo tenga.
+   El propio vecino, la mesa directiva y la administración siempre ven los datos completos. */
+const Priv = {
+  cargo(u) { return !!u && (Store.cfg.mesa || []).some(p => p.uid === u.id); },
+  completo(u) { return !!Auth.u && (u.id === Auth.u.id || Auth.staff || Auth.mgr); },
+  apellidos(u) { return this.cargo(u) || !u.ocultarApellido || this.completo(u); },
+  tel(u) { return this.cargo(u) || !!u.telVisible || this.completo(u); },
+  nombre(u) { return u ? (this.apellidos(u) ? U.name(u) : u.nombre) : '—'; },
+  iniciales(u) { if (this.apellidos(u)) return U.initials(u); const p = u.nombre.split(' '); return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase(); },
+  avatar(u, cls = '') { return `<div class="avatar ${cls}">${u.foto ? `<img src="${u.foto}" alt="">` : this.iniciales(u)}</div>`; },
 };
 
 /* ---------------------------- Reservas de terrazas ---------------------------- */
@@ -1356,32 +1389,88 @@ const Reservas = {
   proximas(uid) { const t = U.today(); return D().reservas.filter(r => (!uid || r.usuarioId === uid) && r.fecha >= t && this.ACTIVE.includes(r.estado)).sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)); },
 };
 
-/* ---------------------------- Reportes / incidencias ---------------------------- */
+/* ---------------------------- Reportes como tickets de soporte ----------------------------
+   Abierto → En revisión (cuando el agente lo abre) → Cerrado (solucionado o no solucionado).
+   Todos los reportes llegan al agente de soporte asignado en Administrar → Reportes. */
 const Reportes = {
   get: id => D().reportes.find(r => r.id === id),
   folio() { const y = U.today().slice(0, 4); const n = Math.max(0, ...D().reportes.filter(r => r.folio.startsWith(`REP-${y}-`)).map(r => +r.folio.split('-')[2])) + 1; return `REP-${y}-${U.pad(n)}`; },
-  abiertos() { return D().reportes.filter(r => ['recibido', 'revision', 'proceso'].includes(r.estado)); },
+  abiertos() { return D().reportes.filter(r => r.estado !== 'cerrado'); },
+  agente() { const id = (Store.cfg.reglas || {}).repAgente; const u = id && Store.user(id); return Store.ok(u) ? u : null; },
+  /* Agente de un ticket: el asignado a ese ticket o, si no tiene, el agente general */
+  agenteDe(r) { const u = r && r.agenteId && Store.user(r.agenteId); return Store.ok(u) ? u : this.agente(); },
+  esAgente() { return !!Auth.u && (this.agente() && this.agente().id === Auth.u.id || D().reportes.some(r => r.estado !== 'cerrado' && r.agenteId === Auth.u.id)); },
+  esAgenteDe(r) { const a = this.agenteDe(r); return !!a && !!Auth.u && a.id === Auth.u.id; },
+  /* Pueden atender (comentar y cerrar): el agente del ticket y siempre el Presidente */
+  atiende(r) { return this.esAgenteDe(r) || Auth.admin; },
+  mios() { return D().reportes.filter(r => this.esAgenteDe(r)); },
+  puedeVerBandeja() { return Auth.staff || this.esAgente(); },
   responsables() { return [...D().usuarios.filter(u => !['vecino', 'plataforma'].includes(u.rol) && u.cargo && Store.ok(u)).map(u => `Comité · ${u.cargo} (${u.nombre})`), ...D().telefonos.filter(t => t.categoria === 'Proveedores').map(t => t.nombre)]; },
+  gastos(id) { return D().gastos.filter(g => g.reporteId === id); },
   crear({ categoria, descripcion, ubicacion, prioridad, fotos, publico }) {
     if (Store.cfg.reglas.repFotoObligatoria && !fotos.length) throw new Error('La foto de evidencia es obligatoria.');
     if (!descripcion) throw new Error('Describe el problema.');
-    const now = Date.now(), u = Auth.u;
-    const r = { id: U.uid('rep'), folio: this.folio(), categoria, descripcion, ubicacion, prioridad, fotos, fotoDespues: null, estado: 'recibido', usuarioId: u.id, creado: now, publico, asignado: '', afectados: [], timeline: [{ ts: now, estado: 'recibido', texto: 'Reporte recibido.', por: u.id }] };
+    const now = Date.now(), u = Auth.u, ag = this.agente();
+    const r = { id: U.uid('rep'), agenteId: ag ? ag.id : '', folio: this.folio(), categoria, descripcion, ubicacion, prioridad, fotos, fotoDespues: null, estado: 'abierto', usuarioId: u.id, creado: now, publico, asignado: '', afectados: [],
+      timeline: [{ ts: now, estado: 'abierto', texto: `Reporte abierto y enviado a soporte${ag ? ` (${ag.nombre})` : ''}.`, por: u.id }] };
     D().reportes.unshift(r);
-    Notif.push('staff', 'Nuevo reporte ' + r.folio, `${CATS[categoria][0]} · ${ubicacion || U.casa(u)}`, '#/reportes');
+    Notif.push(ag ? ag.id : 'staff', 'Nuevo ticket ' + r.folio, `${CATS[categoria][0]} · ${ubicacion || U.casa(u)}`, '#/reportes');
     Store.save(); return r;
   },
-  actualizar(id, { estado, comentario, asignado, fotoDespues, publico }) {
-    const r = this.get(id); const ch = [];
-    if (estado && estado !== r.estado) { r.estado = estado; ch.push('Estado: ' + EST_REP[estado][0]); }
-    if (asignado !== undefined && asignado !== r.asignado) { r.asignado = asignado; ch.push('Responsable: ' + (asignado || 'sin asignar')); }
-    if (fotoDespues) { r.fotoDespues = fotoDespues; ch.push('Se agregó foto de “después”'); }
-    if (publico !== undefined) r.publico = publico;
-    if (!ch.length && !comentario) return false;
-    r.timeline.push({ ts: Date.now(), estado: r.estado, texto: [ch.join(' · '), comentario].filter(Boolean).join(' — '), por: Auth.u.id, foto: fotoDespues || null });
-    Notif.push(r.usuarioId, `Actualización de tu reporte ${r.folio}`, comentario || ch.join(' · '), '#/reportes');
-    Log.add('Actualizó reporte', `${r.folio} · ${ch.join(' · ') || 'Comentario'}`);
+  /* Al abrir el ticket quien lo atiende, pasa a "En revisión" aunque no escriba nada */
+  abrir(id) {
+    const r = this.get(id); if (!r || r.estado !== 'abierto' || !(this.esAgenteDe(r) || (!this.agenteDe(r) && Auth.admin))) return false;
+    r.estado = 'revision'; r.revisionTs = Date.now();
+    r.timeline.push({ ts: Date.now(), estado: 'revision', texto: 'Soporte está revisando el reporte.', por: Auth.u.id });
+    Notif.push(r.usuarioId, `Estamos revisando tu reporte ${r.folio}`, `${CATS[r.categoria][0]} · ${r.ubicacion || ''}`, '#/reportes');
+    Log.add('Abrió ticket', r.folio); Store.save(); return true;
+  },
+  reasignar(id, uid) {
+    const r = this.get(id), nuevo = uid && Store.user(uid), antes = this.agenteDe(r);
+    if (uid && !(Store.ok(nuevo) && nuevo.calle)) throw new Error('Elige un vecino registrado y autorizado.');
+    if ((antes ? antes.id : '') === (uid || '')) return false;
+    r.agenteId = uid || '';
+    r.timeline.push({ ts: Date.now(), estado: r.estado, texto: `Ticket reasignado a ${nuevo ? U.name(nuevo) : 'la mesa directiva'}${antes ? ` (antes: ${U.name(antes)})` : ''}.`, por: Auth.u.id });
+    if (nuevo && nuevo.id !== Auth.u.id) Notif.push(nuevo.id, 'Te reasignaron el ticket ' + r.folio, `${CATS[r.categoria] ? CATS[r.categoria][0] : ''} · ${r.ubicacion || ''}`, '#/reportes');
+    Log.add('Reasignó ticket', `${r.folio} → ${nuevo ? U.name(nuevo) : 'mesa directiva'}`); Store.save(); return true;
+  },
+  reasignarPendientes(desde, hacia) { const lst = D().reportes.filter(r => r.estado !== 'cerrado' && (this.agenteDe(r) ? this.agenteDe(r).id : '') === desde); lst.forEach(r => this.reasignar(r.id, hacia)); return lst.length; },
+  comentar(id, texto, proveedor) {
+    const r = this.get(id); if (!texto && proveedor === undefined) return false;
+    const partes = []; if (proveedor !== undefined && proveedor !== r.asignado) { r.asignado = proveedor; partes.push(`Atiende: ${proveedor || 'soporte'}`); }
+    if (texto) partes.push(texto); if (!partes.length) return false;
+    r.timeline.push({ ts: Date.now(), estado: r.estado, texto: partes.join(' — '), por: Auth.u.id });
+    Notif.push(r.usuarioId, `Novedades de tu reporte ${r.folio}`, partes.join(' — ').slice(0, 120), '#/reportes');
     Store.save(); return true;
+  },
+  cerrar(id, { resultado, comentario, fotos = [], proveedor }) {
+    const r = this.get(id);
+    if (!comentario) throw new Error(resultado === 'solucionado' ? 'Escribe la retroalimentación de lo que se hizo.' : 'Escribe por qué no se pudo solucionar.');
+    if (resultado === 'solucionado' && !fotos.length) throw new Error('Agrega al menos una foto de evidencia de la solución.');
+    if (fotos.length > 3) throw new Error('Máximo 3 fotos.');
+    if (proveedor !== undefined) r.asignado = proveedor;
+    const now = Date.now();
+    r.estado = 'cerrado'; r.cierre = { resultado, comentario, fotos, ts: now, por: Auth.u.id }; if (fotos[0]) r.fotoDespues = fotos[0];
+    r.timeline.push({ ts: now, estado: 'cerrado', resultado, texto: `${resultado === 'solucionado' ? 'Reporte solucionado' : 'Cerrado sin solución'}: ${comentario}`, por: Auth.u.id, fotos });
+    Notif.push(r.usuarioId, resultado === 'solucionado' ? `Tu reporte ${r.folio} fue solucionado ✅` : `Tu reporte ${r.folio} se cerró sin solución`, comentario.slice(0, 120), '#/reportes');
+    Log.add(resultado === 'solucionado' ? 'Cerró ticket como solucionado' : 'Cerró ticket sin solución', `${r.folio} · ${comentario}`);
+    Store.save();
+  },
+  /* Convierte reportes del esquema anterior (6 estados) al de tickets (3 estados) */
+  migrar() {
+    const m = { recibido: 'abierto', revision: 'revision', proceso: 'revision', resuelto: 'cerrado', cerrado: 'cerrado', rechazado: 'cerrado' };
+    D().reportes.forEach(r => {
+      r.timeline.forEach(t => {
+        if (['resuelto', 'rechazado'].includes(t.estado) || (t.estado === 'cerrado' && !t.resultado)) t.resultado = t.estado === 'rechazado' ? 'no_solucionado' : 'solucionado';
+        if (m[t.estado]) t.estado = m[t.estado];
+        if (t.foto && !t.fotos) t.fotos = [t.foto];
+      });
+      const viejo = r.estado;
+      if (!EST_REP[viejo] || (viejo === 'cerrado' && !r.cierre)) {
+        r.estado = m[viejo] || 'abierto';
+        if (r.estado === 'cerrado') { const fin = r.timeline.slice().reverse().find(t => t.resultado) || r.timeline[r.timeline.length - 1]; r.cierre = { resultado: viejo === 'rechazado' ? 'no_solucionado' : 'solucionado', comentario: fin.texto, fotos: r.fotoDespues ? [r.fotoDespues] : [], ts: fin.ts, por: fin.por }; }
+      }
+    });
   },
   afecta(id) { const r = this.get(id), uid = Auth.u.id; const i = r.afectados.indexOf(uid); i > -1 ? r.afectados.splice(i, 1) : r.afectados.push(uid); Store.save(); return i === -1; },
 };
@@ -1524,7 +1613,7 @@ const Registro = {
   },
   totalCasas() { return U.sum(Store.cfg.calles, c => c.numeros.length); },
   pendientes() { return D().usuarios.filter(u => u.estado === 'pendiente').sort((a, b) => a.solicitud - b.solicitud); },
-  solicitar({ calle, numero, nombre, apellidos, telefono, correo, password }) {
+  solicitar({ calle, numero, nombre, apellidos, telefono, correo, password, ocultarApellido = false, telVisible = false }) {
     if (!calle || !numero) throw new Error('Elige tu calle y número de casa.');
     if (!nombre || !apellidos) throw new Error('Escribe el nombre y apellidos del titular.');
     if (U.digits(telefono).length !== 10) throw new Error('El teléfono de contacto debe tener 10 dígitos.');
@@ -1535,7 +1624,7 @@ const Registro = {
     if (D().usuarios.some(u => this.ocupada(u) && U.digits(u.telefono) === U.digits(telefono))) throw new Error('Ese teléfono ya está registrado en otra cuenta.');
     if (correo && D().usuarios.some(u => this.ocupada(u) && U.norm(u.correo) === U.norm(correo))) throw new Error('Ese correo ya está registrado en otra cuenta.');
     const now = Date.now();
-    const u = { id: U.uid('u'), nombre, apellidos, calle, numero: +numero, telefono: U.digits(telefono), correo: correo || '', password, rol: 'vecino', cargo: '', foto: null, residentes: 1, vehiculos: [], mascotas: '', emergencia: { nombre: '', telefono: '' }, telVisible: false, aceptoReglamento: false, activo: true, estado: 'pendiente', solicitud: now, alta: now, sesiones: [] };
+    const u = { id: U.uid('u'), nombre, apellidos, calle, numero: +numero, telefono: U.digits(telefono), correo: correo || '', password, rol: 'vecino', cargo: '', foto: null, residentes: 1, vehiculos: [], mascotas: '', emergencia: { nombre: '', telefono: '' }, telVisible: !!telVisible, ocultarApellido: !!ocultarApellido, aceptoReglamento: false, activo: true, estado: 'pendiente', solicitud: now, alta: now, sesiones: [] };
     D().usuarios.push(u);
     Notif.push('mgr', 'Nueva solicitud de registro', `${U.casa(u)} · ${U.name(u)}`, '#/solicitudes');
     Store.save(); return u;
@@ -1570,7 +1659,7 @@ const NAV = [
   { id: 'cuotas', t: 'Cuotas', i: 'dollar' }, { id: 'noticias', t: 'Noticias y avisos', i: 'news', plat: true },
   { sec: 'Comunidad' },
   { id: 'anuncios', t: 'Anuncios de vecinos', i: 'megaphone', plat: true }, { id: 'directorio', t: 'Directorio', i: 'users', plat: true }, { id: 'reglamento', t: 'Reglamento', i: 'book', plat: true },
-  { id: 'finanzas', t: 'Transparencia', i: 'chart' }, { id: 'encuestas', t: 'Encuestas', i: 'vote' }, { id: 'asambleas', t: 'Asambleas', i: 'clipboard' }, { id: 'eventos', t: 'Eventos', i: 'star' },
+  { id: 'finanzas', t: 'Transparencia', i: 'chart' }, { id: 'encuestas', t: 'Encuestas', i: 'vote' }, { id: 'eventos', t: 'Eventos y asambleas', i: 'clipboard' },
   { id: 'visitas', t: 'Pase de visita', i: 'qr' }, { id: 'sugerencias', t: 'Buzón de sugerencias', i: 'inbox' }, { id: 'perdidos', t: 'Perdidos y encontrados', i: 'package' },
   { sec: 'Administración', need: () => Auth.staff || Auth.plat },
   { id: 'solicitudes', t: 'Solicitudes de registro', i: 'userplus', need: () => Auth.mgr, plat: true },
@@ -1677,13 +1766,14 @@ A.registro = () => {
     <div class="frow st"><div class="field"><label class="lbl req" for="rg_nom">Nombre(s) del titular</label><input type="text" id="rg_nom" autocomplete="given-name"></div><div class="field"><label class="lbl req" for="rg_ap">Apellidos</label><input type="text" id="rg_ap" autocomplete="family-name"></div></div>
     <div class="field"><label class="lbl req" for="rg_t">Teléfono de contacto</label><input type="tel" id="rg_t" inputmode="tel" placeholder="10 dígitos" autocomplete="tel"><span class="hint">Con este número también podrás entrar.</span></div>
     <div class="field"><label class="lbl ${Store.cfg.reglas.correoObligatorio ? 'req' : ''}" for="rg_e">Correo${Store.cfg.reglas.correoObligatorio ? '' : ' (opcional)'}</label><input type="email" id="rg_e" autocomplete="email"></div>
-    <div class="field"><label class="lbl req" for="rg_p">Contraseña</label><input type="password" id="rg_p" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>`,
+    <div class="field"><label class="lbl req" for="rg_p">Contraseña</label><input type="password" id="rg_p" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+    <div class="paybox"><div class="b small mb">Privacidad en el directorio de vecinos</div><label class="check"><input type="checkbox" id="rg_ap" checked><span>Mostrar mis apellidos</span></label><label class="check"><input type="checkbox" id="rg_tv"><span>Mostrar mi teléfono y WhatsApp</span></label><div class="hint">Tu calle y número siempre se muestran. Puedes cambiarlo después en tu perfil. Si algún día tienes un cargo en la mesa directiva, tus datos completos serán públicos mientras lo tengas.</div></div>`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="rg_go">Enviar solicitud</button>` });
   $('#rg_c', m).onchange = () => { const c = $('#rg_c').value, d = c ? Registro.disponibles(c) : [];
     $('#rg_n').disabled = !d.length; $('#rg_n').innerHTML = !c ? '<option value="">—</option>' : d.length ? `<option value="">Elige</option>${d.map(n => `<option value="${n}">#${n}</option>`).join('')}` : '<option value="">Sin casas libres</option>';
     const h = $('#rg_hint'); h.hidden = !c; h.textContent = c ? (d.length ? `En ${c} solo aparecen las casas que aún no tienen cuenta (${d.length} disponibles).` : `Todas las casas de ${c} ya tienen cuenta. Si es tu casa, contacta a la mesa directiva.`) : ''; };
   $('#rg_go', m).onclick = () => {
-    try { const u = Registro.solicitar({ calle: $('#rg_c').value, numero: $('#rg_n').value, nombre: $('#rg_nom').value.trim(), apellidos: $('#rg_ap').value.trim(), telefono: $('#rg_t').value, correo: $('#rg_e').value.trim(), password: $('#rg_p').value });
+    try { const u = Registro.solicitar({ calle: $('#rg_c').value, numero: $('#rg_n').value, nombre: $('#rg_nom').value.trim(), apellidos: $('#rg_ap').value.trim(), telefono: $('#rg_t').value, correo: $('#rg_e').value.trim(), password: $('#rg_p').value, ocultarApellido: !$('#rg_ap').checked, telVisible: $('#rg_tv').checked });
       m._close(); UI.modal({ title: 'Solicitud enviada', body: `<div class="center"><div class="ico-box" style="margin:0 auto 12px;width:64px;height:64px;font-size:30px">📨</div><p>Recibimos el registro de <b>${U.esc(U.casa(u))}</b> a nombre de <b>${U.esc(U.name(u))}</b>.</p><p class="small muted">La mesa directiva confirmará que vives ahí y activará tu cuenta. Podrás entrar con tu teléfono <b>${U.fTel(u.telefono)}</b> en cuanto esté autorizada.</p></div>`, footer: '<button class="btn btn-primary" data-close>Entendido</button>' }); }
     catch (e) { UI.toast(e.message, 'err'); }
   };
@@ -1710,7 +1800,7 @@ const cuotaCard = u => {
 const resItem = r => { const t = Reservas.terraza(r.terrazaId); const u = Store.user(r.usuarioId); const mine = r.usuarioId === Auth.u.id;
   return `<div class="item clickable" onclick="A.reserva('${r.id}')"><div class="ico-box" style="background:${t.color}22;color:${t.color}">${Reservas.icono(t)}</div><div class="grow"><div class="t ellip">${t.nombre}${(Auth.staff && !mine) ? ` · <span class="muted">${U.esc(u ? u.nombre + ' ' + u.apellidos.split(' ')[0] : '')}</span>` : ''}</div><div class="s">${U.fDateS(r.fecha)} · ${r.inicio}–${r.fin}${r.estado === 'apartada' ? ` · <span class="countdown" style="color:var(--warn)" data-vence="${r.vence}">${U.dur(r.vence - Date.now())}</span>` : ''}</div></div><span class="badge ${EST_RES[r.estado][1]}">${EST_RES[r.estado][0].split(' ·')[0]}</span></div>`; };
 const repItem = r => { const n = r.afectados.length;
-  return `<div class="item clickable" onclick="A.reporte('${r.id}')">${r.fotos[0] ? `<img class="thumb" style="width:54px;height:54px" src="${r.fotos[0].data}" alt="">` : `<div class="ico-box">${CATS[r.categoria][1]}</div>`}<div class="grow"><div class="t ellip">${CATS[r.categoria][1]} ${CATS[r.categoria][0]}</div><div class="s ellip">${r.folio} · ${U.esc(r.ubicacion || '')}</div><div class="s">${U.rel(r.creado)}${n ? ` · 🙋 ${n} afectado${n > 1 ? 's' : ''}` : ''}</div></div>${UI.badge(EST_REP, r.estado)}</div>`; };
+  return `<div class="item clickable" onclick="A.reporte('${r.id}')">${r.fotos[0] ? `<img class="thumb" style="width:54px;height:54px" src="${r.fotos[0].data}" alt="">` : `<div class="ico-box">${CATS[r.categoria][1]}</div>`}<div class="grow"><div class="t ellip">${CATS[r.categoria][1]} ${CATS[r.categoria][0]}</div><div class="s ellip">${r.folio} · ${U.esc(r.ubicacion || '')}</div><div class="s">${U.rel(r.creado)}${n ? ` · 🙋 ${n} afectado${n > 1 ? 's' : ''}` : ''}</div></div>${repBadge(r)}</div>`; };
 const newsItem = n => `<div class="item clickable" onclick="A.noticia('${n.id}')"><div class="ico-box" style="${n.urgente ? 'background:var(--danger-soft);color:var(--danger)' : ''}">${n.urgente ? '🚨' : n.fijada ? '📌' : '📰'}</div><div class="grow"><div class="t ellip">${U.esc(n.titulo)}</div><div class="s">${U.rel(n.fecha)} · ${NCATS[n.categoria][0]}</div></div>${n.enterados.includes(Auth.u.id) ? '' : '<span class="badge b-info">Nuevo</span>'}</div>`;
 const quick = [['reservas', 'Reservar terraza', 'calendar', 'A.nuevaReserva()', '#6a4fa3'], ['reportes', 'Reportar un problema', 'camera', 'A.nuevoReporte()', '#e0592f'], ['cuotas', 'Pagar cuota', 'dollar', 'A.pagar()', '#2f7d5b'], ['visitas', 'Pase de visita', 'qr', '', '#3d5fc4'], ['anuncios', 'Anuncios', 'megaphone', '', '#c2367a'], ['reglamento', 'Reglamento', 'book', '', '#a5650a']];
 const heroHTML = (u, extra = '') => `<div class="card hero mb"><div class="small muted">${U.fDateL(U.today())}</div><h2 style="margin:4px 0 2px;font-size:24px">Hola, ${U.esc(u.nombre.split(' ')[0])} 👋</h2><div class="muted">${U.esc(U.casa(u))}${u.cargo ? ' · ' + U.esc(u.cargo) : ''} · ${U.esc(Store.cfg.nombre)}</div>${extra ? `<div>${extra}</div>` : ''}</div>`;
@@ -1728,6 +1818,7 @@ function inicioVecino(el) {
   el.innerHTML = heroHTML(u, ev ? `<a class="pill" href="#/eventos">${ev.emoji || '🎉'} ${U.esc(ev.titulo)}, ${U.fDate(ev.fecha, { day: 'numeric', month: 'short' })}</a>` : '') + `
     ${urg.map(n => `<div class="alert alert-danger mb clickable" onclick="A.noticia('${n.id}')">${ic('alert')}<div><b>${U.esc(n.titulo)}</b><div class="small">Toca para leer el aviso urgente</div></div></div>`).join('')}
     <div class="card mb ${cuotaCls(u)}">${cuotaCard(u)}</div>
+    ${Reportes.esAgente() ? (() => { const mm = Reportes.mios(), ab = mm.filter(x => x.estado === 'abierto').length, rv = mm.filter(x => x.estado === 'revision').length; return `<div class="card mb clickable" onclick="S.repTab='bandeja';S.repF.estado='';location.hash='#/reportes'" style="border-color:var(--primary)"><div class="row between"><div><div class="small muted">Soporte · tickets asignados a ti</div><div class="b" style="font-size:20px">${ab} abiertos · ${rv} en revisión</div></div><span class="btn btn-primary btn-sm">Ver tickets</span></div></div>`; })() : ''}
     <div class="tiles mb">${quick.map(([r, t, i, fn, c]) => `<a class="tile" href="#/${r}" ${fn ? `onclick="setTimeout(()=>${fn},60)"` : ''}>${ic(i)}<span>${t}</span></a>`).join('')}</div>
     <div class="grid g2 mb">
       <div class="card"><div class="card-h"><h3>${ic('calendar')} Mis próximas reservas</h3><a class="small" href="#/reservas">Ver todas</a></div>${prox.length ? `<div class="list">${prox.map(resItem).join('')}</div>` : UI.empty('No tienes reservas próximas', 'calendar') + `<button class="btn btn-soft btn-block" onclick="A.nuevaReserva()">Reservar una terraza</button>`}</div>
@@ -1941,27 +2032,32 @@ A.resEntrega = id => {
 
 /* ------------------------------ Reportes ------------------------------ */
 Views.reportes = el => {
-  const tabs = [['publicos', 'Públicos'], ['mios', 'Mis reportes']]; if (Auth.staff) tabs.push(['bandeja', 'Bandeja admin']);
-  if (!tabs.some(t => t[0] === S.repTab)) S.repTab = 'publicos';
-  let h = `<div class="page-h"><div><h2>Reportes e incidencias</h2><p>Levanta reportes con foto y da seguimiento.</p></div><button class="btn btn-primary only-d" onclick="A.nuevoReporte()">${ic('camera')} Nuevo reporte</button></div>` + UI.tabs(tabs, S.repTab, "A.tab.bind(null,'repTab')");
+  const ag = Reportes.agente(), bandeja = Reportes.puedeVerBandeja();
+  const tabs = [['publicos', 'Públicos'], ['mios', 'Mis reportes']]; if (bandeja) tabs.push(['bandeja', Reportes.esAgente() ? 'Mis tickets' : 'Bandeja de tickets']);
+  if (!tabs.some(t => t[0] === S.repTab)) S.repTab = Reportes.esAgente() ? 'bandeja' : 'publicos';
+  const verTodos = Auth.staff;
+  let h = `<div class="page-h"><div><h2>Reportes e incidencias</h2><p>Cada reporte se convierte en un ticket que atiende ${ag ? `<b>${U.esc(Priv.nombre(ag))}</b>, de soporte` : 'la mesa directiva'}.</p></div><button class="btn btn-primary only-d" onclick="A.nuevoReporte()">${ic('camera')} Nuevo reporte</button></div>` + UI.tabs(tabs, S.repTab, "A.tab.bind(null,'repTab')");
   let list;
   if (S.repTab === 'mios') list = D().reportes.filter(r => r.usuarioId === Auth.u.id);
-  else if (S.repTab === 'publicos') list = D().reportes.filter(r => r.publico && r.estado !== 'rechazado');
+  else if (S.repTab === 'publicos') list = D().reportes.filter(r => r.publico);
   else {
-    const f = S.repF;
-    h += `<div class="card mb"><div class="grid g4" style="gap:10px"><div class="search" style="grid-column:1/-1">${ic('search')}<input type="search" id="rf_q" placeholder="Buscar folio, descripción o ubicación" value="${U.esc(f.q)}"></div>
-      <select id="rf_e"><option value="">Todos los estados</option>${Object.entries(EST_REP).map(([k, v]) => `<option value="${k}" ${f.estado === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
+    const base = verTodos ? D().reportes : Reportes.mios();
+    const f = S.repF, cnt = k => base.filter(r => k === 'solucionado' || k === 'no_solucionado' ? r.cierre && r.cierre.resultado === k : r.estado === k).length;
+    h += `${Reportes.esAgente() ? `<div class="alert alert-info mb">${ic('info')}<div class="small">Eres el agente de soporte. Al abrir un ticket <b>Abierto</b> pasa a <b>En revisión</b> y se avisa al vecino. Para cerrarlo indica si se solucionó (con retroalimentación y foto) o por qué no se pudo.</div></div>` : ''}
+      <div class="chips" style="flex-wrap:wrap">${[['', 'Todos', base.length], ['abierto', 'Abiertos', cnt('abierto')], ['revision', 'En revisión', cnt('revision')], ['solucionado', 'Solucionados', cnt('solucionado')], ['no_solucionado', 'No solucionados', cnt('no_solucionado')]].map(([k, t, n]) => `<button class="chip ${f.estado === k ? 'on' : ''}" onclick="S.repF.estado='${k}';App.refresh()">${t} <span class="muted">${n}</span></button>`).join('')}</div>
+      <div class="card mb"><div class="grid g4" style="gap:10px"><div class="search" style="grid-column:1/-1">${ic('search')}<input type="search" id="rf_q" placeholder="Buscar folio, descripción o ubicación" value="${U.esc(f.q)}"></div>
       <select id="rf_c"><option value="">Todas las categorías</option>${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${f.cat === k ? 'selected' : ''}>${v[1]} ${v[0]}</option>`).join('')}</select>
-      <input type="date" id="rf_d" value="${f.desde}" aria-label="Desde"><input type="date" id="rf_h" value="${f.hasta}" aria-label="Hasta"></div>
-      <div class="row mt-s small muted">${Object.entries(EST_REP).map(([k, v]) => `<span>${v[0]}: <b>${D().reportes.filter(r => r.estado === k).length}</b></span>`).join(' · ')}</div></div>`;
-    list = D().reportes.filter(r => (!f.estado || r.estado === f.estado) && (!f.cat || r.categoria === f.cat) && (!f.desde || U.dateOf(r.creado) >= f.desde) && (!f.hasta || U.dateOf(r.creado) <= f.hasta) && (!f.q || U.norm(r.folio + ' ' + r.descripcion + ' ' + r.ubicacion).includes(U.norm(f.q))));
+      <input type="date" id="rf_d" value="${f.desde}" aria-label="Desde"><input type="date" id="rf_h" value="${f.hasta}" aria-label="Hasta"></div>${Auth.admin ? `<div class="row mt-s"><button class="btn btn-sm" onclick="A.reasignarPendientes()">${ic('users', 'sm')} Reasignar tickets pendientes</button><span class="small muted">Útil si el agente no está disponible.</span></div>` : ''}</div>`;
+    const okE = r => !f.estado || (['solucionado', 'no_solucionado'].includes(f.estado) ? r.cierre && r.cierre.resultado === f.estado : r.estado === f.estado);
+    list = base.filter(r => okE(r) && (!f.cat || r.categoria === f.cat) && (!f.desde || U.dateOf(r.creado) >= f.desde) && (!f.hasta || U.dateOf(r.creado) <= f.hasta) && (!f.q || U.norm(r.folio + ' ' + r.descripcion + ' ' + r.ubicacion).includes(U.norm(f.q))));
   }
-  list = list.slice().sort((a, b) => b.creado - a.creado);
-  h += `<div class="card">${list.length ? `<div class="list">${list.map(repItem).join('')}</div>` : UI.empty(S.repTab === 'mios' ? 'Aún no levantas reportes' : 'No hay reportes con estos filtros', 'alert')}</div><button class="fab only-m" onclick="A.nuevoReporte()">${ic('camera')} Reportar</button>`;
+  const ord = { abierto: 0, revision: 1, cerrado: 2 };
+  list = list.slice().sort((a, b) => S.repTab === 'bandeja' ? (ord[a.estado] - ord[b.estado]) || (b.creado - a.creado) : b.creado - a.creado);
+  h += `<div class="card">${list.length ? `<div class="list">${list.map(r => S.repTab === 'bandeja' && verTodos ? repItem(r).replace('</div></div><span', `<div class="xs muted">Atiende: ${U.esc(Reportes.agenteDe(r) ? Priv.nombre(Reportes.agenteDe(r)) : 'mesa directiva')}</div></div></div><span`) : repItem(r)).join('')}</div>` : UI.empty(S.repTab === 'mios' ? 'Aún no levantas reportes' : 'No hay reportes con estos filtros', 'alert')}</div><button class="fab only-m" onclick="A.nuevoReporte()">${ic('camera')} Reportar</button>`;
   el.innerHTML = h;
   if (S.repTab === 'bandeja') {
-    const upd = () => { S.repF = { q: $('#rf_q').value, estado: $('#rf_e').value, cat: $('#rf_c').value, desde: $('#rf_d').value, hasta: $('#rf_h').value }; App.refresh(); };
-    ['rf_e', 'rf_c', 'rf_d', 'rf_h'].forEach(i => $('#' + i).onchange = upd);
+    const upd = () => { Object.assign(S.repF, { q: $('#rf_q').value, cat: $('#rf_c').value, desde: $('#rf_d').value, hasta: $('#rf_h').value }); App.refresh(); };
+    ['rf_c', 'rf_d', 'rf_h'].forEach(i => $('#' + i).onchange = upd);
     $('#rf_q').oninput = U.debounce(() => { upd(); const q = $('#rf_q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 400);
   }
 };
@@ -1984,33 +2080,49 @@ A.nuevoReporte = () => {
 };
 A.reporte = id => {
   UI.closeAll();
-  const r = Reportes.get(id); if (!r) return; const u = Store.user(r.usuarioId), mine = r.usuarioId === Auth.u.id; const yo = r.afectados.includes(Auth.u.id);
-  let body = `<div class="row between mb"><span class="mono small muted">${r.folio}</span><div class="row">${UI.badge(PRIOS, r.prioridad)}${UI.badge(EST_REP, r.estado)}</div></div>
-    <h3 style="margin:0 0 6px">${CATS[r.categoria][1]} ${CATS[r.categoria][0]}</h3><p style="margin:0 0 10px">${U.nl(r.descripcion)}</p>
-    <dl class="kv mb"><dt>Ubicación</dt><dd>${U.esc(r.ubicacion || '—')}</dd><dt>Reportó</dt><dd>${Auth.staff || mine ? U.esc(U.name(u) + ' · ' + U.casa(u)) : 'Vecino(a) de Calle ' + U.esc(u ? u.calle : '')}</dd><dt>Fecha</dt><dd>${U.fDT(r.creado)}</dd><dt>Responsable</dt><dd>${U.esc(r.asignado || 'Sin asignar')}</dd><dt>Afectados</dt><dd>🙋 ${r.afectados.length} vecino(s) también</dd></dl>
-    <div class="grid g2"><div><div class="lbl mb">Antes</div><div class="thumbs">${r.fotos.map(f => Media.thumb(f)).join('')}</div></div>${r.fotoDespues ? `<div><div class="lbl mb">Después ✅</div><div class="thumbs">${Media.thumb(r.fotoDespues)}</div></div>` : ''}</div>
-    <h4>Seguimiento</h4><div class="tl">${r.timeline.map(x => `<div class="tl-i"><div class="h">${U.fDT(x.ts)} · ${U.esc(U.name(Store.user(x.por)))} ${UI.badge(EST_REP, x.estado)}</div><div class="small">${U.esc(x.texto)}</div>${x.foto ? `<div class="mt-s">${Media.thumb(x.foto)}</div>` : ''}</div>`).join('')}</div>`;
-  if (Auth.staff) {
+  const r = Reportes.get(id); if (!r) return;
+  if (Reportes.abrir(id)) { App.refresh(); UI.toast('Ticket en revisión: se avisó al vecino'); }
+  const u = Store.user(r.usuarioId), mine = r.usuarioId === Auth.u.id, yo = r.afectados.includes(Auth.u.id), ag = Reportes.agente(), gs = Reportes.gastos(r.id);
+  let body = `<div class="row between mb"><span class="mono small muted">${r.folio}</span><div class="row">${UI.badge(PRIOS, r.prioridad)}${repBadge(r)}</div></div>
+    <h3 style="margin:0 0 6px">${CATS[r.categoria] ? CATS[r.categoria][1] + ' ' + CATS[r.categoria][0] : r.categoria}</h3><p style="margin:0 0 10px">${U.nl(r.descripcion)}</p>
+    <dl class="kv mb"><dt>Ubicación</dt><dd>${U.esc(r.ubicacion || '—')}</dd><dt>Reportó</dt><dd>${Auth.staff || mine || Reportes.esAgente() ? U.esc(U.name(u) + ' · ' + U.casa(u)) : 'Vecino(a) de Calle ' + U.esc(u ? u.calle : '')}</dd><dt>Fecha</dt><dd>${U.fDT(r.creado)}</dd><dt>Atiende</dt><dd>${Reportes.agenteDe(r) ? U.esc(Priv.nombre(Reportes.agenteDe(r))) + ' (soporte)' : 'Mesa directiva'}${r.asignado ? ' · ' + U.esc(r.asignado) : ''}</dd><dt>Afectados</dt><dd>🙋 ${r.afectados.length} vecino(s) también</dd></dl>
+    <div class="lbl mb">Fotos del reporte</div><div class="thumbs mb">${r.fotos.map(f => Media.thumb(f)).join('')}</div>`;
+  if (r.cierre) body += `<div class="alert ${r.cierre.resultado === 'solucionado' ? 'alert-ok' : 'alert-danger'} mb">${ic(r.cierre.resultado === 'solucionado' ? 'checkc' : 'x')}<div><b>${r.cierre.resultado === 'solucionado' ? 'Reporte solucionado' : 'No se pudo solucionar'}</b> · ${U.fDT(r.cierre.ts)}<div>${U.esc(r.cierre.comentario)}</div>${r.cierre.fotos.length ? `<div class="thumbs mt-s">${r.cierre.fotos.map(f => Media.thumb(f)).join('')}</div>` : ''}</div></div>`;
+  if (gs.length) body += `<div class="paybox mb"><div class="b mb">${ic('dollar', 'sm')} Gastos relacionados · ${U.mxn(U.sum(gs, g => g.monto))}</div>${gs.map(g => `<div class="row between small"><span>${U.fDate(g.fecha)} · ${U.esc(g.concepto)}</span><b>${U.mxn(g.monto)}</b></div>`).join('')}</div>`;
+  body += `<h4>Seguimiento</h4><div class="tl">${r.timeline.map(x => `<div class="tl-i"><div class="h">${U.fDT(x.ts)} · ${U.esc(Priv.nombre(Store.user(x.por)))} ${x.estado === 'cerrado' && x.resultado ? `<span class="badge ${RES_REP[x.resultado][1]}">${RES_REP[x.resultado][0]}</span>` : UI.badge(EST_REP, x.estado)}</div><div class="small">${U.esc(x.texto)}</div>${(x.fotos || []).length ? `<div class="thumbs mt-s">${x.fotos.map(f => Media.thumb(f)).join('')}</div>` : ''}</div>`).join('')}</div>`;
+  if (Auth.admin && r.estado !== 'cerrado') body += `<div class="paybox mt"><div class="b mb">${ic('users', 'sm')} Reasignar ticket</div><div class="row nw"><select id="tk_ag" class="grow"><option value="">Mesa directiva (Presidente)</option>${Store.casas().map(x => `<option value="${x.id}" ${Reportes.agenteDe(r) && Reportes.agenteDe(r).id === x.id ? 'selected' : ''}>${U.esc(U.name(x))} · ${U.esc(U.casa(x))}</option>`).join('')}</select><button class="btn" id="tk_rs">Reasignar</button></div><div class="hint mt-s">Como Presidente también puedes atender y cerrar este ticket.</div></div>`;
+  if (Reportes.atiende(r) && r.estado !== 'cerrado') {
     const resp = Reportes.responsables(); if (r.asignado && !resp.includes(r.asignado)) resp.unshift(r.asignado);
-    body += `<div class="card mt" style="background:var(--surface2);box-shadow:none"><h3>${ic('settings')} Gestionar reporte</h3>
-      <div class="frow st"><div class="field"><label class="lbl">Estado</label><select id="ra_e">${Object.entries(EST_REP).map(([k, v]) => `<option value="${k}" ${k === r.estado ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
-      <div class="field"><label class="lbl">Responsable</label><select id="ra_a"><option value="">Sin asignar</option>${resp.map(x => `<option ${x === r.asignado ? 'selected' : ''}>${U.esc(x)}</option>`).join('')}</select></div></div>
-      <div class="field"><label class="lbl">Comentario para el vecino</label><textarea id="ra_c" placeholder="Ej. El plomero acude mañana a las 10:00"></textarea></div>
-      <div class="field">${Up.html('repDesp', { accept: 'image/*', label: 'Foto de “después” (al resolver)' })}</div>
-      <label class="check"><input type="checkbox" id="ra_p" ${r.publico ? 'checked' : ''}><span>Visible para todos los vecinos</span></label>
-      <button class="btn btn-primary btn-block mt-s" id="ra_go">Guardar cambios</button></div>`;
-  }
-  const foot = (!mine && r.publico ? `<button class="btn ${yo ? 'btn-soft' : ''}" onclick="Reportes.afecta('${r.id}');A.reporte('${r.id}');App.refresh()">🙋 ${yo ? 'Ya marcaste que te afecta' : 'A mí también me afecta'} (${r.afectados.length})</button>` : '') + `<a class="btn btn-wa" target="_blank" rel="noopener" href="${U.waShare(`Reporte ${r.folio} en ${Store.cfg.nombre}: ${CATS[r.categoria][0]} – ${r.ubicacion}. Estado: ${EST_REP[r.estado][0]}.`)}">${ic('wa')} WhatsApp</a>`;
-  const m = UI.modal({ title: 'Reporte', wide: true, body, footer: foot });
-  const go = $('#ra_go', m);
-  if (go) go.onclick = () => {
-    const est = $('#ra_e').value, fd = Up.get('repDesp')[0];
-    if (est === 'resuelto' && !fd && !r.fotoDespues) UI.toast('Sugerencia: agrega la foto de “después” para cerrar el ciclo.');
-    const ok = Reportes.actualizar(r.id, { estado: est, asignado: $('#ra_a').value, comentario: $('#ra_c').value.trim(), fotoDespues: fd, publico: $('#ra_p').checked });
-    if (!ok) { Store.save(); UI.toast('Sin cambios'); }
-    else UI.toast('Reporte actualizado y vecino notificado', 'ok');
-    App.refresh(); A.reporte(r.id);
-  };
+    body += `<div class="card mt" style="background:var(--surface2);box-shadow:none"><h3>${ic('settings')} Atender ticket</h3>
+      <div class="field"><label class="lbl" for="tk_p">Proveedor o persona que lo atiende (opcional)</label><select id="tk_p"><option value="">Soporte</option>${resp.map(x => `<option ${x === r.asignado ? 'selected' : ''}>${U.esc(x)}</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl" for="tk_c">Comentario de seguimiento para el vecino</label><textarea id="tk_c" placeholder="Ej. El plomero viene mañana a las 10:00"></textarea></div>
+      <button class="btn btn-block" id="tk_send">${ic('send')} Enviar comentario</button>
+      <div class="grid mt" style="grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-ok" onclick="A.cerrarTicket('${r.id}','solucionado')">${ic('checkc')} Cerrar: solucionado</button><button class="btn btn-danger" onclick="A.cerrarTicket('${r.id}','no_solucionado')">${ic('x')} Cerrar sin solución</button></div></div>`;
+  } else if (Auth.staff && r.estado !== 'cerrado') body += `<p class="small muted mt">Este ticket lo atiende ${Reportes.agenteDe(r) ? U.esc(Priv.nombre(Reportes.agenteDe(r))) : 'el Presidente'}.</p>`;
+  const foot = (!mine && r.publico ? `<button class="btn ${yo ? 'btn-soft' : ''}" onclick="Reportes.afecta('${r.id}');A.reporte('${r.id}');App.refresh()">🙋 ${yo ? 'Ya marcaste que te afecta' : 'A mí también me afecta'} (${r.afectados.length})</button>` : '') + `<a class="btn btn-wa" target="_blank" rel="noopener" href="${U.waShare(`Reporte ${r.folio} en ${Store.cfg.nombre}: ${CATS[r.categoria] ? CATS[r.categoria][0] : ''} – ${r.ubicacion}. Estado: ${EST_REP[r.estado][0]}.`)}">${ic('wa')} WhatsApp</a>`;
+  const m = UI.modal({ title: 'Ticket de reporte', wide: true, body, footer: foot });
+  const rs = $('#tk_rs', m);
+  if (rs) rs.onclick = () => { try { if (Reportes.reasignar(r.id, $('#tk_ag').value)) { App.refresh(); A.reporte(r.id); UI.toast('Ticket reasignado', 'ok'); } else UI.toast('Ya está asignado a esa persona'); } catch (e) { UI.toast(e.message, 'err'); } };
+  const send = $('#tk_send', m);
+  if (send) send.onclick = () => { const ok = Reportes.comentar(r.id, $('#tk_c').value.trim(), $('#tk_p').value); if (!ok) return UI.toast('Escribe un comentario', 'err'); App.refresh(); A.reporte(r.id); UI.toast('Comentario enviado al vecino', 'ok'); };
+};
+A.reasignarPendientes = () => {
+  const ags = {}; Reportes.abiertos().forEach(r => { const a = Reportes.agenteDe(r); const k = a ? a.id : ''; ags[k] = (ags[k] || 0) + 1; });
+  const opts = Store.casas().map(x => `<option value="${x.id}">${U.esc(U.name(x))} · ${U.esc(U.casa(x))}</option>`).join('');
+  const m = UI.modal({ title: 'Reasignar tickets pendientes', body: `<p class="small muted" style="margin-top:0">Mueve todos los tickets abiertos o en revisión de una persona a otra.</p>
+    <div class="field"><label class="lbl" for="rp_de">De</label><select id="rp_de">${Object.entries(ags).map(([k, n]) => `<option value="${k}">${k ? U.esc(U.name(Store.user(k))) : 'Mesa directiva'} (${n} pendientes)</option>`).join('')}</select></div>
+    <div class="field"><label class="lbl" for="rp_a">A</label><select id="rp_a"><option value="">Mesa directiva (Presidente)</option>${opts}</select></div>
+    <label class="check"><input type="checkbox" id="rp_gen"><span>Hacerlo también el agente para los reportes nuevos</span></label>`,
+    footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="rp_go">Reasignar</button>` });
+  $('#rp_go', m).onclick = () => { const de = $('#rp_de').value, a = $('#rp_a').value; if (de === a) return UI.toast('Elige a otra persona', 'err'); const n = Reportes.reasignarPendientes(de, a); if ($('#rp_gen').checked) { Store.cfg.reglas.repAgente = a; Log.add('Cambió el agente de soporte', a ? U.name(Store.user(a)) : 'Presidente'); Store.save(); } m._close(); App.refresh(); UI.toast(`${n} tickets reasignados`, 'ok'); };
+};
+A.cerrarTicket = (id, resultado) => {
+  const r = Reportes.get(id), sol = resultado === 'solucionado', prov = $('#tk_p') ? $('#tk_p').value : undefined;
+  const m = UI.modal({ title: sol ? 'Cerrar como solucionado' : 'Cerrar sin solución', body: `<p class="small muted" style="margin-top:0">${r.folio} · ${CATS[r.categoria] ? CATS[r.categoria][0] : ''} · ${U.esc(r.ubicacion || '')}</p>
+    <div class="field"><label class="lbl req" for="ct_c">${sol ? 'Retroalimentación: ¿qué se hizo?' : '¿Por qué no se pudo solucionar?'}</label><textarea id="ct_c" placeholder="${sol ? 'Ej. Se cambió el foco LED de la luminaria y se probó en la noche.' : 'Ej. Es cableado de la compañía telefónica; se levantó reporte con ellos.'}"></textarea></div>
+    <div class="field">${Up.html('cierreFotos', { max: 3, required: sol, accept: 'image/*', label: sol ? 'Fotos de evidencia de la solución (1 a 3)' : 'Fotos (opcional, máximo 3)' })}</div>`,
+    footer: `<button class="btn" data-close>Cancelar</button><button class="btn ${sol ? 'btn-ok' : 'btn-danger'}" id="ct_go">${sol ? 'Cerrar como solucionado' : 'Cerrar sin solución'}</button>` });
+  $('#ct_go', m).onclick = () => { try { Reportes.cerrar(id, { resultado, comentario: $('#ct_c').value.trim(), fotos: Up.get('cierreFotos'), proveedor: prov }); UI.closeAll(); App.refresh(); A.reporte(id); UI.toast(sol ? 'Ticket cerrado como solucionado y vecino notificado' : 'Ticket cerrado y vecino notificado', 'ok'); } catch (e) { UI.toast(e.message, 'err'); } };
 };
 
 /* ------------------------------ Cuotas ------------------------------ */
@@ -2212,9 +2324,12 @@ Views.directorio = el => {
     h += `<div class="alert alert-info mb">${ic('info')}<div class="small grow">Periodo de gestión: <b>${U.esc(Store.cfg.periodo || '')}</b></div>${Auth.plat ? `<a class="btn btn-sm" href="#/admin/mesa">${ic('edit', 'sm')} Editar mesa directiva</a>` : ''}</div>
       ${nv.length ? `<div class="org">${nv.map((lv, k) => `<div class="org-row">${lv.puestos.map(p => card(p, k === 0)).join('')}</div>`).join('')}</div>` : `<div class="card">${UI.empty('Aún no se ha capturado la mesa directiva.', 'users')}</div>`}`;
   } else if (S.dirTab === 'vecinos') {
-    const q = U.norm(S.dirQ); const cs = Store.casas().filter(u => !q || U.norm(`${U.name(u)} ${u.calle} ${u.numero} ${U.casa(u)}`).includes(q));
+    const q = U.norm(S.dirQ); const cs = Store.casas().filter(u => !q || U.norm(`${Priv.nombre(u)} ${u.calle} ${u.numero} ${U.casa(u)}`).includes(q));
     h += `<div class="search mb">${ic('search')}<input type="search" id="dq" placeholder="Buscar por nombre, calle o número" value="${U.esc(S.dirQ)}"></div>
-      <div class="card"><div class="list">${cs.map(u => { const vis = u.telVisible || Auth.staff || u.id === Auth.u.id; return `<div class="item">${UI.avatar(u)}<div class="grow"><div class="t ellip">${U.esc(U.name(u))}${u.cargo ? ` <span class="badge b-primary">${U.esc(u.cargo)}</span>` : ''}</div><div class="s">${U.esc(U.casa(u))} · ${vis ? U.fTel(u.telefono) + (!u.telVisible ? ' <span class="badge">privado</span>' : '') : '🔒 Teléfono privado'}</div></div>${vis ? telBtns(u.telefono, u.nombre) : ''}</div>`; }).join('') || UI.empty('Sin resultados', 'search')}</div></div>`;
+      <div class="card"><div class="list">${cs.map(u => { const tel = Priv.tel(u), car = Priv.cargo(u), solo = Priv.completo(u) && !car;
+        const notas = solo && u.id !== Auth.u.id ? [u.ocultarApellido ? 'apellidos ocultos' : '', !u.telVisible ? 'teléfono privado' : ''].filter(Boolean) : [];
+        return `<div class="item">${Priv.avatar(u)}<div class="grow"><div class="t ellip">${U.esc(Priv.nombre(u))}${u.cargo ? ` <span class="badge b-primary">${U.esc(u.cargo)}</span>` : ''}${u.id === Auth.u.id ? ' <span class="badge">Tú</span>' : ''}</div><div class="s">${U.esc(U.casa(u))} · ${tel ? U.fTel(u.telefono) : '🔒 Teléfono privado'}${notas.length ? ` <span class="badge" title="Solo lo ve la mesa directiva">Para el vecino: ${notas.join(' y ')}</span>` : ''}</div></div>${tel ? telBtns(u.telefono, u.nombre) : ''}</div>`; }).join('') || UI.empty('Sin resultados', 'search')}</div></div>
+      <p class="small muted mt">Cada vecino elige en su perfil si muestra sus apellidos y su teléfono. Los integrantes de la mesa directiva siempre muestran sus datos completos.</p>`;
     el.innerHTML = h; const i = $('#dq'); i.oninput = U.debounce(() => { S.dirQ = i.value; App.refresh(); const n = $('#dq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); return;
   } else {
     const cats = [...new Set(D().telefonos.map(t => t.categoria))];
@@ -2260,13 +2375,13 @@ Views.finanzas = el => {
     <div class="card stat"><span class="l">Balance del mes</span><span class="v">${U.mxn0(ing.total - tg)}</span><span class="s">${ing.total - tg >= 0 ? 'Superávit' : 'Déficit'}</span></div></div>
     <div class="grid g2 mb"><div class="card"><h3>${ic('chart')} Últimos 6 meses</h3><div class="chart">${series.map(s => `<div class="grp"><div class="cols"><div class="col" style="height:${s.i / max * 100}%;background:var(--ok)" title="Ingresos ${U.mxn0(s.i)}"></div><div class="col" style="height:${s.g / max * 100}%;background:var(--danger)" title="Gastos ${U.mxn0(s.g)}"></div></div></div>`).join('')}</div><div class="chart-x">${series.map(s => `<span>${U.monthShort(s.m)}</span>`).join('')}</div><div class="legend"><span><i style="background:var(--ok)"></i>Ingresos</span><span><i style="background:var(--danger)"></i>Gastos</span></div></div>
     <div class="card"><h3>${ic('list')} Gastos por categoría</h3>${Object.keys(cats).length ? Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="mb"><div class="row between small"><span>${c}</span><b>${U.mxn0(v)} <span class="muted">(${Math.round(v / tg * 100)}%)</span></b></div><div class="hbar"><i style="width:${v / cmax * 100}%"></i></div></div>`).join('') : UI.empty('Sin gastos este mes')}</div></div>
-    <div class="card"><h3>${ic('file')} Detalle de gastos</h3>${gs.length ? `<div class="list">${gs.map(g => `<div class="item">${g.comprobante ? Media.thumb(g.comprobante) : '<div class="ico-box">🧾</div>'}<div class="grow"><div class="t ellip">${U.esc(g.concepto)}</div><div class="s">${U.fDate(g.fecha)} · ${U.esc(g.categoria)}</div></div><b>${U.mxn(g.monto)}</b>${Auth.fin ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarGasto('${g.id}')" aria-label="Eliminar">${ic('trash', 'sm')}</button>` : ''}</div>`).join('')}</div>` : UI.empty('Sin gastos registrados')}</div>`;
+    <div class="card"><h3>${ic('file')} Detalle de gastos</h3>${gs.length ? `<div class="list">${gs.map(g => `<div class="item">${g.comprobante ? Media.thumb(g.comprobante) : '<div class="ico-box">🧾</div>'}<div class="grow"><div class="t ellip">${U.esc(g.concepto)}</div><div class="s">${U.fDate(g.fecha)} · ${U.esc(g.categoria)}${g.reporteId && Reportes.get(g.reporteId) ? ` · <a href="#" onclick="event.preventDefault();A.reporte('${g.reporteId}')">Reporte ${Reportes.get(g.reporteId).folio}</a>` : ''}</div></div><b>${U.mxn(g.monto)}</b>${Auth.fin ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarGasto('${g.id}')" aria-label="Eliminar">${ic('trash', 'sm')}</button>` : ''}</div>`).join('')}</div>` : UI.empty('Sin gastos registrados')}</div>`;
   $('#fm').onchange = e => e.target.value && A.tab('finMonth', e.target.value);
 };
 A.nuevoGasto = () => {
-  const m = UI.modal({ title: 'Registrar gasto', body: `<div class="field"><label class="lbl">Concepto</label><input type="text" id="g_c" placeholder="Ej. Pago a jardinero"></div><div class="frow"><div class="field"><label class="lbl">Monto (MXN)</label><input type="number" id="g_m" step="0.01"></div><div class="field"><label class="lbl">Fecha</label><input type="date" id="g_f" value="${U.today()}"></div></div><div class="field"><label class="lbl">Categoría</label><select id="g_k">${Store.cfg.listas.gastos.map(c => `<option>${c}</option>`).join('')}</select></div>${Up.html('gastoComp', { required: true, label: 'Comprobante / factura' })}`,
+  const m = UI.modal({ title: 'Registrar gasto', body: `<div class="field"><label class="lbl">Concepto</label><input type="text" id="g_c" placeholder="Ej. Pago a jardinero"></div><div class="frow"><div class="field"><label class="lbl">Monto (MXN)</label><input type="number" id="g_m" step="0.01"></div><div class="field"><label class="lbl">Fecha</label><input type="date" id="g_f" value="${U.today()}"></div></div><div class="field"><label class="lbl">Categoría</label><select id="g_k">${Store.cfg.listas.gastos.map(c => `<option>${c}</option>`).join('')}</select></div><div class="field"><label class="lbl" for="g_r">Relacionar con un reporte (opcional)</label><select id="g_r"><option value="">— Sin relación —</option>${D().reportes.filter(r => r.estado !== 'cerrado' || Date.now() - (r.cierre ? r.cierre.ts : r.creado) < 120 * 86400e3).sort((a, b) => (a.estado === 'cerrado') - (b.estado === 'cerrado') || b.creado - a.creado).map(r => `<option value="${r.id}">${r.folio} · ${CATS[r.categoria] ? CATS[r.categoria][0] : r.categoria} · ${U.esc(r.ubicacion || '')} (${r.estado === 'cerrado' ? 'cerrado' : EST_REP[r.estado][0].toLowerCase()})</option>`).join('')}</select><span class="hint">Útil cuando el gasto es para resolver un problema que reportó un vecino.</span></div>${Up.html('gastoComp', { required: true, label: 'Comprobante / factura' })}`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="g_go">Guardar</button>` });
-  $('#g_go', m).onclick = () => { const g = { id: U.uid('g'), concepto: $('#g_c').value.trim(), monto: +$('#g_m').value, fecha: $('#g_f').value, categoria: $('#g_k').value, comprobante: Up.get('gastoComp')[0] || null }; if (!g.concepto || !(g.monto > 0)) return UI.toast('Concepto y monto son obligatorios', 'err'); if (!g.comprobante) return UI.toast('Adjunta el comprobante', 'err'); D().gastos.push(g); Log.add('Registró gasto', `${g.concepto} · ${U.mxn(g.monto)}`); Store.save(); m._close(); S.finMonth = g.fecha.slice(0, 7); App.refresh(); UI.toast('Gasto registrado', 'ok'); };
+  $('#g_go', m).onclick = () => { const g = { id: U.uid('g'), concepto: $('#g_c').value.trim(), monto: +$('#g_m').value, fecha: $('#g_f').value, categoria: $('#g_k').value, reporteId: $('#g_r').value || null, comprobante: Up.get('gastoComp')[0] || null }; if (!g.concepto || !(g.monto > 0)) return UI.toast('Concepto y monto son obligatorios', 'err'); if (!g.comprobante) return UI.toast('Adjunta el comprobante', 'err'); D().gastos.push(g); Log.add('Registró gasto', `${g.concepto} · ${U.mxn(g.monto)}${g.reporteId ? ' · ' + Reportes.get(g.reporteId).folio : ''}`); if (g.reporteId) { const rr = Reportes.get(g.reporteId); rr.timeline.push({ ts: Date.now(), estado: rr.estado, texto: `Se registró un gasto relacionado: ${g.concepto} (${U.mxn(g.monto)}).`, por: Auth.u.id }); } Store.save(); m._close(); S.finMonth = g.fecha.slice(0, 7); App.refresh(); UI.toast('Gasto registrado', 'ok'); };
 };
 A.borrarGasto = async id => { if (!await UI.confirm('¿Eliminar este gasto?', { ok: 'Eliminar', danger: true })) return; const g = D().gastos.find(x => x.id === id); D().gastos = D().gastos.filter(x => x.id !== id); Log.add('Eliminó gasto', `${g.concepto} · ${U.mxn(g.monto)}`); Store.save(); App.refresh(); };
 
@@ -2291,10 +2406,6 @@ A.nuevaEncuesta = () => {
 };
 
 /* ------------------------------ Asambleas ------------------------------ */
-Views.asambleas = el => {
-  el.innerHTML = `<div class="page-h"><div><h2>Asambleas</h2><p>Convocatorias, orden del día, actas y acuerdos.</p></div>${Auth.staff ? `<button class="btn btn-primary" onclick="A.editAsamblea()">${ic('plus')} Convocar</button>` : ''}</div>
-    <div class="grid g2">${D().asambleas.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).map(a => `<div class="card clickable" onclick="A.asamblea('${a.id}')"><div class="row between mb"><span class="badge ${a.estado === 'convocada' ? 'b-warn' : 'b-ok'}">${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</span><span class="badge">${U.esc(a.tipo)}</span></div><h3 style="margin:0 0 4px">${U.esc(a.titulo)}</h3><div class="small muted">${U.fDateL(a.fecha)} · ${a.hora} h</div><div class="small muted">${ic('pin', 'sm')} ${U.esc(a.lugar)}</div><div class="small mt-s">${a.ordenDia.length} puntos en el orden del día${a.acuerdos.length ? ` · ${a.acuerdos.length} acuerdos` : ''}${a.acta ? ' · 📄 Acta' : ''}</div></div>`).join('')}</div>`;
-};
 A.asamblea = id => {
   UI.closeAll(); const a = D().asambleas.find(x => x.id === id);
   UI.modal({ title: U.esc(a.titulo), wide: true, body: `<dl class="kv mb"><dt>Tipo</dt><dd>${U.esc(a.tipo)}</dd><dt>Fecha</dt><dd>${U.fDateL(a.fecha)}, ${a.hora} h</dd><dt>Lugar</dt><dd>${U.esc(a.lugar)}</dd><dt>Estado</dt><dd>${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</dd></dl>
@@ -2322,11 +2433,29 @@ A.editAsamblea = id => {
 };
 
 /* ------------------------------ Eventos comunitarios ------------------------------ */
+/* Eventos comunitarios y asambleas/juntas en una sola agenda:
+   verde tenue = evento de la comunidad, ámbar tenue = asamblea o junta */
 Views.eventos = el => {
-  const T = U.today(), ev = D().eventos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)); const prox = ev.filter(e => e.fecha >= T), pas = ev.filter(e => e.fecha < T).reverse();
-  const card = e => { const yo = e.asistentes.includes(Auth.u.id); return `<div class="card"><div class="row nw" style="align-items:flex-start"><div class="center" style="min-width:62px;background:var(--primary-soft);color:var(--primary);border-radius:14px;padding:8px 6px"><div class="xs b">${U.fDate(e.fecha, { month: 'short' }).replace('.', '')}</div><div style="font-size:26px;font-weight:800;line-height:1">${+e.fecha.slice(8)}</div></div><div class="grow"><div class="b">${e.emoji || '🎉'} ${U.esc(e.titulo)}</div><div class="small muted">${U.fDate(e.fecha, { weekday: 'long' })} · ${e.hora} h · ${U.esc(e.lugar)}</div><p class="small" style="margin:6px 0">${U.esc(e.descripcion)}</p>${e.fecha >= T ? `<div class="row"><button class="btn btn-sm ${yo ? 'btn-soft' : ''}" onclick="A.asistir('${e.id}')">${yo ? '✓ Asistiré' : '¿Asistirás?'}</button><span class="xs muted">${e.asistentes.length} confirmados</span>${Auth.staff ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarEvento('${e.id}')">${ic('trash', 'sm')}</button>` : ''}</div>` : ''}</div></div></div>`; };
-  el.innerHTML = `<div class="page-h"><div><h2>Calendario de eventos</h2><p>Actividades de la comunidad.</p></div>${Auth.staff ? `<button class="btn btn-primary" onclick="A.nuevoEvento()">${ic('plus')} Evento</button>` : ''}</div>
-    <div class="grid g2 mb">${prox.map(card).join('') || `<div class="card">${UI.empty('Sin eventos próximos', 'star')}</div>`}</div>${pas.length ? `<h3 class="muted">Eventos pasados</h3><div class="grid g2">${pas.map(card).join('')}</div>` : ''}`;
+  const T = U.today(), f = S.agF || '';
+  const items = [
+    ...D().eventos.map(e => ({ k: 'ev', id: e.id, fecha: e.fecha, hora: e.hora, titulo: e.titulo, lugar: e.lugar, o: e })),
+    ...D().asambleas.map(a => ({ k: 'as', id: a.id, fecha: a.fecha, hora: a.hora, titulo: a.titulo, lugar: a.lugar, o: a })),
+  ].filter(x => !f || x.k === f);
+  const prox = items.filter(x => x.fecha >= T).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  const pas = items.filter(x => x.fecha < T).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const card = x => {
+    const fut = x.fecha >= T, mes = U.fDate(x.fecha, { month: 'short' }).replace('.', ''), dia = +x.fecha.slice(8);
+    if (x.k === 'ev') { const e = x.o, yo = e.asistentes.includes(Auth.u.id);
+      return `<div class="card ag ag-ev"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div><div class="grow"><span class="badge ag-tag">${e.emoji || '🎉'} Evento</span><div class="b mt-s">${U.esc(e.titulo)}</div><div class="small muted">${U.cap(U.fDate(e.fecha, { weekday: 'long' }))} · ${e.hora} h · ${U.esc(e.lugar)}</div>${e.descripcion ? `<p class="small" style="margin:6px 0">${U.esc(e.descripcion)}</p>` : ''}
+        ${fut ? `<div class="row mt-s"><button class="btn btn-sm ${yo ? 'btn-soft' : ''}" onclick="A.asistir('${e.id}')">${yo ? '✓ Asistiré' : '¿Asistirás?'}</button><span class="xs muted">${e.asistentes.length} confirmados</span>${Auth.staff ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarEvento('${e.id}')" aria-label="Eliminar">${ic('trash', 'sm')}</button>` : ''}</div>` : ''}</div></div></div>`; }
+    const a = x.o;
+    return `<div class="card ag ag-as clickable" onclick="A.asamblea('${a.id}')"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div><div class="grow"><div class="row" style="gap:6px"><span class="badge ag-tag">🏛️ ${U.esc(/^junta/i.test(a.tipo) ? a.tipo : 'Asamblea ' + a.tipo.toLowerCase())}</span><span class="badge ${a.estado === 'convocada' ? 'b-warn' : 'b-ok'}">${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</span></div><div class="b mt-s">${U.esc(a.titulo)}</div><div class="small muted">${U.cap(U.fDate(a.fecha, { weekday: 'long' }))} · ${a.hora} h · ${U.esc(a.lugar)}</div><div class="small mt-s">${a.ordenDia.length} puntos en el orden del día${a.acuerdos.length ? ` · ${a.acuerdos.length} acuerdos` : ''}${a.acta ? ' · 📄 Acta disponible' : ''}</div></div>${ic('right', 'sm')}</div></div>`;
+  };
+  const nEv = D().eventos.filter(e => e.fecha >= T).length, nAs = D().asambleas.filter(a => a.fecha >= T).length;
+  el.innerHTML = `<div class="page-h"><div><h2>Eventos y asambleas</h2><p>Actividades de la comunidad, asambleas y juntas de la mesa directiva.</p></div>${Auth.staff ? `<div class="row"><button class="btn btn-soft" onclick="A.nuevoEvento()">${ic('plus')} Evento</button><button class="btn btn-primary" onclick="A.editAsamblea()">${ic('plus')} Asamblea o junta</button></div>` : ''}</div>
+    <div class="chips"><button class="chip ${!f ? 'on' : ''}" onclick="A.tab('agF','')">Todo</button><button class="chip ${f === 'ev' ? 'on' : ''}" onclick="A.tab('agF','ev')"><i class="ag-dot ag-ev"></i>Eventos <span class="muted">${nEv}</span></button><button class="chip ${f === 'as' ? 'on' : ''}" onclick="A.tab('agF','as')"><i class="ag-dot ag-as"></i>Asambleas y juntas <span class="muted">${nAs}</span></button></div>
+    <h3 class="mb">Próximos</h3><div class="grid g2 mb">${prox.map(card).join('') || `<div class="card">${UI.empty('No hay nada programado', 'calendar')}</div>`}</div>
+    ${pas.length ? `<h3 class="muted mb">Anteriores</h3><div class="grid g2">${pas.map(card).join('')}</div>` : ''}`;
 };
 A.asistir = id => { const e = D().eventos.find(x => x.id === id); const i = e.asistentes.indexOf(Auth.u.id); i > -1 ? e.asistentes.splice(i, 1) : e.asistentes.push(Auth.u.id); Store.save(); App.refresh(); };
 A.borrarEvento = async id => { if (!await UI.confirm('¿Eliminar el evento?', { danger: true, ok: 'Eliminar' })) return; D().eventos = D().eventos.filter(x => x.id !== id); Store.save(); App.refresh(); };
@@ -2402,7 +2531,7 @@ A.responderSug = async id => { const r = await UI.prompt('Responder sugerencia',
 Views.perdidos = el => {
   const list = D().perdidos.filter(x => x.tipo === S.perdTab).sort((a, b) => (a.resuelto - b.resuelto) || (b.fecha - a.fecha));
   el.innerHTML = `<div class="page-h"><div><h2>Perdidos y encontrados</h2><p>Ayuda a que las cosas regresen a su dueño.</p></div><button class="btn btn-primary" onclick="A.nuevoPerdido()">${ic('plus')} Publicar</button></div>` + UI.tabs([['perdido', '🔎 Se perdió'], ['encontrado', '📦 Se encontró']], S.perdTab, "A.tab.bind(null,'perdTab')") +
-    `<div class="grid g3">${list.map(p => { const u = Store.user(p.usuarioId); return `<div class="card" style="${p.resuelto ? 'opacity:.6' : ''}">${p.foto ? `<img class="news-img mb" src="${p.foto}" alt="">` : ''}<div class="row between mb">${p.resuelto ? '<span class="badge b-ok">Entregado / resuelto</span>' : `<span class="badge ${p.tipo === 'perdido' ? 'b-warn' : 'b-info'}">${p.tipo === 'perdido' ? 'Se busca' : 'En resguardo'}</span>`}<span class="xs muted">${U.rel(p.fecha)}</span></div><div class="b">${U.esc(p.titulo)}</div><p class="small" style="margin:4px 0">${U.esc(p.descripcion)}</p><div class="xs muted">${ic('pin', 'sm')} ${U.esc(p.lugar)} · ${U.esc(U.name(u))}</div><div class="row mt-s">${u && u.id !== Auth.u.id ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${U.wa(u.telefono, `Hola, vi tu publicación "${p.titulo}" en la app de la privada.`)}">${ic('wa', 'sm')} Contactar</a>` : ''}${!p.resuelto && (p.usuarioId === Auth.u.id || Auth.staff) ? `<button class="btn btn-sm" onclick="A.resolverPerdido('${p.id}')">Marcar resuelto</button>` : ''}</div></div>`; }).join('') || `<div class="card">${UI.empty('Nada publicado aquí', 'package')}</div>`}</div>`;
+    `<div class="grid g3">${list.map(p => { const u = Store.user(p.usuarioId); return `<div class="card" style="${p.resuelto ? 'opacity:.6' : ''}">${p.foto ? `<img class="news-img mb" src="${p.foto}" alt="">` : ''}<div class="row between mb">${p.resuelto ? '<span class="badge b-ok">Entregado / resuelto</span>' : `<span class="badge ${p.tipo === 'perdido' ? 'b-warn' : 'b-info'}">${p.tipo === 'perdido' ? 'Se busca' : 'En resguardo'}</span>`}<span class="xs muted">${U.rel(p.fecha)}</span></div><div class="b">${U.esc(p.titulo)}</div><p class="small" style="margin:4px 0">${U.esc(p.descripcion)}</p><div class="xs muted">${ic('pin', 'sm')} ${U.esc(p.lugar)} · ${U.esc(Priv.nombre(u))}</div><div class="row mt-s">${u && u.id !== Auth.u.id && Priv.tel(u) ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${U.wa(u.telefono, `Hola, vi tu publicación "${p.titulo}" en la app de la privada.`)}">${ic('wa', 'sm')} Contactar</a>` : ''}${!p.resuelto && (p.usuarioId === Auth.u.id || Auth.staff) ? `<button class="btn btn-sm" onclick="A.resolverPerdido('${p.id}')">Marcar resuelto</button>` : ''}</div></div>`; }).join('') || `<div class="card">${UI.empty('Nada publicado aquí', 'package')}</div>`}</div>`;
 };
 A.nuevoPerdido = () => {
   const m = UI.modal({ title: 'Publicar objeto', body: `<div class="field"><label class="lbl">¿Qué pasó?</label><select id="lf_t"><option value="perdido" ${S.perdTab === 'perdido' ? 'selected' : ''}>Perdí algo</option><option value="encontrado" ${S.perdTab === 'encontrado' ? 'selected' : ''}>Encontré algo</option></select></div><div class="field"><label class="lbl">Título</label><input type="text" id="lf_n" placeholder="Ej. Llaves con llavero rojo"></div><div class="field"><label class="lbl">Descripción</label><textarea id="lf_d"></textarea></div><div class="field"><label class="lbl">Lugar</label><input type="text" id="lf_l"></div>${Up.html('lfFoto', { accept: 'image/*', label: 'Foto (opcional)' })}`,
@@ -2440,7 +2569,12 @@ Views.perfil = el => {
       <div class="frow st"><div class="field"><label class="lbl">Nombre(s) del titular</label><input type="text" id="pf_n" value="${U.esc(u.nombre)}"></div><div class="field"><label class="lbl">Apellidos</label><input type="text" id="pf_a" value="${U.esc(u.apellidos)}"></div></div>
       ${u.calle ? `<div class="frow"><div class="field"><label class="lbl">Calle</label><input type="text" value="${U.esc(u.calle)}" disabled></div><div class="field"><label class="lbl">Número</label><input type="text" value="${u.numero}" disabled></div></div>` : ''}
       <div class="frow st"><div class="field"><label class="lbl">Teléfono de contacto</label><input type="tel" id="pf_t" value="${U.esc(u.telefono)}" inputmode="tel"></div><div class="field"><label class="lbl">Correo</label><input type="email" id="pf_c" value="${U.esc(u.correo)}"></div></div>
-      ${u.calle ? `<label class="check"><input type="checkbox" id="pf_v" ${u.telVisible ? 'checked' : ''}><span>Mostrar mi teléfono en el directorio de vecinos</span></label>` : ''}</div>
+      ${u.calle ? (() => { const car = Priv.cargo(u); const ap = car || !u.ocultarApellido, tl = car || u.telVisible;
+        return `<div class="paybox mt"><div class="b mb">${ic('lock', 'sm')} Privacidad en el directorio</div>
+        ${car ? `<div class="alert alert-info small mb">${ic('info')}<div>Tienes el cargo <b>${U.esc(u.cargo)}</b> en la mesa directiva. Mientras lo tengas, tu nombre completo, casa y teléfono son públicos para los vecinos. Tus preferencias se guardan y vuelven a aplicar cuando dejes el cargo.</div></div>` : ''}
+        <label class="check"><input type="checkbox" id="pf_ap" ${!u.ocultarApellido ? 'checked' : ''} ${car ? 'disabled' : ''} onchange="A.pfPreview()"><span>Mostrar mis apellidos</span></label>
+        <label class="check"><input type="checkbox" id="pf_v" ${u.telVisible ? 'checked' : ''} ${car ? 'disabled' : ''} onchange="A.pfPreview()"><span>Mostrar mi teléfono y WhatsApp</span></label>
+        <div class="small muted mt-s">Así te ven tus vecinos:</div><div class="item" style="padding:8px 0 0;border:0" id="pf_prev">${A.pfPrevHTML(u, ap, tl)}</div></div>`; })() : ''}</div>
     <div class="card"><h3>${ic('users')} Acceso compartido con mi familia</h3>
       <p class="small muted" style="margin-top:0">${u.calle ? `${U.esc(U.casa(u))} tiene una sola cuenta. Compártela con quienes viven contigo: pueden estar conectados hasta <b>${max} dispositivos</b> al mismo tiempo, sin cerrar la sesión de nadie.` : `Puedes usar esta cuenta en hasta ${max} dispositivos a la vez.`}</p>
       <div class="paybox mb"><div class="small muted">Usuario para entrar</div><div class="b" style="font-size:17px">${U.esc(acceso)}</div><div class="small muted">La contraseña compártela en persona.</div></div>
@@ -2458,13 +2592,15 @@ Views.perfil = el => {
     </div><button class="btn btn-primary btn-lg mt" onclick="A.guardarPerfil()">Guardar cambios</button>`;
   if (u.foto) Up.set('fotoPerfil', [{ name: 'foto.jpg', type: 'image/jpeg', data: u.foto }]);
 };
+A.pfPrevHTML = (u, ap, tl) => { const n = ap ? U.name(u) : u.nombre, ini = ap ? U.initials(u) : (u.nombre.split(' ').map(x => x[0]).slice(0, 2).join('')).toUpperCase(); return `<div class="avatar">${u.foto ? `<img src="${u.foto}" alt="">` : ini}</div><div class="grow"><div class="t">${U.esc(n)}</div><div class="s">${U.esc(U.casa(u))} · ${tl ? U.fTel(u.telefono) : '🔒 Teléfono privado'}</div></div>`; };
+A.pfPreview = () => { const u = Auth.u, car = Priv.cargo(u); $('#pf_prev').innerHTML = A.pfPrevHTML(u, car || $('#pf_ap').checked, car || $('#pf_v').checked); };
 A.cerrarDisp = async sid => { if (!await UI.confirm('¿Desconectar ese dispositivo? Tendrá que volver a entrar con usuario y contraseña.', { ok: 'Desconectar' })) return; Auth.cerrarSesion(Auth.u.id, sid); App.refresh(); UI.toast('Dispositivo desconectado'); };
 A.guardarPerfil = () => {
   const u = Auth.u, pw = $('#pf_pw').value; if (pw && pw.length < 6) return UI.toast('La contraseña debe tener al menos 6 caracteres', 'err');
   if (U.digits($('#pf_t').value).length !== 10) return UI.toast('El teléfono de contacto debe tener 10 dígitos', 'err');
   const f = Up.get('fotoPerfil')[0], v = id => { const e = $('#' + id); return e ? e.value.trim() : null; };
   Object.assign(u, { nombre: v('pf_n') || u.nombre, apellidos: v('pf_a') || u.apellidos, telefono: U.digits(v('pf_t')), correo: v('pf_c'), foto: f ? f.data : null });
-  if ($('#pf_v')) Object.assign(u, { telVisible: $('#pf_v').checked, residentes: +v('pf_r') || 1, vehiculos: v('pf_ve').split('\n').map(x => x.trim()).filter(Boolean), mascotas: v('pf_m'), emergencia: { nombre: v('pf_en'), telefono: v('pf_et') } });
+  if ($('#pf_v')) Object.assign(u, { telVisible: $('#pf_v').checked, ocultarApellido: !$('#pf_ap').checked, residentes: +v('pf_r') || 1, vehiculos: v('pf_ve').split('\n').map(x => x.trim()).filter(Boolean), mascotas: v('pf_m'), emergencia: { nombre: v('pf_en'), telefono: v('pf_et') } });
   if (pw) { u.password = pw; if ($('#pf_out').checked) u.sesiones = u.sesiones.filter(s => s.id === Dev.id()); }
   if (Store.save()) { App.shellBuilt = false; App.render(); UI.toast('Perfil actualizado', 'ok'); }
 };
@@ -2519,7 +2655,7 @@ const Informe = {
     const presMes = U.sum(Object.values(pres), v => +v || 0), gastoMes = U.sum(D().gastos.filter(g => g.fecha.slice(0, 7) === r.mk && g.fecha <= r.fin), g => g.monto);
     const cats = [...new Set([...Object.keys(pres).filter(k => +pres[k] > 0), ...gastos.map(g => g.categoria)])].map(c => ({ c, gasto: U.sum(gastos.filter(g => g.categoria === c), g => g.monto), pres: Math.round((+pres[c] || 0) * factor) })).filter(x => x.gasto || (r.tipo === 'mes' && x.pres)).sort((a, b) => b.gasto - a.gasto || b.pres - a.pres);
     // Reportes
-    const solucion = rep => rep.timeline.find(t => ['resuelto', 'cerrado'].includes(t.estado));
+    const solucion = rep => rep.estado === 'cerrado' && rep.cierre && rep.cierre.resultado === 'solucionado' ? rep.cierre : null;
     const generados = D().reportes.filter(x => inT(x.creado));
     const resueltos = D().reportes.filter(x => { const s = solucion(x); return s && inT(s.ts); });
     const prom = resueltos.length ? U.sum(resueltos, x => (solucion(x).ts - x.creado) / 86400e3) / resueltos.length : 0;
@@ -2578,13 +2714,13 @@ const Informe = {
       ${!d.cats.length ? '<p class="rp-mut">Sin gastos registrados en el periodo.</p>' : `<div class="rp-row" style="align-items:flex-start">${dona}<div class="grow">${r.tipo === 'mes'
         ? `<table class="rp-t"><thead><tr><th>Concepto</th><th style="width:38%"></th><th class="r">Ejercido</th><th class="r">Presupuesto</th></tr></thead><tbody>${d.cats.map(x => `<tr><td><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}${x.pres && x.gasto > x.pres ? ' <span class="rp-warn">(excedido)</span>' : ''}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}${x.pres ? bar(x.pres, maxCat, TRK) : ''}</td><td class="r b">${U.mxn0(x.gasto)}</td><td class="r">${x.pres ? U.mxn0(x.pres) : '—'}</td></tr>`).join('')}</tbody></table><div class="rp-leg">Barra superior: monto ejercido. Barra inferior: presupuesto mensual.</div>`
         : `<table class="rp-t">${d.cats.map(x => `<tr><td style="width:32%"><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}</td><td class="r b" style="width:90px">${U.mxn0(x.gasto)}</td></tr>`).join('')}</table>${d.presMes ? `<p class="rp-mut">Acumulado de ${U.monthName(r.mk).split(' ')[0].toLowerCase()} al ${U.fDate(r.fin, { day: 'numeric', month: 'short' })}: <b>${U.mxn0(d.gastoMes)}</b> de ${U.mxn0(d.presMes)} presupuestados (${Math.round(d.gastoMes / d.presMes * 100)}%).</p>` : ''}`}</div></div>`}`);
-    if (d.gastos.length) h += sec('file', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    if (d.gastos.length) h += sec('file', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}${g.reporteId && Reportes.get(g.reporteId) ? ` <span style="opacity:.65">(${Reportes.get(g.reporteId).folio})</span>` : ''}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
     if (d.generados.length || d.resueltos.length || d.abiertos) {
       const pc = Object.entries(d.porCat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...pc.map(x => x[1]));
       h += sec('alert', 'Reportes e incidencias', `<div class="rp-tiles rp-t3">${tile('file', 'Nuevos', d.generados.length)}${tile('checkc', 'Resueltos', d.resueltos.length)}${tile('clock', 'En atención (hoy)', d.abiertos)}</div>
         ${d.resueltos.length ? `<p class="rp-mut">Tiempo promedio de solución: <b>${d.prom < 1 ? 'menos de 1 día' : d.prom.toFixed(1) + ' días'}</b>.</p>` : ''}
         ${pc.length ? `<table class="rp-t">${pc.map(([k, n]) => `<tr><td style="width:36%">${CATS[k] ? CATS[k][0] : k}</td><td>${bar(n, mx, OL2)}</td><td class="r b" style="width:40px">${n}</td></tr>`).join('')}</table>` : ''}`);
-      if (d.resueltos.length) h += sec('checkc', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || '—')}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+      if (d.resueltos.length) h += sec('checkc', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || (Store.user(x.cierre.por) ? U.name(Store.user(x.cierre.por)) : '—'))}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
     }
     if (mej.length) h += sec('star', 'Mejoras y obras', `<ul class="rp-mej">${mej.map(x => `<li>${U.esc(x)}</li>`).join('')}</ul>`);
     const com = [];
@@ -2636,13 +2772,13 @@ const Informe = {
       ${!d.cats.length ? '<p class="rp-mut">Sin gastos registrados en el periodo.</p>' : `<div class="rp-row" style="align-items:flex-start">${dona}<div class="grow">${r.tipo === 'mes'
         ? `<table class="rp-t"><thead><tr><th>Concepto</th><th style="width:38%"></th><th class="r">Gastado</th><th class="r">Presup.</th></tr></thead><tbody>${d.cats.map(x => `<tr><td><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}${x.pres && x.gasto > x.pres ? ' <span class="rp-warn">▲</span>' : ''}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}${x.pres ? bar(x.pres, maxCat, '#e2e8f0') : ''}</td><td class="r b">${U.mxn0(x.gasto)}</td><td class="r">${x.pres ? U.mxn0(x.pres) : '—'}</td></tr>`).join('')}</tbody></table><div class="rp-leg">Barra de color: gastado · barra gris: presupuesto · <span class="rp-warn">▲</span> arriba del presupuesto</div>`
         : `<table class="rp-t">${d.cats.map(x => `<tr><td style="width:32%"><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}</td><td class="r b" style="width:90px">${U.mxn0(x.gasto)}</td></tr>`).join('')}</table>${d.presMes ? `<p class="rp-mut">🧮 Acumulado de ${U.monthName(r.mk).split(' ')[0].toLowerCase()} al ${U.fDate(r.fin, { day: 'numeric', month: 'short' })}: <b>${U.mxn0(d.gastoMes)}</b> de ${U.mxn0(d.presMes)} presupuestados (${Math.round(d.gastoMes / d.presMes * 100)}%).</p>` : ''}`}</div></div>`}`);
-    if (d.gastos.length) h += sec('file', '#db2777', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    if (d.gastos.length) h += sec('file', '#db2777', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}${g.reporteId && Reportes.get(g.reporteId) ? ` <span style="opacity:.65">(${Reportes.get(g.reporteId).folio})</span>` : ''}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
     if (d.generados.length || d.resueltos.length || d.abiertos) {
       const pc = Object.entries(d.porCat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...pc.map(x => x[1]));
       h += sec('alert', '#2563eb', 'Reportes e incidencias', `<div class="rp-tiles rp-t3">${tile('📝', 'Nuevos', d.generados.length, '#2563eb')}${tile('✅', 'Resueltos', d.resueltos.length, '#16a34a')}${tile('🛠️', 'En atención hoy', d.abiertos, '#f59e0b')}</div>
         ${d.resueltos.length ? `<p class="rp-mut">⏱️ Tiempo promedio de solución: <b>${d.prom < 1 ? 'menos de 1 día' : d.prom.toFixed(1) + ' días'}</b></p>` : ''}
         ${pc.length ? `<table class="rp-t">${pc.map(([k, n], i) => `<tr><td style="width:36%"><span class="rp-emo">${CATS[k] ? CATS[k][1] : '📌'}</span>${CATS[k] ? CATS[k][0] : k}</td><td>${bar(n, mx, PAL[(i + 1) % PAL.length])}</td><td class="r b" style="width:40px">${n}</td></tr>`).join('')}</table>` : ''}`);
-      if (d.resueltos.length) h += sec('checkc', '#16a34a', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td><span class="rp-emo">${CATS[x.categoria] ? CATS[x.categoria][1] : '📌'}</span>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || '—')}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+      if (d.resueltos.length) h += sec('checkc', '#16a34a', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td><span class="rp-emo">${CATS[x.categoria] ? CATS[x.categoria][1] : '📌'}</span>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || (Store.user(x.cierre.por) ? U.name(Store.user(x.cierre.por)) : '—'))}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
     }
     if (mej.length) h += sec('star', '#f59e0b', 'Mejoras y obras', `<div class="rp-mej">${mej.map(x => `<div><span class="rp-chk">✓</span>${U.esc(x)}</div>`).join('')}</div>`);
     const com = [];
@@ -2718,7 +2854,7 @@ const ADM_SECS = [
   ['reservas', 'Reservas', 'calendar', 'Reglas, cancelación y tipos de evento'],
   ['terrazas', 'Terrazas y espacios', 'star', 'Agregar espacios, icono, precios, limpieza, horarios y fotos'],
   ['cuotas', 'Cuotas', 'dollar', 'Monto, recargos, descuentos y métodos de pago'],
-  ['reportes', 'Reportes', 'alert', 'Categorías, fotos y visibilidad'],
+  ['reportes', 'Reportes (tickets)', 'alert', 'Agente de soporte, categorías, fotos y visibilidad'],
   ['noticias', 'Noticias y avisos', 'news', 'Categorías y colores de los avisos'],
   ['anuncios', 'Anuncios de vecinos', 'megaphone', 'Días de vigencia y categorías'],
   ['reglamento', 'Reglamento', 'book', 'Capítulos, artículos y fecha de actualización'],
@@ -2812,7 +2948,7 @@ Views.admin = (el, args = []) => {
       <button class="btn btn-primary mt" onclick="A.guardarRegistro()">Guardar</button></div></div>`;
   if (sec === 'mesa') {
     const casas = Store.casas();
-    h += `<div class="card mb"><div class="frow st"><div class="field mb0"><label class="lbl" for="ms_per">Periodo de gestión</label><input type="text" id="ms_per" value="${U.esc(c.periodo || '')}" placeholder="Ej. Enero 2026 – Diciembre 2027"></div><div class="field mb0"><span class="lbl">Cómo funciona</span><span class="small muted">El <b>nivel 1</b> va hasta arriba del organigrama; los puestos con el mismo nivel aparecen en la misma fila. Solo se pueden asignar vecinos <b>registrados y autorizados</b> por la mesa directiva.</span></div></div></div>
+    h += `<div class="card mb"><div class="frow st"><div class="field mb0"><label class="lbl" for="ms_per">Periodo de gestión</label><input type="text" id="ms_per" value="${U.esc(c.periodo || '')}" placeholder="Ej. Enero 2026 – Diciembre 2027"></div><div class="field mb0"><span class="lbl">Cómo funciona</span><span class="small muted">El <b>nivel 1</b> va hasta arriba del organigrama; los puestos con el mismo nivel aparecen en la misma fila. Solo se pueden asignar vecinos <b>registrados y autorizados</b>. Al asignar un cargo, el nombre completo, la casa y el teléfono de esa persona se vuelven públicos.</span></div></div></div>
       <div class="card"><div class="card-h"><h3>${ic('users')} Puestos</h3><button class="btn btn-sm" onclick="A.mesaAdd()">${ic('plus', 'sm')} Agregar puesto</button></div>
       <div class="ms-head small muted"><span>Nivel</span><span>Cargo</span><span>Integrante</span><span></span></div>
       <div id="ms_rows">${(c.mesa || []).slice().sort((a, b) => a.nivel - b.nivel).map(p => A.mesaRow(p, casas)).join('')}</div>
@@ -2820,6 +2956,7 @@ Views.admin = (el, args = []) => {
       <div class="row mt"><a class="btn" href="#/directorio" onclick="S.dirTab='org'">${ic('eye')} Ver organigrama</a><span class="grow"></span><button class="btn btn-primary" onclick="A.guardarMesa()">Guardar mesa directiva</button></div></div>`;
   }
   if (sec === 'reportes') h += `<div class="grid g2"><div class="card"><h3>${ic('alert')} Reglas de reportes</h3>
+      <div class="field"><label class="lbl" for="rp_ag">Agente de soporte</label><select id="rp_ag"><option value="">Sin agente (los atiende el Presidente)</option>${Store.casas().map(u => `<option value="${u.id}" ${u.id === rg.repAgente ? 'selected' : ''}>${U.esc(U.name(u))} · ${U.esc(U.casa(u))}${u.cargo ? ' · ' + U.esc(u.cargo) : ''}</option>`).join('')}</select><span class="hint">Todos los reportes nuevos le llegan como ticket. Al abrir uno pasa a “En revisión” y se avisa al vecino.</span></div>
       ${num('rp_mx', 'Máximo de fotos por reporte', rg.repMaxFotos, 'min="1" max="5"')}
       ${sw('rp_fo', rg.repFotoObligatoria, 'Foto de evidencia obligatoria')}
       ${sw('rp_pd', rg.repPublicoDefault, 'Reportes públicos por defecto', 'El vecino puede cambiarlo al levantar el reporte.')}
@@ -2862,7 +2999,7 @@ A.guardarLista = key => {
 A.guardarPresupuesto = () => { const p = {}; $$('.ps-in').forEach(i => p[i.dataset.cat] = Math.max(0, +i.value || 0)); Store.cfg.presupuesto = p; Log.add('Actualizó presupuesto mensual', U.mxn0(U.sum(Object.values(p)))); Store.save(); App.refresh(); UI.toast('Presupuesto guardado', 'ok'); };
 const regla = (cambios, txt) => { Object.assign(Store.cfg.reglas, cambios); Log.add('Cambió reglas de la plataforma', txt); Store.save(); App.refresh(); UI.toast('Reglas guardadas', 'ok'); };
 A.guardarRegistro = () => { Store.cfg.maxDispositivos = Math.min(10, Math.max(1, +UI.val('rg_md') || 4)); regla({ correoObligatorio: UI.val('rg_co') }, `Dispositivos por casa: ${Store.cfg.maxDispositivos}`); };
-A.guardarReglasRep = () => regla({ repMaxFotos: Math.min(5, Math.max(1, +UI.val('rp_mx') || 3)), repFotoObligatoria: UI.val('rp_fo'), repPublicoDefault: UI.val('rp_pd') }, 'Reportes');
+A.guardarReglasRep = () => regla({ repAgente: UI.val('rp_ag'), repMaxFotos: Math.min(5, Math.max(1, +UI.val('rp_mx') || 3)), repFotoObligatoria: UI.val('rp_fo'), repPublicoDefault: UI.val('rp_pd') }, 'Reportes');
 A.guardarReglasAn = () => { regla({ anunciosDias: Math.min(60, Math.max(1, +UI.val('an_d') || 7)) }, `Anuncios: ${UI.val('an_d')} días`); Anuncios.purgar(); };
 A.guardarReglasEnc = () => regla({ encOpciones: UI.val('en_def') || 'Sí\nNo' }, 'Opciones de encuesta');
 A.guardarReglasSug = () => regla({ sugAnonimas: UI.val('sg_an') }, 'Buzón de sugerencias');
@@ -2891,8 +3028,12 @@ A.guardarMesa = () => {
   if (rows.some(r => !r.cargo)) return UI.toast('Escribe el nombre de cada cargo o quita los renglones vacíos', 'err');
   const malo = rows.find(r => { if (!r.uid) return false; const u = Store.user(r.uid); return !(Store.ok(u) && u.calle && u.estado === 'activo'); });
   if (malo) return UI.toast(`“${malo.cargo}”: la persona asignada no tiene una cuenta de casa registrada y autorizada. Déjalo vacante o elige a otro vecino.`, 'err');
+  const sinTel = rows.find(r => r.uid && U.digits(Store.user(r.uid).telefono).length !== 10);
+  if (sinTel) return UI.toast(`“${sinTel.cargo}”: ${U.name(Store.user(sinTel.uid))} no tiene un teléfono de 10 dígitos. Los integrantes de la mesa directiva deben tener teléfono público.`, 'err');
+  const nuevos = rows.filter(r => r.uid && !(Store.cfg.mesa || []).some(p => p.uid === r.uid)).map(r => Store.user(r.uid)).filter(u => u.ocultarApellido || !u.telVisible);
   Store.cfg.mesa = rows.sort((a, b) => a.nivel - b.nivel); Store.cfg.periodo = UI.val('ms_per');
-  Mesa.sincronizar(); Log.add('Actualizó la mesa directiva', rows.map(r => `${r.cargo}: ${r.uid ? U.name(Store.user(r.uid)) : 'vacante'}`).join(' · '));
+  Mesa.sincronizar(); nuevos.forEach(u => Notif.push(u.id, 'Te asignaron un cargo en la mesa directiva', `Como ${u.cargo}, tu nombre completo, casa y teléfono se muestran a los vecinos en el directorio y el organigrama.`, '#/perfil'));
+  Log.add('Actualizó la mesa directiva', rows.map(r => `${r.cargo}: ${r.uid ? U.name(Store.user(r.uid)) : 'vacante'}`).join(' · '));
   Store.save(); App.refresh(); UI.toast('Mesa directiva guardada', 'ok');
 };
 A.editVecino = id => {
@@ -2972,8 +3113,8 @@ A.reset = async () => { if (!await UI.confirm('Se borrarán todos los cambios y 
 const ROUTES = {
   inicio: { t: 'Inicio', v: Views.inicio }, reservas: { t: 'Reservas', v: Views.reservas }, reportes: { t: 'Reportes', v: Views.reportes }, cuotas: { t: 'Cuotas', v: Views.cuotas },
   noticias: { t: 'Noticias y avisos', v: Views.noticias }, anuncios: { t: 'Anuncios de vecinos', v: Views.anuncios }, solicitudes: { t: 'Solicitudes de registro', v: Views.solicitudes, need: () => Auth.mgr }, directorio: { t: 'Directorio', v: Views.directorio }, reglamento: { t: 'Reglamento', v: Views.reglamento },
-  finanzas: { t: 'Transparencia', v: Views.finanzas }, encuestas: { t: 'Encuestas', v: Views.encuestas }, asambleas: { t: 'Asambleas', v: Views.asambleas },
-  eventos: { t: 'Eventos', v: Views.eventos }, visitas: { t: 'Pase de visita', v: Views.visitas }, sugerencias: { t: 'Sugerencias', v: Views.sugerencias },
+  finanzas: { t: 'Transparencia', v: Views.finanzas }, encuestas: { t: 'Encuestas', v: Views.encuestas }, asambleas: { t: 'Eventos y asambleas', v: (el, a) => { S.agF = 'as'; Views.eventos(el, a); } },
+  eventos: { t: 'Eventos y asambleas', v: Views.eventos }, visitas: { t: 'Pase de visita', v: Views.visitas }, sugerencias: { t: 'Sugerencias', v: Views.sugerencias },
   perdidos: { t: 'Perdidos y encontrados', v: Views.perdidos }, notificaciones: { t: 'Notificaciones', v: Views.notificaciones }, perfil: { t: 'Mi perfil', v: Views.perfil }, mas: { t: 'Más', v: Views.mas },
   pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, informe: { t: 'Informe a vecinos', v: Views.informe, need: () => Auth.admin }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
 };
