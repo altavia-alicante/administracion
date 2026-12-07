@@ -331,6 +331,14 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 .dev:last-child{border-bottom:0}
 @media(max-width:520px){.calle-row{grid-template-columns:1fr 1fr auto!important}}
 
+.card.cuota-ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.card.cuota-ok .muted,.card.cuota-ok .small{color:var(--ok)}
+.le-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.le-row .le-t{flex:1;min-width:0}
+.le-row .le-e{width:56px;text-align:center;padding:10px 6px;flex:none}
+.le-row .le-c{width:auto;flex:none}
+.le-row .icon-btn{width:36px;height:40px;font-size:16px;font-weight:700;color:var(--muted)}
+@media(max-width:520px){.le-row .le-c{max-width:110px}.le-row{gap:2px}.le-row .icon-btn{width:30px}}
 /* ---------- Impresión (recibos y reglamento en PDF) ---------- */
 #print-area{display:none}
 @media print{
@@ -544,13 +552,14 @@ const Store = {
   load() {
     try { this.d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { this.d = null; }
     if (!this.d || this.d.version !== 2) { this.d = Seed.build(); this.save(); }
+    Listas.ensure();
     return this.d;
   },
   save() {
     try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); return true; }
     catch (e) { UI.toast('Se llenó el almacenamiento del navegador. Elimina fotos o reinicia los datos de ejemplo (Panel admin → Datos).', 'err'); return false; }
   },
-  reset() { localStorage.removeItem(this.KEY); this.d = Seed.build(); this.save(); },
+  reset() { localStorage.removeItem(this.KEY); this.d = Seed.build(); Listas.ensure(); this.save(); },
   get cfg() { return this.d.config; },
   user(id) { return this.d.usuarios.find(u => u.id === id); },
   ok: u => !!u && u.activo !== false && (u.estado || 'activo') === 'activo',
@@ -977,11 +986,47 @@ const EST_RES = { apartada: ['Apartada · pendiente de pago', 'b-warn'], revisio
 const EST_REP = { recibido: ['Recibido', 'b-neutral'], revision: ['En revisión', 'b-info'], proceso: ['En proceso', 'b-warn'], resuelto: ['Resuelto', 'b-ok'], cerrado: ['Cerrado', 'b-primary'], rechazado: ['Rechazado', 'b-danger'] };
 const EST_PAGO = { revision: ['En revisión', 'b-info'], validado: ['Validado', 'b-ok'], rechazado: ['Rechazado', 'b-danger'] };
 const EST_MES = { pagado: ['Pagado', 'b-ok'], revision: ['En revisión', 'b-info'], pendiente: ['Pendiente', 'b-neutral'], vencido: ['Vencido', 'b-danger'], futuro: ['Por venir', 'b-neutral'] };
-const CATS = { bache: ['Bache', '🕳️'], luminaria: ['Luminaria sin luz', '💡'], cables: ['Cables expuestos', '⚡'], fuga: ['Fuga de agua', '💧'], basura: ['Basura', '🗑️'], jardineria: ['Jardinería', '🌳'], porton: ['Portón / acceso', '🚧'], seguridad: ['Seguridad', '🛡️'], ruido: ['Ruido', '🔊'], otro: ['Otro', '📌'] };
+const CATS_D = { bache: ['Bache', '🕳️'], luminaria: ['Luminaria sin luz', '💡'], cables: ['Cables expuestos', '⚡'], fuga: ['Fuga de agua', '💧'], basura: ['Basura', '🗑️'], jardineria: ['Jardinería', '🌳'], porton: ['Portón / acceso', '🚧'], seguridad: ['Seguridad', '🛡️'], ruido: ['Ruido', '🔊'], otro: ['Otro', '📌'] };
 const PRIOS = { baja: ['Prioridad baja', 'b-neutral'], media: ['Prioridad media', 'b-warn'], alta: ['Prioridad alta', 'b-danger'] };
-const NCATS = { importante: ['Aviso importante', 'b-danger'], obra: ['Obra / avance', 'b-warn'], evento: ['Evento', 'b-primary'], finanzas: ['Finanzas', 'b-ok'], seguridad: ['Seguridad', 'b-info'], general: ['General', 'b-neutral'] };
-const TIPOS_EVENTO = ['Cumpleaños', 'Reunión familiar', 'Fiesta infantil', 'Bautizo / Primera comunión', 'Posada', 'Reunión de trabajo', 'Otro'];
-const METODOS = { transferencia: 'Transferencia', 'depósito': 'Depósito bancario', efectivo: 'Efectivo (en caseta/tesorería)' };
+const NCATS_D = { importante: ['Aviso importante', 'b-danger'], obra: ['Obra / avance', 'b-warn'], evento: ['Evento', 'b-primary'], finanzas: ['Finanzas', 'b-ok'], seguridad: ['Seguridad', 'b-info'], general: ['General', 'b-neutral'] };
+const TIPOS_D = ['Cumpleaños', 'Reunión familiar', 'Fiesta infantil', 'Bautizo / Primera comunión', 'Posada', 'Reunión de trabajo', 'Otro'];
+const CATS = {}, NCATS = {}, METODOS = {}, TIPOS_EVENTO = [], ACATS = [];
+const METODOS_D = { transferencia: 'Transferencia', 'depósito': 'Depósito bancario', efectivo: 'Efectivo (en caseta/tesorería)' };
+
+
+/* ---------------------------- Listas desplegables y reglas configurables ----------------------------
+   Viven en config.listas / config.reglas y se editan en "Administrar". */
+const COLORES = { 'b-danger': 'Rojo', 'b-warn': 'Ámbar', 'b-ok': 'Verde', 'b-info': 'Azul', 'b-primary': 'Verde azulado', 'b-neutral': 'Gris' };
+const DEF = {
+  listas: {
+    reportes: Object.entries(CATS_D).map(([k, [t, e]]) => ({ k, t, e })),
+    noticias: Object.entries(NCATS_D).map(([k, [t, c]]) => ({ k, t, c })),
+    metodos: Object.entries(METODOS_D).map(([k, t]) => ({ k, t })),
+    eventos: TIPOS_D.slice(),
+    anuncios: ['Comida', 'Servicios', 'Ventas', 'Clases', 'Salud y belleza', 'Otro'],
+    gastos: ['Vigilancia', 'Jardinería', 'Luz', 'Agua', 'Mantenimiento', 'Limpieza', 'Obras', 'Administración', 'Otros'],
+    sugerencias: ['Áreas comunes', 'Seguridad', 'Mantenimiento', 'Finanzas', 'Convivencia', 'Otro'],
+    telefonos: ['Privada', 'Emergencias', 'Servicios', 'Proveedores'],
+    cargos: ['Presidente', 'Vicepresidente', 'Vicepresidenta', 'Secretario', 'Secretaria', 'Tesorero', 'Tesorera', 'Vocal de seguridad', 'Vocal de mantenimiento', 'Vocal de áreas comunes', 'Vocal de eventos'],
+    asambleas: ['Ordinaria', 'Extraordinaria'],
+  },
+  reglas: { anunciosDias: 7, repMaxFotos: 3, repFotoObligatoria: true, repPublicoDefault: true, sugAnonimas: true, encOpciones: 'Sí\nNo\nMe abstengo', correoObligatorio: false },
+};
+const Listas = {
+  ensure() {
+    const c = Store.cfg; c.listas = c.listas || {};
+    Object.keys(DEF.listas).forEach(k => { if (!Array.isArray(c.listas[k]) || !c.listas[k].length) c.listas[k] = JSON.parse(JSON.stringify(DEF.listas[k])); });
+    c.reglas = Object.assign({}, DEF.reglas, c.reglas || {});
+    this.apply();
+  },
+  apply() {
+    const L = Store.cfg.listas, fill = (o, e) => { Object.keys(o).forEach(k => delete o[k]); e.forEach(([k, v]) => o[k] = v); }, arr = (a, v) => { a.length = 0; a.push(...v); };
+    fill(CATS, L.reportes.map(x => [x.k, [x.t, x.e || '📌']])); fill(NCATS, L.noticias.map(x => [x.k, [x.t, x.c || 'b-neutral']])); fill(METODOS, L.metodos.map(x => [x.k, x.t]));
+    arr(TIPOS_EVENTO, L.eventos); arr(ACATS, L.anuncios);
+  },
+  /* Cuántos registros usan una opción (no se puede borrar si está en uso) */
+  usos(lista, k) { return lista === 'reportes' ? D().reportes.filter(r => r.categoria === k).length : lista === 'noticias' ? D().noticias.filter(n => n.categoria === k).length : lista === 'metodos' ? D().pagos.filter(p => p.metodo === k).length : 0; },
+};
 
 /* ---------------------------- Reservas de terrazas ---------------------------- */
 const Reservas = {
@@ -1098,7 +1143,7 @@ const Reportes = {
   abiertos() { return D().reportes.filter(r => ['recibido', 'revision', 'proceso'].includes(r.estado)); },
   responsables() { return [...D().usuarios.filter(u => !['vecino', 'plataforma'].includes(u.rol) && u.cargo && Store.ok(u)).map(u => `Comité · ${u.cargo} (${u.nombre})`), ...D().telefonos.filter(t => t.categoria === 'Proveedores').map(t => t.nombre)]; },
   crear({ categoria, descripcion, ubicacion, prioridad, fotos, publico }) {
-    if (!fotos.length) throw new Error('La foto de evidencia es obligatoria.');
+    if (Store.cfg.reglas.repFotoObligatoria && !fotos.length) throw new Error('La foto de evidencia es obligatoria.');
     if (!descripcion) throw new Error('Describe el problema.');
     const now = Date.now(), u = Auth.u;
     const r = { id: U.uid('rep'), folio: this.folio(), categoria, descripcion, ubicacion, prioridad, fotos, fotoDespues: null, estado: 'recibido', usuarioId: u.id, creado: now, publico, asignado: '', afectados: [], timeline: [{ ts: now, estado: 'recibido', texto: 'Reporte recibido.', por: u.id }] };
@@ -1206,9 +1251,9 @@ const Encuestas = {
   conteo(e) { const c = e.opciones.map(() => 0); Object.values(e.votos).forEach(v => c[v] = (c[v] || 0) + 1); return c; },
 };
 /* Anuncios de vecinos: duran 7 días y solo puede haber uno activo por casa */
-const ACATS = ['Comida', 'Servicios', 'Ventas', 'Clases', 'Salud y belleza', 'Otro'];
+
 const Anuncios = {
-  DIAS: 7,
+  get DIAS() { return +(Store.cfg.reglas || {}).anunciosDias || 7; },
   vence(a) { return a.fecha + this.DIAS * 86400e3; },
   activos() { const n = Date.now(); return D().anuncios.filter(a => n < this.vence(a)).sort((a, b) => b.fecha - a.fecha); },
   deCasa(u) { return u && u.calle ? this.activos().find(a => a.casaKey === U.casaKey(u)) : null; },
@@ -1243,6 +1288,7 @@ const Registro = {
     if (U.digits(telefono).length !== 10) throw new Error('El teléfono de contacto debe tener 10 dígitos.');
     if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) throw new Error('El correo no es válido.');
     if (!password || password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    if (Store.cfg.reglas.correoObligatorio && !correo) throw new Error('El correo es obligatorio.');
     if (!this.disponibles(calle).includes(+numero)) throw new Error('Esa casa ya tiene una cuenta registrada o en revisión.');
     if (D().usuarios.some(u => this.ocupada(u) && U.digits(u.telefono) === U.digits(telefono))) throw new Error('Ese teléfono ya está registrado en otra cuenta.');
     if (correo && D().usuarios.some(u => this.ocupada(u) && U.norm(u.correo) === U.norm(correo))) throw new Error('Ese correo ya está registrado en otra cuenta.');
@@ -1287,11 +1333,11 @@ const NAV = [
   { sec: 'Administración', need: () => Auth.staff || Auth.plat },
   { id: 'solicitudes', t: 'Solicitudes de registro', i: 'userplus', need: () => Auth.mgr, plat: true },
   { id: 'pendientes', t: 'Pendientes por validar', i: 'checkc', need: () => Auth.fin }, { id: 'bitacora', t: 'Bitácora', i: 'list', need: () => Auth.mgr, plat: true },
-  { id: 'admin', t: 'Panel de administración', i: 'settings', need: () => Auth.mgr, plat: true },
+  { id: 'admin', t: 'Administrar', i: 'settings', need: () => Auth.mgr, plat: true },
 ];
 const navItems = () => NAV.filter(n => (!n.need || n.need()) && (!Auth.plat || n.plat || n.sec));
 const bottomItems = () => Auth.plat
-  ? [['inicio', 'Inicio', 'home'], ['solicitudes', 'Solicitudes', 'userplus'], ['admin', 'Vecinos', 'users'], ['noticias', 'Avisos', 'news'], ['mas', 'Más', 'grid']]
+  ? [['inicio', 'Inicio', 'home'], ['solicitudes', 'Solicitudes', 'userplus'], ['admin', 'Administrar', 'settings'], ['noticias', 'Avisos', 'news'], ['mas', 'Más', 'grid']]
   : [['inicio', 'Inicio', 'home'], ['reservas', 'Reservas', 'calendar'], ['reportes', 'Reportes', 'alert'], ['cuotas', 'Cuotas', 'dollar'], ['mas', 'Más', 'grid']];
 const pendCount = () => D().reservas.filter(r => r.estado === 'revision').length + D().pagos.filter(p => p.estado === 'revision').length;
 const solCount = () => Registro.pendientes().length;
@@ -1388,7 +1434,7 @@ A.registro = () => {
     <div id="rg_hint" class="hint mb" hidden></div>
     <div class="frow st"><div class="field"><label class="lbl req" for="rg_nom">Nombre(s) del titular</label><input type="text" id="rg_nom" autocomplete="given-name"></div><div class="field"><label class="lbl req" for="rg_ap">Apellidos</label><input type="text" id="rg_ap" autocomplete="family-name"></div></div>
     <div class="field"><label class="lbl req" for="rg_t">Teléfono de contacto</label><input type="tel" id="rg_t" inputmode="tel" placeholder="10 dígitos" autocomplete="tel"><span class="hint">Con este número también podrás entrar.</span></div>
-    <div class="field"><label class="lbl" for="rg_e">Correo (opcional)</label><input type="email" id="rg_e" autocomplete="email"></div>
+    <div class="field"><label class="lbl ${Store.cfg.reglas.correoObligatorio ? 'req' : ''}" for="rg_e">Correo${Store.cfg.reglas.correoObligatorio ? '' : ' (opcional)'}</label><input type="email" id="rg_e" autocomplete="email"></div>
     <div class="field"><label class="lbl req" for="rg_p">Contraseña</label><input type="password" id="rg_p" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="rg_go">Enviar solicitud</button>` });
   $('#rg_c', m).onchange = () => { const c = $('#rg_c').value, d = c ? Registro.disponibles(c) : [];
@@ -1412,6 +1458,7 @@ A.aceptarReglamento = () => {
 
 /* ------------------------------ Inicio / Dashboard ------------------------------ */
 Views.inicio = el => { Auth.plat ? inicioPlataforma(el) : Auth.staff ? inicioStaff(el) : inicioVecino(el); };
+const cuotaCls = u => Cuotas.alCorriente(u) ? 'cuota-ok' : 'cuota-mal';
 const cuotaCard = u => {
   const r = Cuotas.resumen(u.id), cfg = Cuotas.cfg();
   return r.alCorriente
@@ -1435,7 +1482,7 @@ function inicioVecino(el) {
   const ads = Anuncios.activos().slice(0, 6);
   el.innerHTML = heroHTML(u, ev ? `<a class="pill" href="#/eventos">${ev.emoji || '🎉'} ${U.esc(ev.titulo)}, ${U.fDate(ev.fecha, { day: 'numeric', month: 'short' })}</a>` : '') + `
     ${urg.map(n => `<div class="alert alert-danger mb clickable" onclick="A.noticia('${n.id}')">${ic('alert')}<div><b>${U.esc(n.titulo)}</b><div class="small">Toca para leer el aviso urgente</div></div></div>`).join('')}
-    <div class="card mb">${cuotaCard(u)}</div>
+    <div class="card mb ${cuotaCls(u)}">${cuotaCard(u)}</div>
     <div class="tiles mb">${quick.map(([r, t, i, fn, c]) => `<a class="tile" href="#/${r}" ${fn ? `onclick="setTimeout(()=>${fn},60)"` : ''}>${ic(i)}<span>${t}</span></a>`).join('')}</div>
     <div class="grid g2 mb">
       <div class="card"><div class="card-h"><h3>${ic('calendar')} Mis próximas reservas</h3><a class="small" href="#/reservas">Ver todas</a></div>${prox.length ? `<div class="list">${prox.map(resItem).join('')}</div>` : UI.empty('No tienes reservas próximas', 'calendar') + `<button class="btn btn-soft btn-block" onclick="A.nuevaReserva()">Reservar una terraza</button>`}</div>
@@ -1474,7 +1521,7 @@ function inicioStaff(el) {
       <div class="card"><div class="card-h"><h3>${ic('calendar')} Próximas reservas</h3><a class="small" href="#/reservas">Calendario</a></div>${prox.length ? `<div class="list">${prox.map(resItem).join('')}</div>` : UI.empty('Sin reservas próximas', 'calendar')}</div>
       ${Auth.fin && ent.length ? `<div class="card"><div class="card-h"><h3>${ic('shield')} Entregas y depósitos por registrar</h3></div><div class="list">${ent.map(resItem).join('')}</div></div>` : ''}
       ${Auth.fin ? `<div class="card"><div class="card-h"><h3>${ic('dollar')} Casas con adeudo</h3><a class="small" href="#/cuotas" onclick="S.cuoTab='morosos'">Ver lista</a></div>${mor.length ? `<div class="list">${mor.slice(0, 5).map(x => `<div class="item">${UI.avatar(x.u, 'sm')}<div class="grow"><div class="t ellip">${U.esc(U.casa(x.u))}</div><div class="s ellip">${U.esc(U.name(x.u))}</div></div><div class="right"><div class="b" style="color:var(--danger)">${U.mxn0(x.r.adeudo)}</div><div class="xs muted">${x.r.venc.length} meses</div></div></div>`).join('')}</div>` : UI.empty('Todas las casas al corriente')}</div>` : ''}
-      <div class="card"><div class="card-h"><h3>${ic('home')} Mi casa</h3></div>${cuotaCard(u)}</div>
+      <div class="card ${cuotaCls(u)}"><div class="card-h"><h3>${ic('home')} Mi casa</h3></div>${cuotaCard(u)}</div>
     </div>`;
 }
 
@@ -1675,8 +1722,8 @@ A.nuevoReporte = () => {
     <div class="field"><label class="lbl">Descripción</label><textarea id="rp_d" placeholder="¿Qué pasa? Desde cuándo, qué tan grave…"></textarea></div>
     <div class="field"><label class="lbl">Ubicación (calle / referencia)</label><input type="text" id="rp_u" value="${U.esc('Calle ' + U.casa(Auth.u))}"></div>
     <div class="field"><span class="lbl">Prioridad</span><div class="seg" id="rp_p">${['baja', 'media', 'alta'].map(p => `<button type="button" class="${p === 'media' ? 'on' : ''}" data-v="${p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div></div>
-    <div class="field">${Up.html('repFotos', { max: 3, required: true, accept: 'image/*', label: 'Fotos de evidencia (hasta 3)' })}</div>
-    <label class="check"><input type="checkbox" id="rp_pub" checked><span>Reporte público (otros vecinos pueden verlo y darle +1)</span></label>`,
+    <div class="field">${Up.html('repFotos', { max: +Store.cfg.reglas.repMaxFotos || 3, required: !!Store.cfg.reglas.repFotoObligatoria, accept: 'image/*', label: `Fotos de evidencia (hasta ${+Store.cfg.reglas.repMaxFotos || 3})` })}</div>
+    <label class="check"><input type="checkbox" id="rp_pub" ${Store.cfg.reglas.repPublicoDefault ? 'checked' : ''}><span>Reporte público (otros vecinos pueden verlo y darle +1)</span></label>`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="rp_go">${ic('send')} Enviar reporte</button>` });
   const seg = id => $$(`#${id} [data-v]`, m).forEach(b => b.onclick = () => { $$(`#${id} [data-v]`, m).forEach(x => x.classList.remove('on')); b.classList.add('on'); });
   seg('rp_cat'); seg('rp_p');
@@ -1889,7 +1936,7 @@ Views.directorio = el => {
 };
 A.editTel = id => {
   const t = id ? D().telefonos.find(x => x.id === id) : null;
-  const m = UI.modal({ title: t ? 'Editar teléfono' : 'Nuevo teléfono', body: `<div class="field"><label class="lbl">Nombre</label><input type="text" id="te_n" value="${U.esc(t ? t.nombre : '')}"></div><div class="field"><label class="lbl">Teléfono</label><input type="tel" id="te_t" value="${U.esc(t ? t.tel : '')}"></div><div class="field"><label class="lbl">Categoría</label><select id="te_c">${['Privada', 'Emergencias', 'Servicios', 'Proveedores'].map(c => `<option ${t && t.categoria === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div class="field"><label class="lbl">Nota</label><input type="text" id="te_x" value="${U.esc(t ? t.nota : '')}"></div>`,
+  const m = UI.modal({ title: t ? 'Editar teléfono' : 'Nuevo teléfono', body: `<div class="field"><label class="lbl">Nombre</label><input type="text" id="te_n" value="${U.esc(t ? t.nombre : '')}"></div><div class="field"><label class="lbl">Teléfono</label><input type="tel" id="te_t" value="${U.esc(t ? t.tel : '')}"></div><div class="field"><label class="lbl">Categoría</label><select id="te_c">${Store.cfg.listas.telefonos.map(c => `<option ${t && t.categoria === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div class="field"><label class="lbl">Nota</label><input type="text" id="te_x" value="${U.esc(t ? t.nota : '')}"></div>`,
     footer: `${t ? `<button class="btn btn-danger" id="te_del">Eliminar</button>` : ''}<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="te_go">Guardar</button>` });
   $('#te_go', m).onclick = () => { const o = t || { id: U.uid('tel') }; Object.assign(o, { nombre: $('#te_n').value.trim(), tel: $('#te_t').value.trim(), categoria: $('#te_c').value, nota: $('#te_x').value.trim() }); if (!o.nombre || !o.tel) return UI.toast('Nombre y teléfono son obligatorios', 'err'); if (!t) D().telefonos.push(o); Log.add('Editó directorio de teléfonos', o.nombre); Store.save(); m._close(); App.refresh(); };
   if (t) $('#te_del', m).onclick = () => { D().telefonos = D().telefonos.filter(x => x.id !== id); Store.save(); m._close(); App.refresh(); };
@@ -1927,7 +1974,7 @@ Views.finanzas = el => {
   $('#fm').onchange = e => e.target.value && A.tab('finMonth', e.target.value);
 };
 A.nuevoGasto = () => {
-  const m = UI.modal({ title: 'Registrar gasto', body: `<div class="field"><label class="lbl">Concepto</label><input type="text" id="g_c" placeholder="Ej. Pago a jardinero"></div><div class="frow"><div class="field"><label class="lbl">Monto (MXN)</label><input type="number" id="g_m" step="0.01"></div><div class="field"><label class="lbl">Fecha</label><input type="date" id="g_f" value="${U.today()}"></div></div><div class="field"><label class="lbl">Categoría</label><select id="g_k">${['Vigilancia', 'Jardinería', 'Luz', 'Agua', 'Mantenimiento', 'Limpieza', 'Obras', 'Administración', 'Otros'].map(c => `<option>${c}</option>`).join('')}</select></div>${Up.html('gastoComp', { required: true, label: 'Comprobante / factura' })}`,
+  const m = UI.modal({ title: 'Registrar gasto', body: `<div class="field"><label class="lbl">Concepto</label><input type="text" id="g_c" placeholder="Ej. Pago a jardinero"></div><div class="frow"><div class="field"><label class="lbl">Monto (MXN)</label><input type="number" id="g_m" step="0.01"></div><div class="field"><label class="lbl">Fecha</label><input type="date" id="g_f" value="${U.today()}"></div></div><div class="field"><label class="lbl">Categoría</label><select id="g_k">${Store.cfg.listas.gastos.map(c => `<option>${c}</option>`).join('')}</select></div>${Up.html('gastoComp', { required: true, label: 'Comprobante / factura' })}`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="g_go">Guardar</button>` });
   $('#g_go', m).onclick = () => { const g = { id: U.uid('g'), concepto: $('#g_c').value.trim(), monto: +$('#g_m').value, fecha: $('#g_f').value, categoria: $('#g_k').value, comprobante: Up.get('gastoComp')[0] || null }; if (!g.concepto || !(g.monto > 0)) return UI.toast('Concepto y monto son obligatorios', 'err'); if (!g.comprobante) return UI.toast('Adjunta el comprobante', 'err'); D().gastos.push(g); Log.add('Registró gasto', `${g.concepto} · ${U.mxn(g.monto)}`); Store.save(); m._close(); S.finMonth = g.fecha.slice(0, 7); App.refresh(); UI.toast('Gasto registrado', 'ok'); };
 };
@@ -1948,7 +1995,7 @@ Views.encuestas = el => {
 A.votar = id => { const v = $(`input[name="v_${id}"]:checked`); if (!v) return UI.toast('Elige una opción', 'err'); try { Encuestas.votar(id, +v.value); App.refresh(); UI.toast('¡Voto registrado!', 'ok'); } catch (e) { UI.toast(e.message, 'err'); } };
 A.cerrarEncuesta = async id => { if (!await UI.confirm('¿Cerrar la votación? Ya no se recibirán votos.')) return; const e = Encuestas.get(id); e.estado = 'cerrada'; e.cierre = U.today(); Log.add('Cerró encuesta', e.pregunta); Store.save(); App.refresh(); };
 A.nuevaEncuesta = () => {
-  const m = UI.modal({ title: 'Nueva encuesta', body: `<div class="field"><label class="lbl">Pregunta</label><input type="text" id="en_p"></div><div class="field"><label class="lbl">Descripción (opcional)</label><textarea id="en_d"></textarea></div><div class="field"><label class="lbl">Opciones (una por línea)</label><textarea id="en_o">Sí\nNo\nMe abstengo</textarea></div><div class="field"><label class="lbl">Fecha de cierre</label><input type="date" id="en_c" min="${U.today()}" value="${U.addDays(U.today(), 7)}"></div>`,
+  const m = UI.modal({ title: 'Nueva encuesta', body: `<div class="field"><label class="lbl">Pregunta</label><input type="text" id="en_p"></div><div class="field"><label class="lbl">Descripción (opcional)</label><textarea id="en_d"></textarea></div><div class="field"><label class="lbl">Opciones (una por línea)</label><textarea id="en_o">${U.esc(Store.cfg.reglas.encOpciones)}</textarea></div><div class="field"><label class="lbl">Fecha de cierre</label><input type="date" id="en_c" min="${U.today()}" value="${U.addDays(U.today(), 7)}"></div>`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="en_go">Publicar</button>` });
   $('#en_go', m).onclick = () => { const op = $('#en_o').value.split('\n').map(x => x.trim()).filter(Boolean); const p = $('#en_p').value.trim(); if (!p || op.length < 2) return UI.toast('Escribe la pregunta y al menos 2 opciones', 'err'); D().encuestas.push({ id: U.uid('e'), pregunta: p, descripcion: $('#en_d').value.trim(), opciones: op, votos: {}, creada: Date.now(), cierre: $('#en_c').value, estado: 'abierta', autorId: Auth.u.id }); Notif.push('all', '🗳️ Nueva votación', p, '#/encuestas'); Log.add('Creó encuesta', p); Store.save(); m._close(); App.refresh(); };
 };
@@ -1969,7 +2016,7 @@ A.asamblea = id => {
 A.editAsamblea = id => {
   UI.closeAll(); const a = id ? D().asambleas.find(x => x.id === id) : null;
   const m = UI.modal({ title: a ? 'Editar asamblea' : 'Convocar asamblea', body: `<div class="field"><label class="lbl">Título</label><input type="text" id="as_t" value="${U.esc(a ? a.titulo : 'Asamblea Ordinaria')}"></div>
-    <div class="frow"><div class="field"><label class="lbl">Tipo</label><select id="as_k">${['Ordinaria', 'Extraordinaria'].map(x => `<option ${a && a.tipo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label class="lbl">Estado</label><select id="as_e"><option value="convocada" ${a && a.estado === 'convocada' ? 'selected' : ''}>Convocada</option><option value="celebrada" ${a && a.estado === 'celebrada' ? 'selected' : ''}>Celebrada</option></select></div></div>
+    <div class="frow"><div class="field"><label class="lbl">Tipo</label><select id="as_k">${Store.cfg.listas.asambleas.map(x => `<option ${a && a.tipo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label class="lbl">Estado</label><select id="as_e"><option value="convocada" ${a && a.estado === 'convocada' ? 'selected' : ''}>Convocada</option><option value="celebrada" ${a && a.estado === 'celebrada' ? 'selected' : ''}>Celebrada</option></select></div></div>
     <div class="frow"><div class="field"><label class="lbl">Fecha</label><input type="date" id="as_f" value="${a ? a.fecha : U.addDays(U.today(), 15)}"></div><div class="field"><label class="lbl">Hora</label><input type="time" id="as_h" value="${a ? a.hora : '19:00'}"></div></div>
     <div class="field"><label class="lbl">Lugar</label><input type="text" id="as_l" value="${U.esc(a ? a.lugar : 'Terraza Asadores')}"></div>
     <div class="field"><label class="lbl">Orden del día (uno por línea)</label><textarea id="as_o">${U.esc(a ? a.ordenDia.join('\n') : 'Lista de asistencia y quórum\nInforme de la mesa directiva\nAsuntos generales')}</textarea></div>
@@ -2005,7 +2052,7 @@ Views.visitas = el => {
   el.innerHTML = `<div class="card vig"><img src="${v.imagen || PH.vigilancia()}" alt="${U.esc(nombre)}"><div>
     <h3>Genera tu pase de visita</h3><p class="muted" style="margin:0 0 22px;font-size:16px">Los códigos QR de acceso se generan en ${U.esc(nombre)} de la caseta.</p>
     ${v.link ? `<a class="btn btn-primary btn-lg" href="${U.esc(v.link)}" target="_blank" rel="noopener">${ic('ext')} Abrir ${U.esc(v.nombre || 'app de vigilancia')}</a><p class="small muted mt" style="word-break:break-all">${U.esc(v.link)}</p>`
-      : `<div class="alert alert-info">${ic('info')}<div>${Auth.mgr ? 'Agrega el nombre, la imagen y el link de la app en <a href="#/admin" onclick="S.admTab=\'general\'">Panel de administración → Privada</a>.' : 'La mesa directiva publicará aquí el link de la app muy pronto.'}</div></div>`}
+      : `<div class="alert alert-info">${ic('info')}<div>${Auth.mgr ? 'Agrega el nombre, la imagen y el link de la app en <a href="#/admin/visitas">Administrar → Pase de visita</a>.' : 'La mesa directiva publicará aquí el link de la app muy pronto.'}</div></div>`}
   </div></div>`;
 };
 
@@ -2047,10 +2094,10 @@ Views.sugerencias = el => {
   const mine = D().sugerencias.filter(s => s.usuarioId === Auth.u.id || (s.anonimo && s._autor === Auth.u.id));
   const list = Auth.staff ? D().sugerencias : mine;
   el.innerHTML = `<div class="page-h"><div><h2>Buzón de sugerencias</h2><p>Comparte ideas o quejas; puedes hacerlo de forma anónima.</p></div></div>
-    <div class="grid g2"><div class="card"><h3>${ic('send')} Nueva sugerencia</h3><div class="field"><label class="lbl">Tema</label><select id="sg_c">${['Áreas comunes', 'Seguridad', 'Mantenimiento', 'Finanzas', 'Convivencia', 'Otro'].map(x => `<option>${x}</option>`).join('')}</select></div><div class="field"><label class="lbl">Mensaje</label><textarea id="sg_t" placeholder="Escribe tu sugerencia…"></textarea></div><label class="check"><input type="checkbox" id="sg_a"><span>Enviar de forma anónima (la mesa directiva no verá tu nombre)</span></label><button class="btn btn-primary btn-block mt-s" onclick="A.sugerir()">Enviar</button></div>
+    <div class="grid g2"><div class="card"><h3>${ic('send')} Nueva sugerencia</h3><div class="field"><label class="lbl">Tema</label><select id="sg_c">${Store.cfg.listas.sugerencias.map(x => `<option>${x}</option>`).join('')}</select></div><div class="field"><label class="lbl">Mensaje</label><textarea id="sg_t" placeholder="Escribe tu sugerencia…"></textarea></div>${Store.cfg.reglas.sugAnonimas ? '<label class="check"><input type="checkbox" id="sg_a"><span>Enviar de forma anónima (la mesa directiva no verá tu nombre)</span></label>' : ''}<button class="btn btn-primary btn-block mt-s" onclick="A.sugerir()">Enviar</button></div>
     <div class="card"><h3>${Auth.staff ? 'Todas las sugerencias' : 'Mis sugerencias'}</h3>${list.length ? `<div class="list">${list.slice().sort((a, b) => b.fecha - a.fecha).map(s => `<div class="item" style="align-items:flex-start"><div class="ico-box">${s.anonimo ? '🕶️' : '💬'}</div><div class="grow"><div class="row between"><span class="t">${U.esc(s.categoria)}</span><span class="badge ${s.estado === 'respondida' ? 'b-ok' : s.estado === 'nueva' ? 'b-info' : 'b-warn'}">${s.estado}</span></div><div class="small">${U.esc(s.texto)}</div><div class="xs muted">${s.anonimo ? 'Anónimo' : U.esc(U.name(Store.user(s.usuarioId)))} · ${U.rel(s.fecha)}</div>${s.respuesta ? `<div class="alert alert-ok small mt-s"><div><b>Respuesta:</b> ${U.esc(s.respuesta)}</div></div>` : ''}${Auth.staff && !s.respuesta ? `<button class="btn btn-sm mt-s" onclick="A.responderSug('${s.id}')">Responder</button>` : ''}</div></div>`).join('')}</div>` : UI.empty('Sin sugerencias aún', 'inbox')}</div></div>`;
 };
-A.sugerir = () => { const t = $('#sg_t').value.trim(); if (!t) return UI.toast('Escribe tu sugerencia', 'err'); const an = $('#sg_a').checked; D().sugerencias.push({ id: U.uid('s'), usuarioId: an ? null : Auth.u.id, _autor: an ? Auth.u.id : undefined, anonimo: an, categoria: $('#sg_c').value, texto: t, fecha: Date.now(), estado: 'nueva', respuesta: '' }); Notif.push('staff', 'Nueva sugerencia', t.slice(0, 80), '#/sugerencias'); Store.save(); App.refresh(); UI.toast('¡Gracias! Sugerencia enviada', 'ok'); };
+A.sugerir = () => { const t = $('#sg_t').value.trim(); if (!t) return UI.toast('Escribe tu sugerencia', 'err'); const an = !!($('#sg_a') && $('#sg_a').checked); D().sugerencias.push({ id: U.uid('s'), usuarioId: an ? null : Auth.u.id, _autor: an ? Auth.u.id : undefined, anonimo: an, categoria: $('#sg_c').value, texto: t, fecha: Date.now(), estado: 'nueva', respuesta: '' }); Notif.push('staff', 'Nueva sugerencia', t.slice(0, 80), '#/sugerencias'); Store.save(); App.refresh(); UI.toast('¡Gracias! Sugerencia enviada', 'ok'); };
 A.responderSug = async id => { const r = await UI.prompt('Responder sugerencia', 'Respuesta'); if (r === null) return; const s = D().sugerencias.find(x => x.id === id); s.respuesta = r; s.estado = 'respondida'; s.respondidoPor = Auth.u.id; if (s.usuarioId || s._autor) Notif.push(s.usuarioId || s._autor, 'Respondieron tu sugerencia', r.slice(0, 80), '#/sugerencias'); Log.add('Respondió sugerencia', r.slice(0, 60)); Store.save(); App.refresh(); };
 
 /* ------------------------------ Objetos perdidos y encontrados ------------------------------ */
@@ -2088,7 +2135,8 @@ A.csvBitacora = () => U.download(`bitacora_${U.today()}.csv`, U.csv([['Fecha', '
 Views.perfil = el => {
   const u = Auth.u, max = +Store.cfg.maxDispositivos || 4, ses = (u.sesiones || []).slice().sort((a, b) => b.ultimo - a.ultimo), me = Dev.id();
   const acceso = u.correo || U.fTel(u.telefono);
-  el.innerHTML = `<div class="page-h"><div><h2>Mi perfil</h2><p>${ROLES[u.rol]}${u.cargo ? ', ' + U.esc(u.cargo.toLowerCase()) : ''}</p></div><button class="btn" onclick="Auth.logout()">${ic('logout')} Cerrar sesión</button></div>
+  el.innerHTML = `<div class="page-h"><div><h2>Mi perfil</h2><p>${ROLES[u.rol]}${u.cargo && U.norm(u.cargo) !== U.norm(ROLES[u.rol]) ? ', ' + U.esc(u.cargo.toLowerCase()) : ''}</p></div><button class="btn" onclick="Auth.logout()">${ic('logout')} Cerrar sesión</button></div>
+    ${Auth.mgr ? `<a class="card mb clickable" href="#/admin" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border-color:var(--primary)"><div class="ico-box">${ic('settings')}</div><div class="grow"><div class="b" style="font-size:17px">Administrar</div><div class="small muted">Listas desplegables, reglas y datos de todas las secciones de la plataforma</div></div>${ic('right')}</a>` : ''}
     <div class="grid g2"><div class="card"><div class="row nw mb">${UI.avatar(u, 'lg')}<div class="grow"><div class="serif" style="font-size:22px;font-weight:600">${U.esc(U.name(u))}</div><div class="small muted">${U.esc(U.casa(u))}</div></div></div>
       <div class="field">${Up.html('fotoPerfil', { accept: 'image/*', label: 'Foto de perfil' })}</div>
       <div class="frow st"><div class="field"><label class="lbl">Nombre(s) del titular</label><input type="text" id="pf_n" value="${U.esc(u.nombre)}"></div><div class="field"><label class="lbl">Apellidos</label><input type="text" id="pf_a" value="${U.esc(u.apellidos)}"></div></div>
@@ -2141,28 +2189,51 @@ A.instalar = () => {
 };
 
 /* ------------------------------ Panel de administración ------------------------------ */
-Views.admin = el => {
-  let tabs = [['vecinos', 'Vecinos y roles'], ['calles', 'Calles y casas'], ['terrazas', 'Terrazas'], ['cuotas', 'Cuotas'], ['reservas', 'Reglas de reserva'], ['general', 'Privada'], ['datos', 'Datos']];
-  if (Auth.plat) tabs = tabs.filter(t => ['vecinos', 'calles', 'general', 'datos'].includes(t[0]));
-  if (!tabs.some(t => t[0] === S.admTab)) S.admTab = 'vecinos';
-  const c = Store.cfg;
-  let h = `<div class="page-h"><div><h2>Panel de administración</h2><p>Configuración general de la privada.</p></div></div>` + UI.tabs(tabs, S.admTab, "A.tab.bind(null,'admTab')");
+/* ------------------------------ Administrar (centro de configuración) ------------------------------ */
+const ADM_SECS = [
+  ['vecinos', 'Vecinos y roles', 'users', 'Altas, bajas, roles y cargos de cada casa'],
+  ['registro', 'Cuentas y registro', 'userplus', 'Dispositivos por casa, correo obligatorio y cargos'],
+  ['calles', 'Calles y casas', 'home', 'Calles y números que se pueden registrar'],
+  ['reservas', 'Reservas', 'calendar', 'Reglas, cancelación y tipos de evento'],
+  ['terrazas', 'Terrazas', 'star', 'Precios, depósitos, horarios, fotos y reglas'],
+  ['cuotas', 'Cuotas', 'dollar', 'Monto, recargos, descuentos y métodos de pago'],
+  ['reportes', 'Reportes', 'alert', 'Categorías, fotos y visibilidad'],
+  ['noticias', 'Noticias y avisos', 'news', 'Categorías y colores de los avisos'],
+  ['anuncios', 'Anuncios de vecinos', 'megaphone', 'Duración y categorías'],
+  ['reglamento', 'Reglamento', 'book', 'Capítulos, artículos y fecha de actualización'],
+  ['directorio', 'Directorio', 'phone', 'Teléfonos útiles y sus categorías'],
+  ['finanzas', 'Transparencia', 'chart', 'Categorías de gastos'],
+  ['encuestas', 'Encuestas y asambleas', 'vote', 'Opciones por defecto y tipos de asamblea'],
+  ['sugerencias', 'Buzón de sugerencias', 'inbox', 'Temas y mensajes anónimos'],
+  ['visitas', 'Pase de visita', 'qr', 'Nombre, imagen y link de la app de vigilancia'],
+  ['general', 'Privada y banco', 'settings', 'Nombre, logo, dirección y datos bancarios'],
+  ['datos', 'Respaldo y datos', 'download', 'Exportar, importar y reiniciar'],
+];
+Views.admin = (el, args = []) => {
+  const sec = args[0], c = Store.cfg, meta = ADM_SECS.find(x => x[0] === sec);
+  if (!meta) {
+    el.innerHTML = `<div class="page-h"><div><h2>Administrar</h2><p>Edita las listas desplegables, reglas y datos de cada sección de la plataforma.</p></div></div>
+      <div class="grid g3">${ADM_SECS.map(([id, t, i, d]) => `<a class="card clickable" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center" href="#/admin/${id}"><div class="ico-box">${ic(i)}</div><div class="grow"><div class="t b">${t}</div><div class="small muted">${d}</div></div>${ic('right', 'sm')}</a>`).join('')}</div>`;
+    return;
+  }
+  $('#pageTitle').textContent = meta[1];
+  let h = `<a href="#/admin" class="btn btn-sm btn-ghost" style="padding-left:0;margin-bottom:4px">${ic('left', 'sm')} Administrar</a><div class="page-h"><div><h2>${meta[1]}</h2><p>${meta[3]}</p></div></div>`;
   const num = (id, l, v, extra = '') => `<div class="field"><label class="lbl">${l}</label><input type="number" id="${id}" value="${v}" ${extra}></div>`;
-  if (S.admTab === 'vecinos') {
+  if (sec === 'vecinos') {
     const q = U.norm(S.admQ); const us = D().usuarios.filter(u => !q || U.norm(`${U.name(u)} ${U.casa(u)} ${u.correo} ${u.rol} ${u.cargo}`).includes(q)).sort((a, b) => (a.calle || '').localeCompare(b.calle || '') || a.numero - b.numero);
     const EST = { activo: ['Activa', 'b-ok'], pendiente: ['Por autorizar', 'b-warn'], rechazado: ['Rechazada', 'b-danger'] };
     h += `<div class="row mb"><div class="search grow">${ic('search')}<input type="search" id="aq" placeholder="Buscar vecino, casa, rol…" value="${U.esc(S.admQ)}"></div><button class="btn btn-primary" onclick="A.editVecino()">${ic('plus')} Alta de casa / vecino</button></div>
       <div class="table-wrap"><table><thead><tr><th>Casa</th><th>Titular</th><th>Cuenta</th><th>Rol / cargo</th><th>Contacto</th><th>Dispositivos</th><th>Cuota</th><th></th></tr></thead><tbody>${us.map(u => `<tr style="${u.activo === false ? 'opacity:.5' : ''}"><td class="b">${U.esc(U.casa(u))}</td><td>${U.esc(U.name(u))}${u.activo === false ? ' <span class="badge b-danger">Baja</span>' : ''}</td><td>${UI.badge(EST, u.estado || 'activo')}${u.estado === 'pendiente' ? ` <a class="small" href="#/solicitudes">Revisar</a>` : ''}</td><td><span class="badge ${u.rol === 'vecino' ? '' : 'b-primary'}">${ROLES[u.rol]}</span>${u.cargo ? `<div class="xs muted">${U.esc(u.cargo)}</div>` : ''}</td><td class="small">${U.fTel(u.telefono)}<br><span class="muted">${U.esc(u.correo)}</span></td><td>${(u.sesiones || []).length} de ${Store.cfg.maxDispositivos || 4}</td><td>${!Store.ok(u) || !u.calle ? '—' : Cuotas.alCorriente(u) ? '<span class="badge b-ok">Al corriente</span>' : '<span class="badge b-danger">Adeudo</span>'}</td><td><button class="btn btn-sm" onclick="A.editVecino('${u.id}')">${ic('edit', 'sm')} Editar</button></td></tr>`).join('')}</tbody></table></div>`;
     el.innerHTML = h; const i = $('#aq'); i.oninput = U.debounce(() => { S.admQ = i.value; App.refresh(); const a = $('#aq'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); }, 300); return;
   }
-  if (S.admTab === 'calles') {
+  if (sec === 'calles') {
     const occ = c => D().usuarios.filter(u => u.calle === c && Registro.ocupada(u)).length;
     h += `<div class="card" style="max-width:760px"><h3>${ic('home')} Calles y números de casa</h3><p class="small muted" style="margin-top:0">Al registrarse, el vecino solo puede elegir estas calles y números, y solo los que aún no tienen cuenta. Escribe los números separados por comas o como rango (ej. <b>1-10</b> o <b>1-8, 10, 12</b>).</p>
       <div id="calles">${Store.cfg.calles.map((c, i) => `<div class="frow st calle-row" style="grid-template-columns:1.3fr 1fr auto;align-items:end"><div class="field"><label class="lbl">Calle</label><input type="text" class="cl-n" value="${U.esc(c.nombre)}"></div><div class="field"><label class="lbl">Números</label><input type="text" class="cl-x" value="${A.rangos(c.numeros)}"></div><div class="field"><span class="hint">${occ(c.nombre)} con cuenta</span><button class="btn btn-sm btn-ghost" onclick="this.closest('.calle-row').remove()" ${occ(c.nombre) ? 'disabled title="Tiene casas registradas"' : ''}>${ic('trash', 'sm')}</button></div></div>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" onclick="A.addCalle()">${ic('plus', 'sm')} Agregar calle</button><span class="grow"></span><button class="btn btn-primary" onclick="A.guardarCalles()">Guardar calles</button></div>
       <p class="small muted mt mb0">Total configurado: <b>${Registro.totalCasas()}</b> casas · con cuenta: <b>${Store.casas().length}</b> · en revisión: <b>${Registro.pendientes().length}</b></p></div>`;
   }
-  if (S.admTab === 'terrazas') {
+  if (sec === 'terrazas') {
     h += `<div class="grid g2">${D().terrazas.map(t => `<div class="card"><h3>${t.id === 't_alberca' ? '🏊' : '🔥'} ${U.esc(t.nombre)}</h3>
       <div class="field"><label class="lbl">Nombre</label><input type="text" id="tz_n_${t.id}" value="${U.esc(t.nombre)}"></div>
       <div class="frow">${num('tz_c_' + t.id, 'Capacidad', t.capacidad, 'min="1"')}${num('tz_p_' + t.id, 'Renta (MXN)', t.precio, 'min="0"')}</div>
@@ -2174,44 +2245,115 @@ Views.admin = el => {
       <p class="small muted mt">Los datos bancarios para el pago se configuran en “Privada y banco”.</p>`;
     el.innerHTML = h; D().terrazas.forEach(t => Up.set('tzf_' + t.id, t.fotos.map((d, i) => ({ name: `foto${i + 1}.jpg`, type: 'image/jpeg', data: d })))); return;
   }
-  if (S.admTab === 'cuotas') {
+  if (sec === 'cuotas') {
     const q = c.cuota;
     h += `<div class="card" style="max-width:640px"><h3>${ic('dollar')} Cuota de mantenimiento</h3><div class="frow st">${num('cq_m', 'Monto mensual (MXN)', q.monto, 'min="0"')}${num('cq_d', 'Día límite de pago', q.diaLimite, 'min="1" max="28"')}</div>
       <div class="frow st">${num('cq_r', 'Recargo por atraso (MXN por mes)', q.recargo, 'min="0"')}<div class="field"><label class="lbl">Inicio de cobro</label><input type="month" id="cq_i" value="${q.inicioCobro}"></div></div>
       <div class="frow st">${num('cq_pp', 'Descuento pronto pago (%)', q.descProntoPago, 'min="0" max="100"')}${num('cq_pd', 'Pronto pago hasta el día', q.diaProntoPago, 'min="1" max="28"')}</div>
       ${num('cq_a', 'Descuento por pago anual (%)', q.descAnual, 'min="0" max="100"')}
       <div class="alert alert-warn small mb">${ic('info')}<div>Los cambios aplican a los cálculos de adeudo de inmediato. Los pagos ya validados no se modifican.</div></div>
-      <button class="btn btn-primary" onclick="A.guardarCuota()">Guardar configuración</button></div>`;
+      <button class="btn btn-primary" onclick="A.guardarCuota()">Guardar configuración</button></div>
+      <div class="card mt" style="max-width:640px"><h3>${ic('list')} Métodos de pago</h3><p class="small muted" style="margin-top:0">Opciones al registrar un pago de cuota. Las que ya se usaron en pagos no se pueden borrar, pero sí renombrar.</p>${LE.html('metodos', c.listas.metodos, { keyed: true })}<button class="btn btn-primary mt" onclick="A.guardarLista('metodos')">Guardar lista</button></div>`;
   }
-  if (S.admTab === 'reservas') {
+  if (sec === 'reservas') {
     const r = c.reservas;
     h += `<div class="card" style="max-width:640px"><h3>${ic('calendar')} Reglas de reserva</h3>
       <label class="check" style="justify-content:space-between"><span><b>Bloquear reservas a vecinos con adeudo</b><br><span class="small muted">Si está activo, quien tenga cuotas vencidas no puede reservar.</span></span>${UI.sw('cr_b', r.bloquearMorosos)}</label>
       <div class="frow st mt">${num('cr_l', 'Límite de reservas por vecino al mes (0 = sin límite)', r.limiteMes, 'min="0"')}${num('cr_h', 'Horas de apartado sin pago', r.horasApartado, 'min="1" max="72"')}</div>
       ${num('cr_c', 'Horas mínimas para cancelar con reembolso total', r.horasCancel, 'min="0"')}
       <div class="field"><label class="lbl">Texto de política de cancelación</label><textarea id="cr_p">${U.esc(r.politicaCancel)}</textarea></div>
-      <button class="btn btn-primary" onclick="A.guardarReglasRes()">Guardar reglas</button></div>`;
+      <button class="btn btn-primary" onclick="A.guardarReglasRes()">Guardar reglas</button></div>
+      <div class="card mt" style="max-width:640px"><h3>${ic('list')} Tipos de evento</h3><p class="small muted" style="margin-top:0">Opciones que ve el vecino al reservar.</p>${LE.html('eventos', c.listas.eventos)}<button class="btn btn-primary mt" onclick="A.guardarLista('eventos')">Guardar lista</button></div>`;
   }
-  if (S.admTab === 'general') {
+  if (sec === 'general') {
     const b = c.banco;
-    h += `<div class="grid g2"><div class="card"><h3>${ic('home')} Privada</h3><div class="field"><label class="lbl">Nombre de la privada</label><input type="text" id="cg_n" value="${U.esc(c.nombre)}"></div><div class="field"><label class="lbl">Dirección</label><input type="text" id="cg_d" value="${U.esc(c.direccion)}"></div><div class="field"><label class="lbl">Periodo de gestión de la mesa directiva</label><input type="text" id="cg_p" value="${U.esc(c.periodo || '')}" placeholder="Ej. Enero 2026 – Diciembre 2027"></div><div class="field">${Up.html('logo', { accept: 'image/*', label: 'Logo' })}</div><div class="field"><label class="lbl">Fecha de última actualización del reglamento</label><input type="date" id="cg_rf" value="${c.reglamentoFecha}"></div><div class="field"><label class="lbl">Dispositivos conectados al mismo tiempo por casa</label><input type="number" id="cg_md" min="1" max="10" value="${c.maxDispositivos || 4}"><span class="hint">Cada casa tiene una sola cuenta que comparte con su familia.</span></div></div>
-      <div class="card"><h3>${ic('qr')} Pase de visita (app de vigilancia)</h3><div class="field"><label class="lbl">Nombre de la app</label><input type="text" id="cv_n" value="${U.esc((c.vigilancia || {}).nombre || '')}" placeholder="Ej. la app que usa la caseta"></div><div class="field"><label class="lbl">Link para generar el QR</label><input type="url" id="cv_l" value="${U.esc((c.vigilancia || {}).link || '')}" placeholder="https://…"></div><div class="field">${Up.html('vigImg', { accept: 'image/*', label: 'Imagen de la app' })}</div></div>
+    h += `<div class="grid g2"><div class="card"><h3>${ic('home')} Privada</h3><div class="field"><label class="lbl">Nombre de la privada</label><input type="text" id="cg_n" value="${U.esc(c.nombre)}"></div><div class="field"><label class="lbl">Dirección</label><input type="text" id="cg_d" value="${U.esc(c.direccion)}"></div><div class="field"><label class="lbl">Periodo de gestión de la mesa directiva</label><input type="text" id="cg_p" value="${U.esc(c.periodo || '')}" placeholder="Ej. Enero 2026 – Diciembre 2027"></div><div class="field">${Up.html('logo', { accept: 'image/*', label: 'Logo' })}</div></div>
       <div class="card"><h3>${ic('dollar')} Datos bancarios</h3><div class="field"><label class="lbl">Banco</label><input type="text" id="cb_b" value="${U.esc(b.banco)}"></div><div class="field"><label class="lbl">Titular</label><input type="text" id="cb_t" value="${U.esc(b.titular)}"></div><div class="field"><label class="lbl">Número de cuenta</label><input type="text" id="cb_c" value="${U.esc(b.cuenta)}" inputmode="numeric"></div><div class="field"><label class="lbl">CLABE (18 dígitos)</label><input type="text" id="cb_cl" value="${U.esc(b.clabe)}" inputmode="numeric" maxlength="18"></div></div></div>
       <button class="btn btn-primary mt" onclick="A.guardarGeneral()">Guardar cambios</button>`;
-    el.innerHTML = h; if (c.logo) Up.set('logo', [{ name: 'logo.jpg', type: 'image/jpeg', data: c.logo }]); if ((c.vigilancia || {}).imagen) Up.set('vigImg', [{ name: 'app.jpg', type: 'image/jpeg', data: c.vigilancia.imagen }]); return;
+    el.innerHTML = h; if (c.logo) Up.set('logo', [{ name: 'logo.jpg', type: 'image/jpeg', data: c.logo }]); return;
   }
-  if (S.admTab === 'datos') {
+  if (sec === 'datos') {
     h += `<div class="grid g2"><div class="card"><h3>${ic('download')} Respaldo</h3><p class="small muted">Descarga todos los datos (incluidas fotos) en un archivo JSON. Úsalo como respaldo o para migrar a la base de datos real.</p><button class="btn btn-block" onclick="A.exportar()">${ic('download')} Exportar respaldo JSON</button><label class="btn btn-block mt-s">${ic('upload')} Importar respaldo<input type="file" accept="application/json" hidden onchange="A.importar(this)"></label></div>
       <div class="card"><h3>${ic('info')} Almacenamiento</h3><p>Usados: <b>${Store.sizeKB()} KB</b> de ~5,000 KB disponibles en este navegador.</p><div class="hbar mb"><i style="width:${Math.min(100, Store.sizeKB() / 50)}%"></i></div><p class="small muted">Las fotos se comprimen a 1280 px. En la versión real se guardarán en Supabase Storage / Firebase Storage sin este límite.</p><button class="btn btn-danger btn-block" onclick="A.reset()">${ic('refresh')} Reiniciar datos de ejemplo</button></div></div>`;
   }
+
+  const rg = c.reglas, sw = (id, on, t, d) => `<label class="check" style="justify-content:space-between;gap:16px"><span><b>${t}</b>${d ? `<br><span class="small muted">${d}</span>` : ''}</span>${UI.sw(id, on)}</label>`;
+  const listCard = (key, t, d, o = {}) => `<div class="card"><h3>${ic('list')} ${t}</h3>${d ? `<p class="small muted" style="margin-top:0">${d}</p>` : ''}${LE.html(key, c.listas[key], o)}<button class="btn btn-primary mt" onclick="A.guardarLista('${key}')">Guardar lista</button></div>`;
+  if (sec === 'registro') h += `<div class="grid g2"><div class="card"><h3>${ic('userplus')} Cuentas y registro</h3>
+      ${num('rg_md', 'Dispositivos conectados al mismo tiempo por casa', c.maxDispositivos || 4, 'min="1" max="10"')}<p class="hint" style="margin-top:-8px">Cada casa tiene una sola cuenta que comparte con su familia.</p>
+      ${sw('rg_co', rg.correoObligatorio, 'Correo obligatorio al registrarse', 'Si está apagado, solo se piden nombre, teléfono y contraseña.')}
+      <div class="alert alert-info small mt-s">${ic('info')}<div>Las solicitudes las autorizan el Presidente y la administración de plataforma. Las calles y números permitidos están en <a href="#/admin/calles">Calles y casas</a>.</div></div>
+      <button class="btn btn-primary mt" onclick="A.guardarRegistro()">Guardar</button></div>
+      ${listCard('cargos', 'Cargos de la mesa directiva', 'Aparecen al editar un vecino y en el organigrama del directorio.')}</div>`;
+  if (sec === 'reportes') h += `<div class="grid g2"><div class="card"><h3>${ic('alert')} Reglas de reportes</h3>
+      ${num('rp_mx', 'Máximo de fotos por reporte', rg.repMaxFotos, 'min="1" max="5"')}
+      ${sw('rp_fo', rg.repFotoObligatoria, 'Foto de evidencia obligatoria')}
+      ${sw('rp_pd', rg.repPublicoDefault, 'Reportes públicos por defecto', 'El vecino puede cambiarlo al levantar el reporte.')}
+      <button class="btn btn-primary mt" onclick="A.guardarReglasRep()">Guardar reglas</button></div>
+      ${listCard('reportes', 'Categorías de reporte', 'Emoji y nombre. Las categorías con reportes no se pueden borrar, pero sí renombrar.', { keyed: true, emoji: true })}</div>`;
+  if (sec === 'noticias') h += `<div class="grid g2">${listCard('noticias', 'Categorías de avisos', 'Nombre y color de la etiqueta.', { keyed: true, color: true })}</div>`;
+  if (sec === 'anuncios') h += `<div class="grid g2"><div class="card"><h3>${ic('megaphone')} Reglas de anuncios</h3>${num('an_d', 'Días que dura un anuncio', rg.anunciosDias, 'min="1" max="60"')}<p class="hint" style="margin-top:-8px">Cada casa puede tener un solo anuncio activo. Al vencer, se quita solo.</p><button class="btn btn-primary mt" onclick="A.guardarReglasAn()">Guardar</button></div>${listCard('anuncios', 'Categorías de anuncios')}</div>`;
+  if (sec === 'directorio') h += `<div class="grid g2">${listCard('telefonos', 'Categorías de teléfonos útiles', 'Si renombras “Proveedores”, esos teléfonos dejarán de aparecer como responsables en los reportes.')}<div class="card"><div class="card-h"><h3>${ic('phone')} Teléfonos útiles</h3><button class="btn btn-sm" onclick="A.editTel()">${ic('plus', 'sm')} Agregar</button></div><div class="list">${D().telefonos.map(t => `<div class="item"><div class="grow"><div class="t ellip">${U.esc(t.nombre)}</div><div class="s">${U.esc(t.categoria)} · ${U.fTel(t.tel)}</div></div><button class="btn btn-sm" onclick="A.editTel('${t.id}')">${ic('edit', 'sm')}</button></div>`).join('')}</div></div></div>`;
+  if (sec === 'finanzas') h += `<div class="grid g2">${listCard('gastos', 'Categorías de gastos', 'Opciones al registrar un gasto en Transparencia.')}</div>`;
+  if (sec === 'encuestas') h += `<div class="grid g2"><div class="card"><h3>${ic('vote')} Encuestas</h3><div class="field"><label class="lbl">Opciones por defecto (una por línea)</label><textarea id="en_def">${U.esc(rg.encOpciones)}</textarea></div><p class="hint">Cada casa vota una sola vez por encuesta.</p><button class="btn btn-primary mt" onclick="A.guardarReglasEnc()">Guardar</button></div>${listCard('asambleas', 'Tipos de asamblea')}</div>`;
+  if (sec === 'sugerencias') h += `<div class="grid g2"><div class="card"><h3>${ic('inbox')} Buzón</h3>${sw('sg_an', rg.sugAnonimas, 'Permitir sugerencias anónimas')}<button class="btn btn-primary mt" onclick="A.guardarReglasSug()">Guardar</button></div>${listCard('sugerencias', 'Temas del buzón')}</div>`;
+  if (sec === 'visitas') { const v = c.vigilancia || {}; h += `<div class="card" style="max-width:640px"><h3>${ic('qr')} App de vigilancia</h3><p class="small muted" style="margin-top:0">Los vecinos verán la imagen y un botón para abrir este link en la sección “Pase de visita”.</p><div class="field"><label class="lbl">Nombre de la app</label><input type="text" id="cv_n" value="${U.esc(v.nombre || '')}"></div><div class="field"><label class="lbl">Link para generar el QR</label><input type="url" id="cv_l" value="${U.esc(v.link || '')}" placeholder="https://…"></div><div class="field">${Up.html('vigImg', { accept: 'image/*', label: 'Imagen de la app' })}</div><button class="btn btn-primary" onclick="A.guardarVigilancia()">Guardar</button></div>`; el.innerHTML = h; if (v.imagen) Up.set('vigImg', [{ name: 'app.jpg', type: 'image/jpeg', data: v.imagen }]); return; }
+  if (sec === 'reglamento') {
+    h += `<div class="card mb"><div class="frow st"><div class="field"><label class="lbl">Fecha de última actualización</label><input type="date" id="rg_f" value="${c.reglamentoFecha}"></div><div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="rg_re"><span>Pedir a todos que vuelvan a aceptarlo</span></label></div></div><p class="small muted mb0">Escribe un artículo por línea. La numeración de capítulos y artículos es automática.</p></div>
+      <div id="caps">${D().reglamento.map(cp => A.capRow(cp.titulo, cp.arts)).join('')}</div>
+      <div class="row"><button class="btn" onclick="document.getElementById('caps').insertAdjacentHTML('beforeend',A.capRow('',[]))">${ic('plus')} Agregar capítulo</button><span class="grow"></span><button class="btn btn-primary" onclick="A.guardarReglamento()">Guardar reglamento</button></div>`;
+  }
   el.innerHTML = h;
+};
+/* Editor genérico de listas desplegables */
+const LE = {
+  opts: {},
+  row(id, it) {
+    const o = this.opts[id], v = typeof it === 'string' ? { t: it } : (it || {});
+    return `<div class="le-row" data-k="${U.esc(v.k || '')}">${o.emoji ? `<input type="text" class="le-e" value="${U.esc(v.e || '')}" maxlength="4" aria-label="Emoji">` : ''}<input type="text" class="le-t" value="${U.esc(v.t || '')}" placeholder="Nueva opción">${o.color ? `<select class="le-c" aria-label="Color">${Object.entries(COLORES).map(([k, n]) => `<option value="${k}" ${v.c === k ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}<button type="button" class="icon-btn" aria-label="Subir" onclick="const r=this.parentElement;r.previousElementSibling&&r.parentElement.insertBefore(r,r.previousElementSibling)">↑</button><button type="button" class="icon-btn" aria-label="Bajar" onclick="const r=this.parentElement;r.nextElementSibling&&r.parentElement.insertBefore(r.nextElementSibling,r)">↓</button><button type="button" class="icon-btn" aria-label="Quitar" style="color:var(--danger)" onclick="this.parentElement.remove()">${ic('trash', 'sm')}</button></div>`;
+  },
+  html(id, items, o = {}) { this.opts[id] = o; return `<div class="le" id="le_${id}">${items.map(it => this.row(id, it)).join('')}</div><button type="button" class="btn btn-sm mt-s" onclick="document.getElementById('le_${id}').insertAdjacentHTML('beforeend',LE.row('${id}'));document.querySelector('#le_${id} .le-row:last-child .le-t').focus()">${ic('plus', 'sm')} Agregar opción</button>`; },
+  read(id) {
+    const o = this.opts[id];
+    return $$(`#le_${id} .le-row`).map(r => { const t = $('.le-t', r).value.trim(); if (!t) return null; if (!o.keyed) return t; const it = { k: r.dataset.k || U.norm(t).replace(/[^a-z0-9]+/g, '_').slice(0, 20) + '_' + Math.random().toString(36).slice(2, 5), t }; if (o.emoji) it.e = $('.le-e', r).value.trim() || '📌'; if (o.color) it.c = $('.le-c', r).value; return it; }).filter(Boolean);
+  },
+};
+A.guardarLista = key => {
+  const nueva = LE.read(key), vieja = Store.cfg.listas[key];
+  if (!nueva.length) return UI.toast('La lista necesita al menos una opción', 'err');
+  if (LE.opts[key].keyed) { const quit = vieja.filter(v => !nueva.some(n => n.k === v.k)); const enUso = quit.filter(v => Listas.usos(key, v.k)); if (enUso.length) return UI.toast(`No puedes quitar “${enUso[0].t}”: está en uso (${Listas.usos(key, enUso[0].k)} registros). Puedes renombrarla.`, 'err'); }
+  else if (new Set(nueva.map(U.norm)).size !== nueva.length) return UI.toast('Hay opciones repetidas', 'err');
+  Store.cfg.listas[key] = nueva; Listas.apply(); Log.add('Editó lista desplegable', `${key}: ${nueva.map(x => x.t || x).join(', ')}`); Store.save(); App.refresh(); UI.toast('Lista guardada', 'ok');
+};
+const regla = (cambios, txt) => { Object.assign(Store.cfg.reglas, cambios); Log.add('Cambió reglas de la plataforma', txt); Store.save(); App.refresh(); UI.toast('Reglas guardadas', 'ok'); };
+A.guardarRegistro = () => { Store.cfg.maxDispositivos = Math.min(10, Math.max(1, +UI.val('rg_md') || 4)); regla({ correoObligatorio: UI.val('rg_co') }, `Dispositivos por casa: ${Store.cfg.maxDispositivos}`); };
+A.guardarReglasRep = () => regla({ repMaxFotos: Math.min(5, Math.max(1, +UI.val('rp_mx') || 3)), repFotoObligatoria: UI.val('rp_fo'), repPublicoDefault: UI.val('rp_pd') }, 'Reportes');
+A.guardarReglasAn = () => { regla({ anunciosDias: Math.min(60, Math.max(1, +UI.val('an_d') || 7)) }, `Anuncios: ${UI.val('an_d')} días`); Anuncios.purgar(); };
+A.guardarReglasEnc = () => regla({ encOpciones: UI.val('en_def') || 'Sí\nNo' }, 'Opciones de encuesta');
+A.guardarReglasSug = () => regla({ sugAnonimas: UI.val('sg_an') }, 'Buzón de sugerencias');
+A.guardarVigilancia = () => {
+  const v = { nombre: UI.val('cv_n'), link: UI.val('cv_l'), imagen: (Up.get('vigImg')[0] || {}).data || null };
+  if (v.link && !/^https?:\/\//i.test(v.link)) return UI.toast('El link debe empezar con https://', 'err');
+  Store.cfg.vigilancia = v; Log.add('Configuró pase de visita', v.nombre || v.link); Store.save(); App.refresh(); UI.toast('Pase de visita guardado', 'ok');
+};
+const ROMANOS = n => [['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]].reduce((s, [r, v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+A.capRow = (titulo, arts) => `<div class="card mb cap-row"><div class="row nw mb"><input type="text" class="cp-t" value="${U.esc(titulo)}" placeholder="Título del capítulo"><button type="button" class="icon-btn" aria-label="Quitar capítulo" style="color:var(--danger)" onclick="this.closest('.cap-row').remove()">${ic('trash')}</button></div><textarea class="cp-a" style="min-height:140px" placeholder="Un artículo por línea">${U.esc(arts.join('\n'))}</textarea></div>`;
+A.guardarReglamento = async () => {
+  const caps = $$('#caps .cap-row').map(r => ({ titulo: $('.cp-t', r).value.trim(), arts: $('.cp-a', r).value.split('\n').map(x => x.trim()).filter(Boolean) })).filter(x => x.titulo && x.arts.length);
+  if (!caps.length) return UI.toast('El reglamento necesita al menos un capítulo con artículos', 'err');
+  const re = UI.val('rg_re');
+  if (re && !await UI.confirm('Todos los vecinos deberán aceptar de nuevo el reglamento la próxima vez que entren. ¿Continuar?', { ok: 'Guardar y pedir aceptación' })) return;
+  D().reglamento = caps.map((x, i) => ({ cap: ROMANOS(i + 1), ...x }));
+  Store.cfg.reglamentoFecha = UI.val('rg_f') || U.today();
+  if (re) { D().usuarios.forEach(u => { if (u.id !== Auth.u.id && u.rol !== 'plataforma') u.aceptoReglamento = false; }); Notif.push('all', '📘 Se actualizó el reglamento', 'Revisa los cambios y acéptalo al entrar.', '#/reglamento'); }
+  Log.add('Editó el reglamento', `${caps.length} capítulos, ${U.sum(caps, c => c.arts.length)} artículos${re ? ' · se pidió nueva aceptación' : ''}`); Store.save(); App.refresh(); UI.toast('Reglamento guardado', 'ok');
 };
 A.editVecino = id => {
   const u = id ? Store.user(id) : null; const calles = Registro.calles();
   const m = UI.modal({ title: u ? 'Editar vecino' : 'Alta de casa / vecino', wide: true, body: `<div class="frow st"><div class="field"><label class="lbl">Nombre(s)</label><input type="text" id="ev_n" value="${U.esc(u ? u.nombre : '')}"></div><div class="field"><label class="lbl">Apellidos</label><input type="text" id="ev_a" value="${U.esc(u ? u.apellidos : '')}"></div></div>
     <div class="frow"><div class="field"><label class="lbl">Calle</label><select id="ev_c"><option value="">— Sin casa (solo plataforma) —</option>${calles.map(c => `<option ${u ? (u.calle === c ? 'selected' : '') : (c === calles[0] ? 'selected' : '')}>${U.esc(c)}</option>`).join('')}</select></div><div class="field"><label class="lbl">Número de casa</label><input type="number" id="ev_num" min="1" value="${u ? u.numero : ''}"></div></div>
     <div class="frow st"><div class="field"><label class="lbl">Teléfono</label><input type="tel" id="ev_t" value="${U.esc(u ? u.telefono : '')}"></div><div class="field"><label class="lbl">Correo</label><input type="email" id="ev_e" value="${U.esc(u ? u.correo : '')}"></div></div>
-    <div class="frow st"><div class="field"><label class="lbl">Rol de acceso</label><select id="ev_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u && u.rol === k ? 'selected' : (!u && k === 'vecino' ? 'selected' : '')}>${v}</option>`).join('')}</select></div><div class="field"><label class="lbl">Cargo en mesa directiva</label><select id="ev_cg"><option value="">— Ninguno —</option>${['Presidente', 'Vicepresidente', 'Vicepresidenta', 'Secretario', 'Secretaria', 'Tesorero', 'Tesorera', 'Vocal de seguridad', 'Vocal de mantenimiento', 'Vocal de áreas comunes', 'Vocal de eventos'].map(x => `<option ${u && u.cargo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+    <div class="frow st"><div class="field"><label class="lbl">Rol de acceso</label><select id="ev_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u && u.rol === k ? 'selected' : (!u && k === 'vecino' ? 'selected' : '')}>${v}</option>`).join('')}</select></div><div class="field"><label class="lbl">Cargo en mesa directiva</label><select id="ev_cg"><option value="">— Ninguno —</option>${Store.cfg.listas.cargos.map(x => `<option ${u && u.cargo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
     <div class="frow st"><div class="field"><label class="lbl">Residentes</label><input type="number" id="ev_res" min="1" value="${u ? u.residentes : 1}"></div><div class="field"><label class="lbl">Contraseña ${u ? '(dejar vacío para no cambiar)' : 'inicial'}</label><input type="text" id="ev_pw" value="${u ? '' : 'demo123'}"></div></div>
     ${u ? `<label class="check"><input type="checkbox" id="ev_act" ${u.activo !== false ? 'checked' : ''}><span>Cuenta activa (desmarca para dar de baja)</span></label>` : ''}`,
     footer: `${u && u.id !== Auth.u.id ? `<button class="btn btn-danger" id="ev_del">${ic('trash', 'sm')} Eliminar</button>` : ''}<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ev_go">Guardar</button>` });
@@ -2254,15 +2396,12 @@ A.guardarCuota = () => { const q = Store.cfg.cuota; Object.assign(q, { monto: +U
 A.guardarReglasRes = () => { const r = Store.cfg.reservas; Object.assign(r, { bloquearMorosos: UI.val('cr_b'), limiteMes: +UI.val('cr_l'), horasApartado: +UI.val('cr_h') || 24, horasCancel: +UI.val('cr_c'), politicaCancel: UI.val('cr_p') }); Log.add('Configuró reglas de reserva', `Bloqueo morosos: ${r.bloquearMorosos ? 'sí' : 'no'} · límite ${r.limiteMes}/mes · apartado ${r.horasApartado} h`); Store.save(); App.refresh(); UI.toast('Reglas guardadas', 'ok'); };
 A.guardarGeneral = () => {
   const c = Store.cfg, clabe = U.digits(UI.val('cb_cl')); if (clabe && clabe.length !== 18) return UI.toast('La CLABE debe tener 18 dígitos', 'err');
-  c.vigilancia = { nombre: UI.val('cv_n'), link: UI.val('cv_l'), imagen: (Up.get('vigImg')[0] || {}).data || null };
-  if (c.vigilancia.link && !/^https?:\/\//i.test(c.vigilancia.link)) return UI.toast('El link debe empezar con https://', 'err');
-  c.maxDispositivos = Math.max(1, +UI.val('cg_md') || 4);
-  Object.assign(c, { nombre: UI.val('cg_n') || c.nombre, direccion: UI.val('cg_d'), periodo: UI.val('cg_p'), reglamentoFecha: UI.val('cg_rf') || c.reglamentoFecha, logo: (Up.get('logo')[0] || {}).data || null });
+  Object.assign(c, { nombre: UI.val('cg_n') || c.nombre, direccion: UI.val('cg_d'), periodo: UI.val('cg_p'), logo: (Up.get('logo')[0] || {}).data || null });
   Object.assign(c.banco, { banco: UI.val('cb_b'), titular: UI.val('cb_t'), cuenta: UI.val('cb_c'), clabe });
   Log.add('Actualizó datos de la privada / banco', c.nombre); Store.save(); Pwa.setup(); App.shellBuilt = false; App.render(); UI.toast('Datos guardados', 'ok');
 };
 A.exportar = () => { U.download(`respaldo_${Store.cfg.nombre.replace(/\s+/g, '_')}_${U.today()}.json`, JSON.stringify(D(), null, 1), 'application/json'); Log.add('Exportó respaldo', ''); Store.save(); };
-A.importar = async input => { const f = input.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.version !== 2 || !d.usuarios) throw new Error('Archivo no válido'); if (!await UI.confirm('Se reemplazarán todos los datos actuales por los del respaldo. ¿Continuar?', { danger: true, ok: 'Importar' })) return; Store.d = d; Store.save(); Auth.init(); App.shellBuilt = false; App.render(); UI.toast('Respaldo importado', 'ok'); } catch (e) { UI.toast('No se pudo importar: ' + e.message, 'err'); } };
+A.importar = async input => { const f = input.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.version !== 2 || !d.usuarios) throw new Error('Archivo no válido'); if (!await UI.confirm('Se reemplazarán todos los datos actuales por los del respaldo. ¿Continuar?', { danger: true, ok: 'Importar' })) return; Store.d = d; Listas.ensure(); Store.save(); Auth.init(); App.shellBuilt = false; App.render(); UI.toast('Respaldo importado', 'ok'); } catch (e) { UI.toast('No se pudo importar: ' + e.message, 'err'); } };
 A.reset = async () => { if (!await UI.confirm('Se borrarán todos los cambios y se cargarán de nuevo los datos de ejemplo. ¿Continuar?', { danger: true, ok: 'Reiniciar' })) return; Store.reset(); Auth.init(); App.shellBuilt = false; App.render(); UI.toast('Datos de ejemplo reiniciados', 'ok'); };
 
 /* ------------------------------ Rutas ------------------------------ */
@@ -2272,7 +2411,7 @@ const ROUTES = {
   finanzas: { t: 'Transparencia', v: Views.finanzas }, encuestas: { t: 'Encuestas', v: Views.encuestas }, asambleas: { t: 'Asambleas', v: Views.asambleas },
   eventos: { t: 'Eventos', v: Views.eventos }, visitas: { t: 'Pase de visita', v: Views.visitas }, sugerencias: { t: 'Sugerencias', v: Views.sugerencias },
   perdidos: { t: 'Perdidos y encontrados', v: Views.perdidos }, notificaciones: { t: 'Notificaciones', v: Views.notificaciones }, perfil: { t: 'Mi perfil', v: Views.perfil }, mas: { t: 'Más', v: Views.mas },
-  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, admin: { t: 'Administración', v: Views.admin, need: () => Auth.mgr },
+  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
 };
 
 /* ------------------------------ PWA básica (manifest e íconos generados) ------------------------------ */
