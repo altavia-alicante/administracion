@@ -314,6 +314,10 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 .hero .pill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer}
 .ads{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .ad{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ad{position:relative}
+.ad .ad-dias{position:absolute;top:10px;right:10px;background:rgba(17,24,39,.78);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+.ad .ad-dias.pronto{background:var(--danger)}
+.ad .ad-dias.pend{background:var(--warn)}
 .ad img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface2)}
 .ad .ad-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .ad h4{margin:0;font-size:16px}
@@ -339,6 +343,66 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 .le-row .le-c{width:auto;flex:none}
 .le-row .icon-btn{width:36px;height:40px;font-size:16px;font-weight:700;color:var(--muted)}
 @media(max-width:520px){.le-row .le-c{max-width:110px}.le-row{gap:2px}.le-row .icon-btn{width:30px}}
+/* ---------- Informe a vecinos (vista previa y PDF) ---------- */
+.rp-paper{background:#fff;color:#111;border-radius:14px;box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);overflow:hidden}
+.rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;font-size:13px;line-height:1.45}
+.rp .grow{flex:1;min-width:0}
+.rp-head{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.rp-head::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.rp-sky{position:absolute;right:0;bottom:0;width:260px;height:90px}
+.rp-head>*{position:relative}
+.rp-logo{width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.rp-logo img{width:100%;height:100%;object-fit:cover}
+.rp-org{font-size:12px;opacity:.85}
+.rp h1{margin:2px 0;font-size:23px;color:#fff;line-height:1.2}
+.rp-per{font-size:13px;opacity:.92}
+.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.rp-kpi{border:1px solid #e5e7eb;border-radius:14px;padding:11px 12px;break-inside:avoid;position:relative}
+.rp-ki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:6px}
+.rp-kl{font-size:11px;color:#4b5563;font-weight:700}
+.rp-kv{font-size:23px;font-weight:800;margin:1px 0;line-height:1.15}
+.rp-ks{font-size:11px;color:#6b7280}
+.rp-kpi .rp-bar{margin:4px 0 3px;background:#ffffff}
+.rp-sec{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px 13px;margin-bottom:11px;break-inside:avoid;page-break-inside:avoid;background:#fff}
+.rp-sec.rp-long{break-inside:auto;page-break-inside:auto}
+.rp h2{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 10px;color:#111;break-after:avoid;page-break-after:avoid}
+.rp-hi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
+.rp-quote{display:flex;gap:12px;background:linear-gradient(135deg,#f0fdfa,#fefce8);border-color:#ccfbf1}
+.rp-qm{font-size:46px;line-height:.9;color:#0f766e;font-family:Georgia,serif}
+.rp-qt{font-size:11px;font-weight:700;color:#0f766e;margin-bottom:2px}
+.rp-msg{font-size:13.5px;margin:0;font-style:italic;color:#1f2937}
+.rp-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.rp-t td,.rp-t th{padding:6px 4px;border-bottom:1px solid #f1f5f9;text-align:left;white-space:normal;position:static;background:none;color:#111}
+.rp-t th{font-size:11px;color:#6b7280;font-weight:700;text-transform:none;letter-spacing:0;z-index:auto}
+.rp-t tr{break-inside:avoid;page-break-inside:avoid}
+.rp .r{text-align:right}.rp .b{font-weight:700}
+.rp-bar{height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden;margin:2px 0}
+.rp-bar i{display:block;height:100%;border-radius:4px}
+.rp-row{display:flex;gap:18px;align-items:center}
+.rp-ringw{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.rp-ring{width:112px;height:112px}
+.rp-sello{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.rp-donut{width:118px;height:118px;flex:none}
+.rp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rp-tiles.rp-t3{grid-template-columns:repeat(3,1fr)}
+.rp-tile{display:flex;gap:9px;align-items:center;border-radius:12px;padding:8px 10px}
+.rp-tile .rp-em{font-size:20px}
+.rp-tl{display:block;font-size:11px;color:#4b5563}
+.rp-tile b{font-size:16px}
+.rp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.rp-emo{margin-right:6px}
+.rp-warn{color:#be123c;font-size:10px}
+.rp-leg{font-size:11px;color:#6b7280;margin-top:6px}
+.rp-mut{color:#6b7280;font-size:12px;margin:4px 0}
+.rp-mej{display:grid;gap:6px}
+.rp-mej div{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border-radius:10px;padding:7px 10px}
+.rp-chk{width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rp-box{display:flex;gap:10px;align-items:flex-start;border:1px solid #e5e7eb;border-radius:12px;padding:9px 11px;font-size:12.5px;break-inside:avoid}
+.rp-box .rp-em{font-size:22px;line-height:1}
+.rp-foot{font-size:12px;color:#0f766e;text-align:center;margin-top:12px;padding-top:10px;border-top:1px dashed #e5e7eb;font-weight:600}
+.rp-foot span{font-size:10.5px;color:#9ca3af;font-weight:400}
+@media screen and (max-width:700px){.rp-paper{padding:12px}.rp-kpis,.rp-tiles{grid-template-columns:1fr 1fr}.rp-grid,.rp-tiles.rp-t3{grid-template-columns:1fr}.rp-row{flex-direction:column;align-items:stretch}.rp-ringw,.rp-donut{align-self:center}.rp-sky{opacity:.5}}
 /* ---------- Impresión (recibos y reglamento en PDF) ---------- */
 #print-area{display:none}
 @media print{
@@ -349,7 +413,35 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
   #print-area h2{font-size:14pt;margin:14pt 0 4pt;page-break-after:avoid}
   #print-area table{width:100%;border-collapse:collapse}
   #print-area td,#print-area th{border:1px solid #999;padding:5pt;white-space:normal;position:static;background:#fff;color:#000;font-size:11pt;text-transform:none}
-  @page{margin:16mm}
+  @page{size:A4;margin:12mm}
+  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print-area .rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:9.5pt}
+  #print-area .rp h1{font-size:17pt;color:#fff;margin:1px 0}
+  #print-area .rp h2{font-size:11.5pt;margin:0 0 6px}
+  #print-area .rp-t td,#print-area .rp-t th{border:0;border-bottom:1px solid #eee;padding:3px 4px;font-size:9pt;background:none}
+  #print-area .rp-sec{padding:8px 13px 9px;margin-bottom:7px}
+  #print-area .rp-head{padding:13px 16px;margin-bottom:10px}
+  #print-area .rp-kpis{margin-bottom:8px}
+  #print-area .rp-kv{font-size:17pt}
+  #print-area .rp-ring{width:96px;height:96px}
+  #print-area .rp-donut{width:104px;height:104px}
+  #print-area .rp-tile b{font-size:12pt}
+  #print-area .rp-tile{padding:6px 9px}
+  #print-area .rp{font-size:9pt;line-height:1.35}
+  #print-area .rp-ki,#print-area .rp-hi{width:22px;height:22px;border-radius:7px;margin-bottom:3px}
+  #print-area .rp-ki svg,#print-area .rp-hi svg{width:13px;height:13px}
+  #print-area .rp h2{font-size:11pt;margin:0 0 5px;gap:7px}
+  #print-area .rp-kpi{padding:7px 9px}
+  #print-area .rp-tiles{gap:6px;margin-bottom:5px}
+  #print-area .rp-tile .rp-em,#print-area .rp-box .rp-em{font-size:15px}
+  #print-area .rp-box{padding:6px 9px}
+  #print-area .rp-mej div{padding:4px 9px}
+  #print-area .rp-mut{margin:2px 0}
+  #print-area .rp-t td,#print-area .rp-t th{padding:2px 4px;font-size:8.5pt}
+  #print-area .rp-foot{margin-top:7px;padding-top:6px}
+  #print-area .rp-quote{padding:7px 12px}
+  #print-area .rp-qm{font-size:32px}
+  #print-area .rp-bar{height:7px}
 }
 </style>
 </head>
@@ -846,7 +938,7 @@ const Seed = {
       mkRes({ t: 't_asadores', u: 'u_33', fecha: U.addDays(T, -10), ini: '14:00', fin: '20:00', inv: 18, tipo: 'Reunión familiar', estado: 'finalizada' }),
       mkRes({ t: 't_alberca', u: 'u_08', fecha: U.addDays(T, -4), ini: '11:00', fin: '15:00', inv: 15, tipo: 'Reunión de trabajo', estado: 'expirada' }),
       mkRes({ t: 't_alberca', u: 'u_17', fecha: U.addDays(T, 16), ini: '16:00', fin: '22:00', inv: 40, tipo: 'Posada', estado: 'confirmada' }),
-      mkRes({ t: 't_asadores', u: 'u_22', fecha: U.addDays(T, 20), ini: '12:00', fin: '17:00', inv: 22, tipo: 'Cumpleaños', estado: 'rechazada' }),
+      mkRes({ t: 't_asadores', u: 'u_22', fecha: U.addDays(T, 20), ini: '12:00', fin: '17:00', inv: 22, tipo: 'Cumpleaños', estado: 'rechazada', creada: now - 3 * DAY }),
       mkRes({ t: 't_asadores', u: 'u_ana', fecha: U.addDays(T, -25), ini: '14:00', fin: '19:00', inv: 16, tipo: 'Reunión familiar', estado: 'finalizada' }),
     ];
 
@@ -918,10 +1010,11 @@ const Seed = {
       { id: U.uid('ev'), titulo: 'Día del niño', fecha: `${yNext}-04-30`, hora: '16:00', lugar: 'Áreas verdes', descripcion: 'Inflables, juegos y dulces para los niños de la privada.', emoji: '🎈', asistentes: [] },
     ];
     const anuncios = [
-      { id: U.uid('ad'), usuarioId: 'u_22', casaKey: 'Tabachines-2', titulo: 'Pasteles y postres por encargo', descripcion: 'Pasteles de tres leches, chocoflan y galletas decoradas. Pedidos con 2 días de anticipación. Entrega en tu casa.', categoria: 'Comida', imagen: PH.img('Pasteles Silvia', '#c2367a', '#6a1b45', '🎂', 'Por encargo'), fecha: now - 2 * DAY },
-      { id: U.uid('ad'), usuarioId: 'u_12', casaKey: 'Bugambilias-2', titulo: 'Clases de inglés para niños', descripcion: 'Maestro certificado. Grupos pequeños de 6 a 12 años, lunes y miércoles de 17:00 a 18:30 en la terraza.', categoria: 'Clases', imagen: PH.img('Inglés para niños', '#3d5fc4', '#1d2a63', '📚', 'Grupos pequeños'), fecha: now - 5 * DAY },
-      { id: U.uid('ad'), usuarioId: 'u_29', casaKey: 'Tabachines-9', titulo: 'Venta de garage este sábado', descripcion: 'Ropa, juguetes, una bicicleta rodada 24 y artículos de cocina. Sábado de 9:00 a 14:00, Tabachines #9.', categoria: 'Ventas', imagen: PH.img('Venta de garage', '#e0592f', '#7a2a12', '🏷️', 'Sábado 9:00 – 14:00'), fecha: now - 1 * DAY },
-      { id: U.uid('ad'), usuarioId: 'u_33', casaKey: 'Laureles-3', titulo: 'Paseo y cuidado de perros', descripcion: 'Paseos de 30 o 60 minutos dentro y fuera de la privada. También cuido a tu mascota si sales de viaje.', categoria: 'Servicios', imagen: PH.img('Paseo de perros', '#2f7d5b', '#123d2b', '🐕', 'Dentro de la privada'), fecha: now - 6 * DAY },
+      { id: U.uid('ad'), usuarioId: 'u_22', casaKey: 'Tabachines-2', titulo: 'Pasteles y postres por encargo', descripcion: 'Pasteles de tres leches, chocoflan y galletas decoradas. Pedidos con 2 días de anticipación. Entrega en tu casa.', categoria: 'Comida', imagen: PH.img('Pasteles Silvia', '#c2367a', '#6a1b45', '🎂', 'Por encargo'), fecha: now - 2 * DAY, estado: 'aprobado', aprobadoTs: now - 2 * DAY },
+      { id: U.uid('ad'), usuarioId: 'u_12', casaKey: 'Bugambilias-2', titulo: 'Clases de inglés para niños', descripcion: 'Maestro certificado. Grupos pequeños de 6 a 12 años, lunes y miércoles de 17:00 a 18:30 en la terraza.', categoria: 'Clases', imagen: PH.img('Inglés para niños', '#3d5fc4', '#1d2a63', '📚', 'Grupos pequeños'), fecha: now - 5 * DAY, estado: 'aprobado', aprobadoTs: now - 5 * DAY },
+      { id: U.uid('ad'), usuarioId: 'u_29', casaKey: 'Tabachines-9', titulo: 'Venta de garage este sábado', descripcion: 'Ropa, juguetes, una bicicleta rodada 24 y artículos de cocina. Sábado de 9:00 a 14:00, Tabachines #9.', categoria: 'Ventas', imagen: PH.img('Venta de garage', '#e0592f', '#7a2a12', '🏷️', 'Sábado 9:00 – 14:00'), fecha: now - 1 * DAY, estado: 'aprobado', aprobadoTs: now - 1 * DAY },
+      { id: U.uid('ad'), usuarioId: 'u_33', casaKey: 'Laureles-3', titulo: 'Paseo y cuidado de perros', descripcion: 'Paseos de 30 o 60 minutos dentro y fuera de la privada. También cuido a tu mascota si sales de viaje.', categoria: 'Servicios', imagen: PH.img('Paseo de perros', '#2f7d5b', '#123d2b', '🐕', 'Dentro de la privada'), fecha: now - 6 * DAY, estado: 'aprobado', aprobadoTs: now - 6 * DAY },
+      { id: U.uid('ad'), usuarioId: 'u_17', casaKey: 'Bugambilias-7', titulo: 'Clases de yoga en la terraza', descripcion: 'Martes y jueves a las 8:00. Principiantes bienvenidos, trae tu tapete. Primera clase gratis.', categoria: 'Clases', imagen: PH.img('Yoga matutino', '#0f766e', '#134e4a', '🧘', 'Martes y jueves 8:00'), creado: now - 4 * H, estado: 'pendiente' },
     ];
     const sugerencias = [
       { id: U.uid('s'), usuarioId: null, anonimo: true, categoria: 'Áreas comunes', texto: 'Sería bueno poner más bancas y sombra en el área de juegos infantiles.', fecha: now - 5 * DAY, estado: 'respondida', respuesta: 'Gracias, lo incluiremos en el presupuesto del próximo año.', respondidoPor: 'u_pres' },
@@ -1017,6 +1110,10 @@ const Listas = {
     const c = Store.cfg; c.listas = c.listas || {};
     Object.keys(DEF.listas).forEach(k => { if (!Array.isArray(c.listas[k]) || !c.listas[k].length) c.listas[k] = JSON.parse(JSON.stringify(DEF.listas[k])); });
     c.reglas = Object.assign({}, DEF.reglas, c.reglas || {});
+    if (!c.presupuesto) c.presupuesto = { 'Vigilancia': 22000, 'Jardinería': 6500, 'Luz': 4500, 'Agua': 2000, 'Mantenimiento': 7000, 'Limpieza': 4000, 'Obras': 15000, 'Administración': 1000, 'Otros': 1000 };
+    if (!Array.isArray(D().informes)) D().informes = [];
+    D().anuncios.forEach(a => { if (!a.estado) { a.estado = 'aprobado'; a.aprobadoTs = a.aprobadoTs || a.fecha; } });
+    D().terrazas.forEach(t => { if (!t.icono) t.icono = t.id === 't_asadores' ? '🔥' : '🏊'; if (t.activa === undefined) t.activa = true; if (t.limpiezaActiva === undefined) { t.limpiezaActiva = false; t.limpiezaMonto = 0; t.limpiezaProveedor = ''; } });
     this.apply();
   },
   apply() {
@@ -1032,6 +1129,10 @@ const Listas = {
 const Reservas = {
   ACTIVE: ['apartada', 'revision', 'confirmada'],
   terraza: id => D().terrazas.find(t => t.id === id),
+  activas: () => D().terrazas.filter(t => t.activa !== false),
+  icono: t => (t && t.icono) || (t && t.id === 't_asadores' ? '🔥' : '🏊'),
+  limpieza: t => t && t.limpiezaActiva ? (+t.limpiezaMonto || 0) : 0,
+  total: r => (+r.monto || 0) + (+r.deposito || 0) + (+r.limpieza || 0),
   get: id => D().reservas.find(r => r.id === id),
   deDia(tid, fecha) { return D().reservas.filter(r => (!tid || r.terrazaId === tid) && r.fecha === fecha && [...this.ACTIVE, 'finalizada'].includes(r.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio)); },
   overlap(tid, fecha, ini, fin, except) { const a = U.toMin(ini), b = U.toMin(fin); return D().reservas.some(r => r.id !== except && r.terrazaId === tid && r.fecha === fecha && this.ACTIVE.includes(r.estado) && U.toMin(r.inicio) < b && a < U.toMin(r.fin)); },
@@ -1063,12 +1164,13 @@ const Reservas = {
     const u = Auth.u, t = this.terraza(terrazaId), cfg = Store.cfg.reservas;
     const fin = U.fromMin(U.toMin(inicio) + horas * 60);
     const err = this.puede(u, fecha); if (err) throw new Error(err);
+    if (t.activa === false) throw new Error('Este espacio no está disponible para reservar.');
     if (horas < t.durMin || horas > t.durMax) throw new Error(`La duración debe ser de ${t.durMin} a ${t.durMax} horas.`);
     if (U.toMin(inicio) < U.toMin(t.horaInicio) || U.toMin(fin) > U.toMin(t.horaFin)) throw new Error(`El horario permitido es de ${t.horaInicio} a ${t.horaFin}.`);
     if (this.overlap(terrazaId, fecha, inicio, fin)) throw new Error('Ese horario ya está apartado o confirmado. Elige otro.');
     if (+invitados > t.capacidad) throw new Error(`La capacidad máxima es de ${t.capacidad} personas.`);
     const now = Date.now();
-    const r = { id: U.uid('r'), folio: this.folio(), terrazaId, usuarioId: u.id, fecha, inicio, fin, horas: +horas, invitados: +invitados, tipoEvento, notas: notas || '', estado: 'apartada', creada: now, vence: now + cfg.horasApartado * 3600e3, monto: t.precio, deposito: t.deposito, comprobante: null, historial: [] };
+    const r = { id: U.uid('r'), folio: this.folio(), terrazaId, usuarioId: u.id, fecha, inicio, fin, horas: +horas, invitados: +invitados, tipoEvento, notas: notas || '', estado: 'apartada', creada: now, vence: now + cfg.horasApartado * 3600e3, monto: t.precio, deposito: t.deposito, limpieza: this.limpieza(t), limpiezaProveedor: t.limpiezaActiva ? (t.limpiezaProveedor || '') : '', comprobante: null, historial: [] };
     this.hist(r, 'apartada', `Reserva creada. Horario apartado por ${cfg.horasApartado} h.`);
     D().reservas.push(r);
     Notif.push(u.id, 'Reserva apartada · sube tu comprobante', `${t.nombre} · ${U.fDate(fecha)} ${inicio}–${fin}. Vence ${U.fDT(r.vence)}.`, '#/reservas');
@@ -1088,7 +1190,7 @@ const Reservas = {
     r.estado = 'confirmada'; r.validadaPor = Auth.u.id; r.validadaTs = Date.now();
     this.hist(r, 'confirmada', 'Pago autorizado. Reserva confirmada.');
     Notif.push(r.usuarioId, '¡Reserva confirmada! ✅', `${this.terraza(r.terrazaId).nombre} · ${U.fDate(r.fecha)} de ${r.inicio} a ${r.fin}.`, '#/reservas');
-    Log.add('Autorizó reserva', `${r.folio} · ${U.name(Store.user(r.usuarioId))} · ${U.mxn(r.monto + r.deposito)}`);
+    Log.add('Autorizó reserva', `${r.folio} · ${U.name(Store.user(r.usuarioId))} · ${U.mxn(this.total(r))}`);
     Store.save();
   },
   rechazar(id, motivo) {
@@ -1103,8 +1205,8 @@ const Reservas = {
     const hrs = (U.tsMX(r.fecha, r.inicio) - Date.now()) / 3600e3;
     let reemb = 0, txt = 'Cancelada antes de confirmar el pago (sin costo)';
     if (r.estado === 'confirmada') {
-      if (hrs >= pol.horasCancel) { reemb = r.monto + r.deposito; txt = `Cancelada con ${Math.floor(hrs)} h de anticipación: se reembolsa renta y depósito`; }
-      else { reemb = r.deposito; txt = `Cancelación tardía (${Math.max(0, Math.floor(hrs))} h antes): solo se reembolsa el depósito`; }
+      if (hrs >= pol.horasCancel) { reemb = this.total(r); txt = `Cancelada con ${Math.floor(hrs)} h de anticipación: se reembolsa todo lo pagado`; }
+      else { reemb = r.deposito + (+r.limpieza || 0); txt = `Cancelación tardía (${Math.max(0, Math.floor(hrs))} h antes): se reembolsa el depósito${r.limpieza ? ' y la cuota de limpieza' : ''}, no la renta`; }
     } else if (r.estado === 'revision') { reemb = 0; txt = 'Cancelada mientras el comprobante estaba en revisión; Tesorería revisará el reembolso de lo depositado'; }
     r.estado = 'cancelada'; r.reembolso = reemb;
     this.hist(r, 'cancelada', `${txt}${reemb ? ` (${U.mxn(reemb)})` : ''}.${motivo ? ' Motivo: ' + motivo : ''}`);
@@ -1250,23 +1352,45 @@ const Encuestas = {
   votar(id, idx) { const e = this.get(id); if (!this.abierta(e)) throw new Error('La votación está cerrada.'); const k = U.casaKey(Auth.u); if (e.votos[k] !== undefined) throw new Error('Tu casa ya votó en esta encuesta.'); e.votos[k] = idx; Store.save(); },
   conteo(e) { const c = e.opciones.map(() => 0); Object.values(e.votos).forEach(v => c[v] = (c[v] || 0) + 1); return c; },
 };
-/* Anuncios de vecinos: duran 7 días y solo puede haber uno activo por casa */
-
+/* Anuncios de vecinos: los aprueba alguien del comité; la vigencia (7 días por defecto)
+   empieza a contar desde la aprobación. Una sola publicación por casa a la vez (en revisión o activa). */
 const Anuncios = {
   get DIAS() { return +(Store.cfg.reglas || {}).anunciosDias || 7; },
-  vence(a) { return a.fecha + this.DIAS * 86400e3; },
-  activos() { const n = Date.now(); return D().anuncios.filter(a => n < this.vence(a)).sort((a, b) => b.fecha - a.fecha); },
-  deCasa(u) { return u && u.calle ? this.activos().find(a => a.casaKey === U.casaKey(u)) : null; },
-  purgar() { const n = Date.now(), antes = D().anuncios.length; D().anuncios = D().anuncios.filter(a => n < this.vence(a)); if (D().anuncios.length !== antes) { Store.save(); return true; } return false; },
+  vence(a) { return (a.aprobadoTs || a.fecha) + this.DIAS * 86400e3; },
+  dias(a) { return Math.max(1, Math.ceil((this.vence(a) - Date.now()) / 86400e3)); },
+  aprobado: a => (a.estado || 'aprobado') === 'aprobado',
+  activos() { const n = Date.now(); return D().anuncios.filter(a => this.aprobado(a) && n < this.vence(a)).sort((a, b) => (b.aprobadoTs || b.fecha) - (a.aprobadoTs || a.fecha)); },
+  pendientes() { return D().anuncios.filter(a => a.estado === 'pendiente').sort((a, b) => a.creado - b.creado); },
+  deCasa(u) { if (!u || !u.calle) return null; const k = U.casaKey(u); return this.activos().find(a => a.casaKey === k) || this.pendientes().find(a => a.casaKey === k) || null; },
+  rechazadoDe(u) { return u && u.calle ? D().anuncios.find(a => a.estado === 'rechazado' && a.casaKey === U.casaKey(u)) : null; },
+  purgar() {
+    const n = Date.now(), antes = D().anuncios.length;
+    D().anuncios = D().anuncios.filter(a => a.estado === 'pendiente' || (a.estado === 'rechazado' ? n - (a.revisadoTs || 0) < 7 * 86400e3 : n < this.vence(a)));
+    if (D().anuncios.length !== antes) { Store.save(); return true; } return false;
+  },
   crear({ titulo, descripcion, categoria, imagen }) {
     const u = Auth.u;
     if (!u.calle) throw new Error('Solo las cuentas de casa pueden publicar anuncios.');
-    if (this.deCasa(u)) throw new Error('Tu casa ya tiene un anuncio activo. Retíralo para publicar otro.');
+    const ya = this.deCasa(u);
+    if (ya) throw new Error(ya.estado === 'pendiente' ? 'Tu casa ya tiene un anuncio esperando aprobación.' : 'Tu casa ya tiene un anuncio activo. Retíralo para publicar otro.');
     if (!imagen) throw new Error('Agrega una foto para tu anuncio.');
     if (!titulo) throw new Error('Escribe un título.');
     if (!descripcion) throw new Error('Escribe una descripción breve.');
-    const a = { id: U.uid('ad'), usuarioId: u.id, casaKey: U.casaKey(u), titulo: titulo.slice(0, 60), descripcion: descripcion.slice(0, 220), categoria, imagen, fecha: Date.now() };
-    D().anuncios.unshift(a); Store.save(); return a;
+    D().anuncios = D().anuncios.filter(a => !(a.estado === 'rechazado' && a.casaKey === U.casaKey(u)));
+    const a = { id: U.uid('ad'), usuarioId: u.id, casaKey: U.casaKey(u), titulo: titulo.slice(0, 60), descripcion: descripcion.slice(0, 220), categoria, imagen, creado: Date.now(), estado: 'pendiente' };
+    D().anuncios.unshift(a);
+    Notif.push('staff', 'Anuncio por aprobar', `${a.titulo} · ${U.casa(u)}`, '#/anuncios');
+    Store.save(); return a;
+  },
+  aprobar(id) {
+    const a = D().anuncios.find(x => x.id === id); a.estado = 'aprobado'; a.aprobadoTs = a.fecha = Date.now(); a.revisadoPor = Auth.u.id; a.revisadoTs = Date.now();
+    Notif.push(a.usuarioId, 'Tu anuncio fue aprobado ✅', `“${a.titulo}” ya está publicado por ${this.DIAS} días.`, '#/anuncios');
+    Log.add('Aprobó anuncio', `${a.titulo} · ${a.casaKey}`); Store.save();
+  },
+  rechazar(id, motivo) {
+    const a = D().anuncios.find(x => x.id === id); a.estado = 'rechazado'; a.motivo = motivo; a.revisadoPor = Auth.u.id; a.revisadoTs = Date.now();
+    Notif.push(a.usuarioId, 'Tu anuncio no fue aprobado', `“${a.titulo}”: ${motivo}`, '#/anuncios');
+    Log.add('Rechazó anuncio', `${a.titulo} · ${a.casaKey} · ${motivo}`); Store.save();
   },
   retirar(id) { const a = D().anuncios.find(x => x.id === id); D().anuncios = D().anuncios.filter(x => x.id !== id); if (a && a.usuarioId !== Auth.u.id) { Log.add('Retiró anuncio', `${a.titulo} · ${a.casaKey}`); Notif.push(a.usuarioId, 'Tu anuncio fue retirado', a.titulo, '#/anuncios'); } Store.save(); },
 };
@@ -1332,7 +1456,7 @@ const NAV = [
   { id: 'visitas', t: 'Pase de visita', i: 'qr' }, { id: 'sugerencias', t: 'Buzón de sugerencias', i: 'inbox' }, { id: 'perdidos', t: 'Perdidos y encontrados', i: 'package' },
   { sec: 'Administración', need: () => Auth.staff || Auth.plat },
   { id: 'solicitudes', t: 'Solicitudes de registro', i: 'userplus', need: () => Auth.mgr, plat: true },
-  { id: 'pendientes', t: 'Pendientes por validar', i: 'checkc', need: () => Auth.fin }, { id: 'bitacora', t: 'Bitácora', i: 'list', need: () => Auth.mgr, plat: true },
+  { id: 'pendientes', t: 'Pendientes por validar', i: 'checkc', need: () => Auth.fin }, { id: 'informe', t: 'Informe a vecinos', i: 'file', need: () => Auth.admin }, { id: 'bitacora', t: 'Bitácora', i: 'list', need: () => Auth.mgr, plat: true },
   { id: 'admin', t: 'Administrar', i: 'settings', need: () => Auth.mgr, plat: true },
 ];
 const navItems = () => NAV.filter(n => (!n.need || n.need()) && (!Auth.plat || n.plat || n.sec));
@@ -1466,14 +1590,17 @@ const cuotaCard = u => {
     : `<div class="row between"><div><div class="small muted">Cuota de mantenimiento</div><div class="b" style="font-size:20px;color:var(--danger)">Adeudo ${U.mxn(r.adeudo)}</div><div class="small">${r.venc.length} ${r.venc.length === 1 ? 'mes vencido' : 'meses vencidos'}, con recargos</div></div><a class="btn btn-danger btn-sm" href="#/cuotas" onclick="setTimeout(A.pagar,60)">Regularizar</a></div>`;
 };
 const resItem = r => { const t = Reservas.terraza(r.terrazaId); const u = Store.user(r.usuarioId); const mine = r.usuarioId === Auth.u.id;
-  return `<div class="item clickable" onclick="A.reserva('${r.id}')"><div class="ico-box" style="background:${t.color}22;color:${t.color}">${t.id === 't_alberca' ? '🏊' : '🔥'}</div><div class="grow"><div class="t ellip">${t.nombre}${(Auth.staff && !mine) ? ` · <span class="muted">${U.esc(u ? u.nombre + ' ' + u.apellidos.split(' ')[0] : '')}</span>` : ''}</div><div class="s">${U.fDateS(r.fecha)} · ${r.inicio}–${r.fin}${r.estado === 'apartada' ? ` · <span class="countdown" style="color:var(--warn)" data-vence="${r.vence}">${U.dur(r.vence - Date.now())}</span>` : ''}</div></div><span class="badge ${EST_RES[r.estado][1]}">${EST_RES[r.estado][0].split(' ·')[0]}</span></div>`; };
+  return `<div class="item clickable" onclick="A.reserva('${r.id}')"><div class="ico-box" style="background:${t.color}22;color:${t.color}">${Reservas.icono(t)}</div><div class="grow"><div class="t ellip">${t.nombre}${(Auth.staff && !mine) ? ` · <span class="muted">${U.esc(u ? u.nombre + ' ' + u.apellidos.split(' ')[0] : '')}</span>` : ''}</div><div class="s">${U.fDateS(r.fecha)} · ${r.inicio}–${r.fin}${r.estado === 'apartada' ? ` · <span class="countdown" style="color:var(--warn)" data-vence="${r.vence}">${U.dur(r.vence - Date.now())}</span>` : ''}</div></div><span class="badge ${EST_RES[r.estado][1]}">${EST_RES[r.estado][0].split(' ·')[0]}</span></div>`; };
 const repItem = r => { const n = r.afectados.length;
   return `<div class="item clickable" onclick="A.reporte('${r.id}')">${r.fotos[0] ? `<img class="thumb" style="width:54px;height:54px" src="${r.fotos[0].data}" alt="">` : `<div class="ico-box">${CATS[r.categoria][1]}</div>`}<div class="grow"><div class="t ellip">${CATS[r.categoria][1]} ${CATS[r.categoria][0]}</div><div class="s ellip">${r.folio} · ${U.esc(r.ubicacion || '')}</div><div class="s">${U.rel(r.creado)}${n ? ` · 🙋 ${n} afectado${n > 1 ? 's' : ''}` : ''}</div></div>${UI.badge(EST_REP, r.estado)}</div>`; };
 const newsItem = n => `<div class="item clickable" onclick="A.noticia('${n.id}')"><div class="ico-box" style="${n.urgente ? 'background:var(--danger-soft);color:var(--danger)' : ''}">${n.urgente ? '🚨' : n.fijada ? '📌' : '📰'}</div><div class="grow"><div class="t ellip">${U.esc(n.titulo)}</div><div class="s">${U.rel(n.fecha)} · ${NCATS[n.categoria][0]}</div></div>${n.enterados.includes(Auth.u.id) ? '' : '<span class="badge b-info">Nuevo</span>'}</div>`;
 const quick = [['reservas', 'Reservar terraza', 'calendar', 'A.nuevaReserva()', '#6a4fa3'], ['reportes', 'Reportar un problema', 'camera', 'A.nuevoReporte()', '#e0592f'], ['cuotas', 'Pagar cuota', 'dollar', 'A.pagar()', '#2f7d5b'], ['visitas', 'Pase de visita', 'qr', '', '#3d5fc4'], ['anuncios', 'Anuncios', 'megaphone', '', '#c2367a'], ['reglamento', 'Reglamento', 'book', '', '#a5650a']];
 const heroHTML = (u, extra = '') => `<div class="card hero mb"><div class="small muted">${U.fDateL(U.today())}</div><h2 style="margin:4px 0 2px;font-size:24px">Hola, ${U.esc(u.nombre.split(' ')[0])} 👋</h2><div class="muted">${U.esc(U.casa(u))}${u.cargo ? ' · ' + U.esc(u.cargo) : ''} · ${U.esc(Store.cfg.nombre)}</div>${extra ? `<div>${extra}</div>` : ''}</div>`;
-const adCard = a => { const u = Store.user(a.usuarioId); const dias = Math.max(1, Math.ceil((Anuncios.vence(a) - Date.now()) / 86400e3));
-  return `<article class="card ad"><img src="${a.imagen}" alt="" loading="lazy"><div class="ad-b"><span class="badge b-primary" style="align-self:flex-start">${U.esc(a.categoria || 'Anuncio')}</span><h4>${U.esc(a.titulo)}</h4><p>${U.esc(a.descripcion)}</p><div class="ad-f"><span class="xs muted">${U.esc(u ? u.nombre.split(' ')[0] + ', ' + U.casa(u) : a.casaKey)}<br>Quedan ${dias} ${dias === 1 ? 'día' : 'días'}</span>${u && u.id !== Auth.u.id ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${U.wa(u.telefono, `Hola ${u.nombre}, vi tu anuncio "${a.titulo}" en la app de ${Store.cfg.nombre}.`)}">${ic('wa', 'sm')} Escribir</a>` : ''}${a.usuarioId === Auth.u.id || Auth.staff || Auth.mgr ? `<button class="btn btn-sm" onclick="A.retirarAnuncio('${a.id}')">Retirar</button>` : ''}</div></div></article>`; };
+const adCard = (a, revisar) => { const u = Store.user(a.usuarioId); const pend = a.estado === 'pendiente', dias = pend ? 0 : Anuncios.dias(a);
+  const tag = pend ? '<span class="ad-dias pend">En revisión</span>' : `<span class="ad-dias ${dias <= 1 ? 'pronto' : ''}">${dias === 1 ? 'Vence hoy' : `Quedan ${dias} días`}</span>`;
+  const acc = revisar ? `<button class="btn btn-sm btn-danger" onclick="A.rechazarAnuncio('${a.id}')">Rechazar</button><button class="btn btn-sm btn-ok" onclick="A.aprobarAnuncio('${a.id}')">${ic('check', 'sm')} Aprobar</button>`
+    : `${u && u.id !== Auth.u.id && !pend ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${U.wa(u.telefono, `Hola ${u.nombre}, vi tu anuncio "${a.titulo}" en la app de ${Store.cfg.nombre}.`)}">${ic('wa', 'sm')} Escribir</a>` : ''}${a.usuarioId === Auth.u.id || Auth.staff || Auth.mgr ? `<button class="btn btn-sm" onclick="A.retirarAnuncio('${a.id}')">Retirar</button>` : ''}`;
+  return `<article class="card ad"><img src="${a.imagen}" alt="" loading="lazy">${tag}<div class="ad-b"><span class="badge b-primary" style="align-self:flex-start">${U.esc(a.categoria || 'Anuncio')}</span><h4>${U.esc(a.titulo)}</h4><p>${U.esc(a.descripcion)}</p><div class="ad-f"><span class="xs muted">${U.esc(u ? u.nombre.split(' ')[0] + ', ' + U.casa(u) : a.casaKey)}${pend ? `<br>Enviado ${U.rel(a.creado)}` : ''}</span><div class="row nw" style="gap:6px">${acc}</div></div></div></article>`; };
 
 function inicioVecino(el) {
   const u = Auth.u; const prox = Reservas.proximas(u.id).slice(0, 3); const mis = D().reportes.filter(x => x.usuarioId === u.id).slice(0, 3);
@@ -1508,6 +1635,7 @@ function inicioStaff(el) {
   const prox = Reservas.proximas().slice(0, 5); const ent = Reservas.pendientesEntrega(); const mor = Cuotas.morosos(); const sol = Auth.mgr ? Registro.pendientes() : [];
   const stat = (l, v, s, i, href) => `<a class="card stat" style="text-decoration:none;color:inherit" href="${href}">${ic(i, 'bgi')}<span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></a>`;
   el.innerHTML = heroHTML(u, `<button class="pill" style="border:0;cursor:pointer" onclick="A.nuevaNoticia()">${ic('plus', 'sm')} Publicar aviso</button>`) + `
+    ${Anuncios.pendientes().length ? `<div class="alert alert-info mb clickable" onclick="location.hash='#/anuncios'">${ic('megaphone')}<div><b>${Anuncios.pendientes().length} ${Anuncios.pendientes().length === 1 ? 'anuncio espera' : 'anuncios esperan'} aprobación</b><div class="small">Revísalos en Anuncios de vecinos.</div></div></div>` : ''}
     ${sol.length ? `<div class="alert alert-warn mb clickable" onclick="location.hash='#/solicitudes'">${ic('userplus')}<div><b>${sol.length} ${sol.length === 1 ? 'casa espera' : 'casas esperan'} autorización de registro</b><div class="small">Confirma que viven ahí y autoriza su cuenta.</div></div></div>` : ''}
     <div class="grid g4 mb">
       ${Auth.fin ? stat('Pendientes por validar', pend.length, 'Comprobantes de reservas y cuotas', 'checkc', '#/pendientes') : stat('Reservas próximas', prox.length, 'Confirmadas o en proceso', 'calendar', '#/reservas')}
@@ -1516,7 +1644,7 @@ function inicioStaff(el) {
       ${stat('Ingresos del mes', U.mxn0(ing.total), `Cuotas ${U.mxn0(ing.cuotas)}, rentas ${U.mxn0(ing.rentas)}`, 'dollar', '#/finanzas')}
     </div>
     <div class="grid g2">
-      ${Auth.fin ? `<div class="card"><div class="card-h"><h3>${ic('checkc')} Pendientes por validar</h3><a class="small" href="#/pendientes">Abrir bandeja</a></div>${pend.length ? `<div class="list">${pend.slice(0, 5).map(x => x.k === 'r' ? resItem(x.o) : pagoItem(x.o, true)).join('')}</div>` : UI.empty('No hay comprobantes pendientes', 'checkc')}</div>` : ''}
+      ${Auth.fin ? `<div class="card"><div class="card-h"><h3>${ic('checkc')} Pendientes por validar</h3><span class="row" style="gap:12px"><a class="small" href="#/pendientes" onclick="S.pendTab='hist'">Historial</a><a class="small" href="#/pendientes" onclick="S.pendTab='pend'">Abrir bandeja</a></span></div>${pend.length ? `<div class="list">${pend.slice(0, 5).map(x => x.k === 'r' ? resItem(x.o) : pagoItem(x.o, true)).join('')}</div>` : UI.empty('No hay comprobantes pendientes', 'checkc')}</div>` : ''}
       <div class="card"><div class="card-h"><h3>${ic('alert')} Reportes abiertos</h3><a class="small" href="#/reportes" onclick="S.repTab='bandeja'">Bandeja</a></div>${abiertos.length ? `<div class="list">${abiertos.slice(0, 5).map(repItem).join('')}</div>` : UI.empty('Sin reportes abiertos')}</div>
       <div class="card"><div class="card-h"><h3>${ic('calendar')} Próximas reservas</h3><a class="small" href="#/reservas">Calendario</a></div>${prox.length ? `<div class="list">${prox.map(resItem).join('')}</div>` : UI.empty('Sin reservas próximas', 'calendar')}</div>
       ${Auth.fin && ent.length ? `<div class="card"><div class="card-h"><h3>${ic('shield')} Entregas y depósitos por registrar</h3></div><div class="list">${ent.map(resItem).join('')}</div></div>` : ''}
@@ -1552,9 +1680,10 @@ Views.reservas = el => {
   el.innerHTML = html;
 };
 function resCalendario() {
-  const t = Reservas.terraza(S.resTerr) || D().terrazas[0]; S.resTerr = t.id; const T = U.today();
-  let h = `<div class="chips">${D().terrazas.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" onclick="A.tab('resTerr','${x.id}')">${x.id === 't_alberca' ? '🏊' : '🔥'} ${U.esc(x.nombre)}</button>`).join('')}</div>
-    <div class="card mb"><div class="terr-card"><img src="${t.fotos[0] || PH.img(t.nombre)}" alt="" onclick="A.terrazaInfo('${t.id}')" style="cursor:pointer"><div class="grow"><div class="b">${U.esc(t.nombre)}</div><div class="small muted">👥 Hasta ${t.capacidad} personas · 🕙 ${t.horaInicio}–${t.horaFin} · ${t.durMin}–${t.durMax} h</div><div class="small">Renta <b>${U.mxn0(t.precio)}</b> + depósito <b>${U.mxn0(t.deposito)}</b></div><button class="btn btn-sm btn-ghost" style="padding:0;min-height:30px;color:var(--primary)" onclick="A.terrazaInfo('${t.id}')">Ver fotos, reglas y datos de pago ›</button></div></div></div>
+  const act = Reservas.activas(); if (!act.length) return `<div class="card">${UI.empty('Por ahora no hay espacios disponibles para reservar.', 'calendar')}</div>`;
+  const t = act.find(x => x.id === S.resTerr) || act[0]; S.resTerr = t.id; const T = U.today();
+  let h = `<div class="chips">${act.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" onclick="A.tab('resTerr','${x.id}')">${Reservas.icono(x)} ${U.esc(x.nombre)}</button>`).join('')}</div>
+    <div class="card mb"><div class="terr-card"><img src="${t.fotos[0] || PH.img(t.nombre)}" alt="" onclick="A.terrazaInfo('${t.id}')" style="cursor:pointer"><div class="grow"><div class="b">${Reservas.icono(t)} ${U.esc(t.nombre)}</div><div class="small muted">👥 Hasta ${t.capacidad} personas · 🕙 ${t.horaInicio}–${t.horaFin} · ${t.durMin}–${t.durMax} h</div><div class="small">Renta <b>${U.mxn0(t.precio)}</b> + depósito <b>${U.mxn0(t.deposito)}</b>${Reservas.limpieza(t) ? ` + limpieza <b>${U.mxn0(Reservas.limpieza(t))}</b>` : ''}</div><button class="btn btn-sm btn-ghost" style="padding:0;min-height:30px;color:var(--primary)" onclick="A.terrazaInfo('${t.id}')">Ver fotos, reglas y datos de pago ›</button></div></div></div>
     <div class="card"><div class="row between mb"><div class="row nw"><button class="icon-btn" onclick="A.calNav(-1)" aria-label="Anterior">${ic('left')}</button><b style="min-width:150px;text-align:center">${S.calMode === 'mes' ? U.monthName(S.calMonth) : 'Semana del ' + U.fDate(S.weekStart, { day: 'numeric', month: 'short' })}</b><button class="icon-btn" onclick="A.calNav(1)" aria-label="Siguiente">${ic('right')}</button></div>
     <div class="seg"><button class="${S.calMode === 'mes' ? 'on' : ''}" onclick="A.calMode('mes')">Mes</button><button class="${S.calMode === 'sem' ? 'on' : ''}" onclick="A.calMode('sem')">Semana</button></div></div>`;
   if (S.calMode === 'mes') {
@@ -1577,7 +1706,7 @@ A.calMode = m => { S.calMode = m; if (m === 'sem' && !S.weekStart) { const t = U
 A.terrazaInfo = id => {
   const t = Reservas.terraza(id), b = Store.cfg.banco;
   UI.modal({ title: U.esc(t.nombre), wide: true, body: `<div class="thumbs mb">${t.fotos.map(f => Media.thumb({ name: t.nombre, type: 'image/jpeg', data: f }, 'lg')).join('')}</div>
-    <div class="grid g2"><dl class="kv"><dt>Capacidad</dt><dd>${t.capacidad} personas</dd><dt>Horario</dt><dd>${t.horaInicio} a ${t.horaFin}</dd><dt>Duración</dt><dd>${t.durMin} a ${t.durMax} horas</dd><dt>Renta</dt><dd>${U.mxn(t.precio)}</dd><dt>Depósito</dt><dd>${U.mxn(t.deposito)} (reembolsable)</dd></dl>
+    <div class="grid g2"><dl class="kv"><dt>Capacidad</dt><dd>${t.capacidad} personas</dd><dt>Horario</dt><dd>${t.horaInicio} a ${t.horaFin}</dd><dt>Duración</dt><dd>${t.durMin} a ${t.durMax} horas</dd><dt>Renta</dt><dd>${U.mxn(t.precio)}</dd><dt>Depósito</dt><dd>${U.mxn(t.deposito)} (reembolsable)</dd>${Reservas.limpieza(t) ? `<dt>Limpieza</dt><dd>${U.mxn(Reservas.limpieza(t))}${t.limpiezaProveedor ? ' · ' + U.esc(t.limpiezaProveedor) : ''}</dd>` : ''}</dl>
     <div class="paybox small"><b>Datos para pago</b><br>${U.esc(b.banco)} · ${U.esc(b.titular)}<br>Cuenta: <span class="mono">${b.cuenta}</span><br>CLABE: <span class="mono">${b.clabe}</span></div></div>
     <h4 class="mt">Reglas de uso</h4><ul>${t.reglas.split('\n').map(x => `<li>${U.esc(x)}</li>`).join('')}</ul>
     <h4>Política de cancelación</h4><p class="small">${U.esc(Store.cfg.reservas.politicaCancel)}</p>`, footer: `<button class="btn btn-primary" onclick="UI.closeAll();A.nuevaReserva(null,'${t.id}')">Reservar esta terraza</button>` });
@@ -1590,11 +1719,12 @@ A.dia = f => {
 };
 
 A.nuevaReserva = (fecha, tid) => {
-  const u = Auth.u; tid = tid || S.resTerr || D().terrazas[0].id; fecha = fecha || '';
+  const u = Auth.u; const act = Reservas.activas(); if (!act.length) return UI.toast('No hay espacios disponibles para reservar', 'err');
+  tid = act.some(t => t.id === tid) ? tid : act.some(t => t.id === S.resTerr) ? S.resTerr : act[0].id; fecha = fecha || '';
   const bloqueo = Reservas.puede(u);
   const m = UI.modal({ title: 'Nueva reserva', body: `
     ${bloqueo ? `<div class="alert alert-danger mb">${ic('lock')}<div>${bloqueo}<div class="mt-s"><a href="#/cuotas" class="b">Ir a mis cuotas</a></div></div></div>` : ''}
-    <div class="field"><label class="lbl">Terraza</label><select id="nr_t">${D().terrazas.map(t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${U.esc(t.nombre)} · hasta ${t.capacidad} personas</option>`).join('')}</select></div>
+    <div class="field"><label class="lbl">Terraza</label><select id="nr_t">${Reservas.activas().map(t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${Reservas.icono(t)} ${U.esc(t.nombre)} · hasta ${t.capacidad} personas</option>`).join('')}</select></div>
     <div class="field"><label class="lbl">Fecha del evento</label><input type="date" id="nr_f" min="${U.today()}" max="${U.addDays(U.today(), 180)}" value="${fecha}"></div>
     <div id="nr_line" class="mb"></div>
     <div class="frow"><div class="field"><label class="lbl">Hora de inicio</label><select id="nr_i"></select></div><div class="field"><label class="lbl">Duración</label><select id="nr_d"></select></div></div>
@@ -1624,7 +1754,8 @@ A.nuevaReserva = (fecha, tid) => {
     const sel = f && ini && d ? { ini, fin: U.fromMin(U.toMin(ini) + d * 60) } : null;
     $('#nr_line').innerHTML = f ? `<div class="small muted mb">Ocupación del ${U.fDateS(f)}${sel ? ' · <b style="color:var(--primary)">rayado = tu horario</b>' : ''}</div>` + dayline(t.id, f, sel) : '';
     const lim = f ? Reservas.puede(u, f) : '';
-    $('#nr_sum').innerHTML = `<div class="row between"><span>Renta</span><b>${U.mxn(t.precio)}</b></div><div class="row between"><span>Depósito en garantía (reembolsable)</span><b>${U.mxn(t.deposito)}</b></div><hr style="border:0;border-top:1px solid var(--border)"><div class="row between"><span class="b">Total a pagar</span><b style="font-size:18px">${U.mxn(t.precio + t.deposito)}</b></div>${lim ? `<div class="small mt-s" style="color:var(--danger)">${lim}</div>` : ''}`;
+    const lp = Reservas.limpieza(t);
+    $('#nr_sum').innerHTML = `<div class="row between"><span>Renta</span><b>${U.mxn(t.precio)}</b></div><div class="row between"><span>Depósito en garantía (reembolsable)</span><b>${U.mxn(t.deposito)}</b></div>${lp ? `<div class="row between"><span>Cuota de limpieza${t.limpiezaProveedor ? ` (${U.esc(t.limpiezaProveedor)})` : ''}</span><b>${U.mxn(lp)}</b></div>` : ''}<hr style="border:0;border-top:1px solid var(--border)"><div class="row between"><span class="b">Total a pagar</span><b style="font-size:18px">${U.mxn(t.precio + t.deposito + lp)}</b></div>${lim ? `<div class="small mt-s" style="color:var(--danger)">${lim}</div>` : ''}`;
   };
   $('#nr_t').onchange = () => upd(); $('#nr_f').onchange = () => upd(); $('#nr_i').onchange = updDur; $('#nr_d').onchange = sum;
   upd();
@@ -1648,10 +1779,10 @@ A.reserva = id => {
   if (r.estado === 'apartada') body += `<div class="alert alert-warn mb">${ic('clock')}<div>${mine ? 'Te quedan' : 'Quedan'} <span class="countdown" data-vence="${r.vence}">${U.dur(r.vence - Date.now())}</span> para subir el comprobante.<div class="small">Vence: ${U.fDT(r.vence)}</div></div></div>`;
   if (r.estado === 'rechazada') body += `<div class="alert alert-danger mb">${ic('x')}<div><b>Rechazada:</b> ${U.esc(r.motivoRechazo)}</div></div>`;
   if (r.estado === 'confirmada' && !future && Auth.fin) body += `<div class="alert alert-info mb">${ic('info')}<div>El evento ya pasó. Registra la entrega de la terraza y la devolución del depósito.</div></div>`;
-  body += `<dl class="kv mb"><dt>Terraza</dt><dd>${U.esc(t.nombre)}</dd><dt>Fecha</dt><dd>${U.fDateL(r.fecha)}</dd><dt>Horario</dt><dd>${r.inicio} a ${r.fin} (${r.horas} h)</dd><dt>Evento</dt><dd>${U.esc(r.tipoEvento)} · ${r.invitados} invitados</dd>${r.notas ? `<dt>Notas</dt><dd>${U.esc(r.notas)}</dd>` : ''}<dt>Reservó</dt><dd>${U.esc(U.name(u))} · ${U.esc(U.casa(u))}</dd><dt>Renta</dt><dd>${U.mxn(r.monto)}</dd><dt>Depósito</dt><dd>${U.mxn(r.deposito)}</dd><dt>Total</dt><dd>${U.mxn(r.monto + r.deposito)}</dd>${r.reembolso !== undefined ? `<dt>Reembolso</dt><dd>${U.mxn(r.reembolso)}</dd>` : ''}</dl>`;
+  body += `<dl class="kv mb"><dt>Terraza</dt><dd>${U.esc(t.nombre)}</dd><dt>Fecha</dt><dd>${U.fDateL(r.fecha)}</dd><dt>Horario</dt><dd>${r.inicio} a ${r.fin} (${r.horas} h)</dd><dt>Evento</dt><dd>${U.esc(r.tipoEvento)} · ${r.invitados} invitados</dd>${r.notas ? `<dt>Notas</dt><dd>${U.esc(r.notas)}</dd>` : ''}<dt>Reservó</dt><dd>${U.esc(U.name(u))} · ${U.esc(U.casa(u))}</dd><dt>Renta</dt><dd>${U.mxn(r.monto)}</dd><dt>Depósito</dt><dd>${U.mxn(r.deposito)}</dd>${r.limpieza ? `<dt>Limpieza</dt><dd>${U.mxn(r.limpieza)}${r.limpiezaProveedor ? ' · ' + U.esc(r.limpiezaProveedor) : ''}</dd>` : ''}<dt>Total</dt><dd>${U.mxn(Reservas.total(r))}</dd>${r.reembolso !== undefined ? `<dt>Reembolso</dt><dd>${U.mxn(r.reembolso)}</dd>` : ''}</dl>`;
   if (r.estado === 'apartada' && (mine || Auth.admin)) {
     body += `<div class="paybox mb"><div class="b mb">💳 Instrucciones de pago</div>
-      <div class="row between"><span>Monto a pagar</span><b style="font-size:18px">${U.mxn(r.monto + r.deposito)}</b></div>
+      <div class="row between"><span>Monto a pagar</span><b style="font-size:18px">${U.mxn(Reservas.total(r))}</b></div>
       <div class="small mt-s">${U.esc(b.banco)} · ${U.esc(b.titular)}</div>
       <div class="row between mt-s"><span class="small">CLABE <span class="mono b">${b.clabe}</span></span><button class="btn btn-sm" onclick="U.copy('${b.clabe}')">${ic('copy', 'sm')} Copiar</button></div>
       <div class="row between mt-s"><span class="small">Cuenta <span class="mono b">${b.cuenta}</span></span><button class="btn btn-sm" onclick="U.copy('${b.cuenta}')">${ic('copy', 'sm')} Copiar</button></div>
@@ -1676,7 +1807,7 @@ A.resAutorizar = async id => { if (!await UI.confirm('¿Autorizar el comprobante
 A.resRechazar = async id => { const mo = await UI.prompt('Rechazar comprobante', 'Motivo del rechazo (lo verá el vecino)', { placeholder: 'Ej. El monto no coincide con el total', ok: 'Rechazar', danger: true }); if (mo === null) return; Reservas.rechazar(id, mo); UI.closeAll(); App.refresh(); UI.toast('Reserva rechazada; el horario quedó libre'); };
 A.resCancelar = async id => {
   const r = Reservas.get(id), hrs = (U.tsMX(r.fecha, r.inicio) - Date.now()) / 3600e3, pol = Store.cfg.reservas;
-  const est = r.estado === 'confirmada' ? (hrs >= pol.horasCancel ? `Se reembolsará <b>${U.mxn(r.monto + r.deposito)}</b> (renta + depósito).` : `Faltan menos de ${pol.horasCancel} h: solo se reembolsará el depósito (<b>${U.mxn(r.deposito)}</b>).`) : 'La reserva aún no está pagada, se cancela sin costo.';
+  const est = r.estado === 'confirmada' ? (hrs >= pol.horasCancel ? `Se reembolsará <b>${U.mxn(Reservas.total(r))}</b> (todo lo pagado).` : `Faltan menos de ${pol.horasCancel} h: se reembolsará el depósito${r.limpieza ? ' y la limpieza' : ''} (<b>${U.mxn(r.deposito + (+r.limpieza || 0))}</b>), no la renta.`) : 'La reserva aún no está pagada, se cancela sin costo.';
   const mo = await UI.prompt('Cancelar reserva', `${est}<br><span class="small muted">${U.esc(pol.politicaCancel)}</span><br><br>Motivo (opcional)`, { required: false, ok: 'Cancelar reserva', danger: true });
   if (mo === null) return; const res = Reservas.cancelar(id, mo); UI.closeAll(); App.refresh(); UI.toast(res.reemb ? `Reserva cancelada. Reembolso: ${U.mxn(res.reemb)}` : 'Reserva cancelada', 'ok');
 };
@@ -1844,16 +1975,54 @@ A.pagoValidar = async id => { if (!await UI.confirm('¿Validar este comprobante?
 A.pagoRechazar = async id => { const c = await UI.prompt('Rechazar pago', 'Comentario para el vecino', { placeholder: 'Ej. El comprobante no es legible', ok: 'Rechazar', danger: true }); if (c === null) return; Cuotas.rechazar(id, c); UI.closeAll(); App.refresh(); UI.toast('Pago rechazado'); };
 
 /* ------------------------------ Bandeja única de pendientes ------------------------------ */
+/* Historial de lo que Tesorería/Presidencia ha revisado (reservas, cuotas y depósitos) */
+const historialRevisiones = () => {
+  const out = [];
+  D().reservas.forEach(r => {
+    const t = Reservas.terraza(r.terrazaId), u = Store.user(r.usuarioId);
+    r.historial.filter(h => h.por && ['confirmada', 'rechazada', 'finalizada'].includes(h.estado) && h.por !== r.usuarioId).forEach(h => out.push({
+      tipo: h.estado === 'finalizada' ? 'deposito' : 'reserva', ok: h.estado !== 'rechazada', ts: h.ts, por: h.por, u, id: r.id,
+      titulo: h.estado === 'finalizada' ? `Depósito devuelto · ${t ? t.nombre : ''}` : `${t ? t.nombre : 'Reserva'} · ${U.fDateS(r.fecha)}`,
+      monto: h.estado === 'finalizada' ? (r.entrega ? r.entrega.devuelto : r.deposito) : Reservas.total(r), folio: r.folio, nota: h.estado === 'rechazada' ? r.motivoRechazo : '' }));
+  });
+  D().pagos.filter(p => p.validadoPor && ['validado', 'rechazado'].includes(p.estado)).forEach(p => out.push({
+    tipo: 'cuota', ok: p.estado === 'validado', ts: p.validadoTs || p.creado, por: p.validadoPor, u: Store.user(p.usuarioId), id: p.id,
+    titulo: `Cuota · ${p.meses.length > 3 ? p.meses.length + ' meses' : p.meses.map(m => U.monthShort(m)).join(', ')}`, monto: p.monto, folio: p.folio, nota: p.comentario || '' }));
+  return out.sort((a, b) => b.ts - a.ts);
+};
+const HTIPOS = { reserva: ['Reserva', 'b-primary', 'calendar'], cuota: ['Cuota', 'b-ok', 'dollar'], deposito: ['Depósito', 'b-info', 'shield'] };
+Object.assign(S, { pendTab: 'pend', hTipo: '', hRes: '', hMio: false, hMes: '', hQ: '', hN: 30 });
+A.hFil = (k, v) => { S[k] = v; S.hN = 30; App.refresh(); };
+function historialHTML() {
+  const q = U.norm(S.hQ);
+  const all = historialRevisiones();
+  const list = all.filter(x => (!S.hTipo || x.tipo === S.hTipo) && (!S.hRes || (S.hRes === 'ok') === x.ok) && (!S.hMio || x.por === Auth.u.id) && (!S.hMes || U.dateOf(x.ts).slice(0, 7) === S.hMes) && (!q || U.norm(`${x.folio} ${x.titulo} ${U.name(x.u)} ${U.casa(x.u)}`).includes(q)));
+  const okN = list.filter(x => x.ok).length, okM = U.sum(list.filter(x => x.ok && x.tipo !== 'deposito'), x => x.monto);
+  const chip = (k, v, t) => `<button class="chip ${S[k] === v ? 'on' : ''}" onclick="A.hFil('${k}',${typeof v === 'string' ? `'${v}'` : v})">${t}</button>`;
+  return `<div class="card mb"><div class="search mb">${ic('search')}<input type="search" id="hq" placeholder="Buscar folio, vecino o casa" value="${U.esc(S.hQ)}"></div>
+      <div class="chips" style="flex-wrap:wrap;margin-bottom:4px">${chip('hTipo', '', 'Todo')}${chip('hTipo', 'reserva', 'Reservas')}${chip('hTipo', 'cuota', 'Cuotas')}${chip('hTipo', 'deposito', 'Depósitos')}</div>
+      <div class="chips" style="flex-wrap:wrap;margin-bottom:4px">${chip('hRes', '', 'Aprobados y rechazados')}${chip('hRes', 'ok', '✅ Aprobados')}${chip('hRes', 'no', '❌ Rechazados')}</div>
+      <div class="row"><label class="check m0" style="padding:0"><input type="checkbox" ${S.hMio ? 'checked' : ''} onchange="A.hFil('hMio',this.checked)"><span>Solo lo que revisé yo</span></label><span class="grow"></span><input type="month" id="hm" value="${S.hMes}" max="${U.curMonth()}" style="width:auto" aria-label="Mes"><button class="btn btn-sm" onclick="A.csvHistorial()">${ic('download', 'sm')} CSV</button></div></div>
+    <div class="grid g3 mb"><div class="card stat"><span class="l">Revisiones</span><span class="v">${list.length}</span><span class="s">${okN} aprobadas · ${list.length - okN} rechazadas</span></div><div class="card stat"><span class="l">Monto aprobado</span><span class="v">${U.mxn0(okM)}</span><span class="s">Reservas y cuotas</span></div><div class="card stat"><span class="l">Depósitos devueltos</span><span class="v">${U.mxn0(U.sum(list.filter(x => x.tipo === 'deposito'), x => x.monto))}</span><span class="s">${list.filter(x => x.tipo === 'deposito').length} entregas</span></div></div>
+    <div class="card">${list.length ? `<div class="list">${list.slice(0, S.hN).map(x => `<div class="item clickable" onclick="${x.tipo === 'cuota' ? `A.pago('${x.id}')` : `A.reserva('${x.id}')`}"><div class="ico-box">${ic(HTIPOS[x.tipo][2])}</div><div class="grow"><div class="t ellip">${U.esc(x.titulo)}</div><div class="s ellip">${U.esc(U.casa(x.u))} · ${U.esc(U.name(x.u))} · ${x.folio}</div><div class="xs muted">${U.fDT(x.ts)} · revisó ${U.esc(U.name(Store.user(x.por)))}${x.nota ? ` · “${U.esc(x.nota)}”` : ''}</div></div><div class="right"><div class="b">${U.mxn0(x.monto)}</div><span class="badge ${x.ok ? 'b-ok' : 'b-danger'}">${x.tipo === 'deposito' ? 'Devuelto' : x.ok ? (x.tipo === 'cuota' ? 'Validado' : 'Autorizada') : (x.tipo === 'cuota' ? 'Rechazado' : 'Rechazada')}</span></div></div>`).join('')}</div>${list.length > S.hN ? `<button class="btn btn-block mt" onclick="S.hN+=30;App.refresh()">Ver más (${list.length - S.hN} restantes)</button>` : ''}` : UI.empty('No hay revisiones con estos filtros', 'list')}</div>`;
+}
+A.csvHistorial = () => { const rows = [['Fecha', 'Tipo', 'Resultado', 'Folio', 'Concepto', 'Casa', 'Vecino', 'Monto', 'Revisó', 'Comentario']]; historialRevisiones().forEach(x => rows.push([U.fDT(x.ts), HTIPOS[x.tipo][0], x.ok ? 'Aprobado' : 'Rechazado', x.folio, x.titulo, U.casa(x.u), U.name(x.u), x.monto, U.name(Store.user(x.por)), x.nota])); U.download(`historial_tesoreria_${U.today()}.csv`, U.csv(rows), 'text/csv;charset=utf-8'); };
 Views.pendientes = el => {
+  if (S.pendTab === 'hist') {
+    el.innerHTML = `<div class="page-h"><div><h2>Pendientes por validar</h2><p>Historial de todo lo aprobado y rechazado.</p></div></div>${UI.tabs([['pend', `Por validar (${pendCount()})`], ['hist', 'Historial']], 'hist', "A.tab.bind(null,'pendTab')")}${historialHTML()}`;
+    const i = $('#hq'); i.oninput = U.debounce(() => { S.hQ = i.value; S.hN = 30; App.refresh(); const n = $('#hq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350);
+    $('#hm').onchange = e => A.hFil('hMes', e.target.value);
+    return;
+  }
   const rs = D().reservas.filter(r => r.estado === 'revision').sort((a, b) => (a.comprobanteTs || 0) - (b.comprobanteTs || 0));
   const ps = D().pagos.filter(p => p.estado === 'revision').sort((a, b) => a.creado - b.creado);
   const ent = Reservas.pendientesEntrega();
   const card = (kind, o) => { const u = Store.user(o.usuarioId); const isR = kind === 'r'; const t = isR && Reservas.terraza(o.terrazaId);
     return `<div class="card"><div class="row nw" style="align-items:flex-start">${o.comprobante ? Media.thumb(o.comprobante) : ''}<div class="grow"><div class="row between"><span class="badge ${isR ? 'b-primary' : 'b-ok'}">${isR ? 'Reserva' : 'Cuota'}</span><span class="xs muted">${U.rel(isR ? (o.comprobanteTs || o.creada) : o.creado)}</span></div>
       <div class="b mt-s">${U.esc(U.name(u))}</div><div class="small muted">${U.esc(U.casa(u))}</div>
-      <div class="small mt-s">${isR ? `${U.esc(t.nombre)} · ${U.fDateS(o.fecha)} ${o.inicio}–${o.fin}<br>Debe pagar <b>${U.mxn(o.monto + o.deposito)}</b> · ${o.folio}` : `<span>${o.meses.map(x => U.monthShort(x)).join(', ')}</span> · <b>${U.mxn(o.monto)}</b> · ${METODOS[o.metodo]}<br>${o.folio} · pagado ${U.fDate(o.fecha)}`}</div></div></div>
+      <div class="small mt-s">${isR ? `${U.esc(t.nombre)} · ${U.fDateS(o.fecha)} ${o.inicio}–${o.fin}<br>Debe pagar <b>${U.mxn(Reservas.total(o))}</b> · ${o.folio}` : `<span>${o.meses.map(x => U.monthShort(x)).join(', ')}</span> · <b>${U.mxn(o.monto)}</b> · ${METODOS[o.metodo]}<br>${o.folio} · pagado ${U.fDate(o.fecha)}`}</div></div></div>
       <div class="row mt"><button class="btn btn-sm" onclick="${isR ? `A.reserva('${o.id}')` : `A.pago('${o.id}')`}">${ic('eye', 'sm')} Detalle</button><span class="grow"></span><button class="btn btn-sm btn-danger" onclick="${isR ? `A.resRechazar('${o.id}')` : `A.pagoRechazar('${o.id}')`}">Rechazar</button><button class="btn btn-sm btn-ok" onclick="${isR ? `A.resAutorizar('${o.id}')` : `A.pagoValidar('${o.id}')`}">${ic('check', 'sm')} ${isR ? 'Autorizar' : 'Validar'}</button></div></div>`; };
-  el.innerHTML = `<div class="page-h"><div><h2>Pendientes por validar</h2><p>${rs.length + ps.length} comprobantes esperan revisión.</p></div></div>
+  el.innerHTML = `<div class="page-h"><div><h2>Pendientes por validar</h2><p>${rs.length + ps.length} comprobantes esperan revisión.</p></div></div>${UI.tabs([['pend', `Por validar (${rs.length + ps.length})`], ['hist', 'Historial']], 'pend', "A.tab.bind(null,'pendTab')")}
     <h3>${ic('calendar')} Reservas (${rs.length})</h3><div class="grid g2 mb">${rs.map(r => card('r', r)).join('') || `<div class="card">${UI.empty('Sin comprobantes de reservas pendientes', 'checkc')}</div>`}</div>
     <h3>${ic('dollar')} Cuotas (${ps.length})</h3><div class="grid g2 mb">${ps.map(p => card('p', p)).join('') || `<div class="card">${UI.empty('Sin comprobantes de cuotas pendientes', 'checkc')}</div>`}</div>
     ${ent.length ? `<h3>${ic('shield')} Entregas de terraza y depósitos (${ent.length})</h3><div class="card"><div class="list">${ent.map(resItem).join('')}</div></div>` : ''}`;
@@ -1964,8 +2133,10 @@ Views.finanzas = el => {
   const series = months.map(m => ({ m, i: Finanzas.ingresos(m).total, g: U.sum(Finanzas.gastos(m), g => g.monto) }));
   const max = Math.max(1, ...series.flatMap(s => [s.i, s.g]));
   const cats = {}; gs.forEach(g => cats[g.categoria] = (cats[g.categoria] || 0) + g.monto); const cmax = Math.max(1, ...Object.values(cats));
+  const infs = D().informes || [];
+  const infCard = infs.length ? `<div class="card mb"><div class="card-h"><h3>${ic('file')} Informes de la mesa directiva</h3>${Auth.admin ? `<a class="small" href="#/informe">Generar informe</a>` : ''}</div><div class="list">${infs.slice(0, 6).map(x => `<div class="item"><div class="ico-box">📊</div><div class="grow"><div class="t ellip">${U.esc(x.titulo.charAt(0).toUpperCase() + x.titulo.slice(1))}</div><div class="s">${U.esc(x.periodo)} · publicado ${U.rel(x.ts)}</div></div><button class="btn btn-sm" onclick="A.verInforme('${x.id}')">${ic('eye', 'sm')} Ver</button><button class="btn btn-sm" onclick="A.pdfInforme('${x.id}')">${ic('download', 'sm')} PDF</button></div>`).join('')}</div></div>` : (Auth.admin ? `<div class="alert alert-info mb">${ic('info')}<div>Genera y publica el resumen del mes para los vecinos en <a href="#/informe">Informe a vecinos</a>.</div></div>` : '');
   el.innerHTML = `<div class="page-h"><div><h2>Transparencia financiera</h2><p>Ingresos y gastos de la privada con sus comprobantes.</p></div><div class="row"><input type="month" id="fm" value="${mk}" max="${U.curMonth()}" style="width:auto">${Auth.fin ? `<button class="btn btn-primary" onclick="A.nuevoGasto()">${ic('plus')} Gasto</button>` : ''}</div></div>
-    <div class="grid g3 mb"><div class="card stat"><span class="l">Ingresos · <span>${U.monthName(mk)}</span></span><span class="v" style="color:var(--ok)">${U.mxn0(ing.total)}</span><span class="s">Cuotas ${U.mxn0(ing.cuotas)} · Rentas ${U.mxn0(ing.rentas)}</span></div>
+    ${infCard}<div class="grid g3 mb"><div class="card stat"><span class="l">Ingresos · <span>${U.monthName(mk)}</span></span><span class="v" style="color:var(--ok)">${U.mxn0(ing.total)}</span><span class="s">Cuotas ${U.mxn0(ing.cuotas)} · Rentas ${U.mxn0(ing.rentas)}</span></div>
     <div class="card stat"><span class="l">Gastos</span><span class="v" style="color:var(--danger)">${U.mxn0(tg)}</span><span class="s">${gs.length} comprobantes</span></div>
     <div class="card stat"><span class="l">Balance del mes</span><span class="v">${U.mxn0(ing.total - tg)}</span><span class="s">${ing.total - tg >= 0 ? 'Superávit' : 'Déficit'}</span></div></div>
     <div class="grid g2 mb"><div class="card"><h3>${ic('chart')} Últimos 6 meses</h3><div class="chart">${series.map(s => `<div class="grp"><div class="cols"><div class="col" style="height:${s.i / max * 100}%;background:var(--ok)" title="Ingresos ${U.mxn0(s.i)}"></div><div class="col" style="height:${s.g / max * 100}%;background:var(--danger)" title="Gastos ${U.mxn0(s.g)}"></div></div></div>`).join('')}</div><div class="chart-x">${series.map(s => `<span>${U.monthShort(s.m)}</span>`).join('')}</div><div class="legend"><span><i style="background:var(--ok)"></i>Ingresos</span><span><i style="background:var(--danger)"></i>Gastos</span></div></div>
@@ -2058,22 +2229,30 @@ Views.visitas = el => {
 
 /* ------------------------------ Anuncios de vecinos ------------------------------ */
 Views.anuncios = el => {
-  const mine = Anuncios.deCasa(Auth.u), list = Anuncios.activos().filter(a => !S.adCat || a.categoria === S.adCat);
-  el.innerHTML = `<div class="page-h"><div><h2>Anuncios de vecinos</h2><p>Negocios y servicios de la comunidad. Cada anuncio dura ${Anuncios.DIAS} días y cada casa puede tener uno activo.</p></div>${Auth.u.calle ? (mine ? '' : `<button class="btn btn-primary" onclick="A.nuevoAnuncio()">${ic('plus')} Publicar anuncio</button>`) : ''}</div>
-    ${mine ? `<div class="alert alert-ok mb">${ic('checkc')}<div>Tu anuncio “${U.esc(mine.titulo)}” está publicado hasta el ${U.fDT(Anuncios.vence(mine))}. Para publicar otro, primero retíralo.</div></div>` : ''}
+  const mine = Anuncios.deCasa(Auth.u), rech = !mine && Anuncios.rechazadoDe(Auth.u), pend = Auth.staff ? Anuncios.pendientes() : [];
+  const list = Anuncios.activos().filter(a => !S.adCat || a.categoria === S.adCat);
+  let aviso = '';
+  if (mine && mine.estado === 'pendiente') aviso = `<div class="alert alert-warn mb">${ic('clock')}<div>Tu anuncio “${U.esc(mine.titulo)}” está en revisión por el comité. Los ${Anuncios.DIAS} días de vigencia empiezan a contar cuando lo aprueben.</div></div>`;
+  else if (mine) aviso = `<div class="alert alert-ok mb">${ic('checkc')}<div>Tu anuncio “${U.esc(mine.titulo)}” está publicado. ${Anuncios.dias(mine) === 1 ? 'Vence hoy' : `Quedan ${Anuncios.dias(mine)} días`} (hasta el ${U.fDT(Anuncios.vence(mine))}).</div></div>`;
+  else if (rech) aviso = `<div class="alert alert-danger mb">${ic('x')}<div>Tu anuncio “${U.esc(rech.titulo)}” no fue aprobado: ${U.esc(rech.motivo || '')}. Puedes publicar uno nuevo.</div></div>`;
+  el.innerHTML = `<div class="page-h"><div><h2>Anuncios de vecinos</h2><p>Negocios y servicios de la comunidad. El comité aprueba cada anuncio; dura ${Anuncios.DIAS} días desde su aprobación y cada casa puede tener uno a la vez.</p></div>${Auth.u.calle && !mine ? `<button class="btn btn-primary" onclick="A.nuevoAnuncio()">${ic('plus')} Publicar anuncio</button>` : ''}</div>
+    ${aviso}
+    ${pend.length ? `<div class="card mb" style="border-color:var(--warn)"><h3>${ic('clock')} Por aprobar (${pend.length})</h3><div class="ads">${pend.map(a => adCard(a, true)).join('')}</div></div>` : ''}
     <div class="chips"><button class="chip ${!S.adCat ? 'on' : ''}" onclick="A.tab('adCat','')">Todos</button>${ACATS.map(c => `<button class="chip ${S.adCat === c ? 'on' : ''}" onclick="A.tab('adCat','${c}')">${c}</button>`).join('')}</div>
-    ${list.length ? `<div class="ads">${list.map(adCard).join('')}</div>` : `<div class="card">${UI.empty('No hay anuncios en esta categoría. ¿Ofreces algún servicio? Publícalo aquí.', 'megaphone')}</div>`}`;
+    ${list.length ? `<div class="ads">${list.map(a => adCard(a)).join('')}</div>` : `<div class="card">${UI.empty('No hay anuncios en esta categoría. ¿Ofreces algún servicio? Publícalo aquí.', 'megaphone')}</div>`}`;
 };
+A.aprobarAnuncio = async id => { const a = D().anuncios.find(x => x.id === id); if (!await UI.confirm(`¿Aprobar “${U.esc(a.titulo)}”? Se publicará por ${Anuncios.DIAS} días a partir de hoy.`, { ok: 'Aprobar' })) return; Anuncios.aprobar(id); App.refresh(); UI.toast('Anuncio aprobado y publicado', 'ok'); };
+A.rechazarAnuncio = async id => { const m = await UI.prompt('Rechazar anuncio', 'Motivo (lo verá el vecino)', { placeholder: 'Ej. La foto no corresponde al servicio', ok: 'Rechazar', danger: true }); if (m === null) return; Anuncios.rechazar(id, m); App.refresh(); UI.toast('Anuncio rechazado'); };
 A.nuevoAnuncio = () => {
   const m = UI.modal({ title: 'Publicar anuncio', body: `
     <div class="field">${Up.html('adFoto', { accept: 'image/*', required: true, label: 'Foto' })}</div>
     <div class="field"><label class="lbl req" for="ad_t">Título</label><input type="text" id="ad_t" maxlength="60" placeholder="Ej. Tamales por encargo"></div>
     <div class="field"><label class="lbl req" for="ad_d">Descripción breve</label><textarea id="ad_d" maxlength="220" placeholder="Qué ofreces, horarios, cómo pedir…"></textarea><span class="hint" id="ad_n">0/220</span></div>
     <div class="field"><label class="lbl" for="ad_c">Categoría</label><select id="ad_c">${ACATS.map(c => `<option>${c}</option>`).join('')}</select></div>
-    <p class="small muted mb0">Los vecinos podrán escribirte por WhatsApp al ${U.fTel(Auth.u.telefono)}. El anuncio se quita solo después de ${Anuncios.DIAS} días.</p>`,
-    footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ad_go">Publicar</button>` });
+    <p class="small muted mb0">El comité revisará tu anuncio antes de publicarlo. Una vez aprobado, dura ${Anuncios.DIAS} días y los vecinos podrán escribirte por WhatsApp al ${U.fTel(Auth.u.telefono)}.</p>`,
+    footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ad_go">Enviar a revisión</button>` });
   $('#ad_d', m).oninput = e => $('#ad_n').textContent = e.target.value.length + '/220';
-  $('#ad_go', m).onclick = () => { try { Anuncios.crear({ titulo: $('#ad_t').value.trim(), descripcion: $('#ad_d').value.trim(), categoria: $('#ad_c').value, imagen: (Up.get('adFoto')[0] || {}).data }); m._close(); if (Router.parse().path !== 'anuncios') location.hash = '#/anuncios'; else App.refresh(); UI.toast(`Anuncio publicado por ${Anuncios.DIAS} días`, 'ok'); } catch (e) { UI.toast(e.message, 'err'); } };
+  $('#ad_go', m).onclick = () => { try { Anuncios.crear({ titulo: $('#ad_t').value.trim(), descripcion: $('#ad_d').value.trim(), categoria: $('#ad_c').value, imagen: (Up.get('adFoto')[0] || {}).data }); m._close(); if (Router.parse().path !== 'anuncios') location.hash = '#/anuncios'; else App.refresh(); UI.toast('Anuncio enviado. El comité lo revisará antes de publicarlo.', 'ok'); } catch (e) { UI.toast(e.message, 'err'); } };
 };
 A.retirarAnuncio = async id => { if (!await UI.confirm('¿Retirar este anuncio?', { ok: 'Retirar', danger: true })) return; Anuncios.retirar(id); App.refresh(); UI.toast('Anuncio retirado'); };
 
@@ -2188,6 +2367,155 @@ A.instalar = () => {
   UI.modal({ title: 'Instalar como app', body: ios ? '<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha).</li><li>Elige <b>“Agregar a pantalla de inicio”</b>.</li></ol>' : '<ol><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b>.</li><li>Elige <b>“Instalar app”</b> o <b>“Agregar a la pantalla principal”</b>.</li></ol>' });
 };
 
+/* ==========================================================================
+   INFORME A VECINOS (Presidencia): resumen semanal o mensual exportable a PDF
+   Las secciones sin actividad se omiten; cada sección evita partirse entre páginas,
+   así el PDF usa solo las hojas necesarias sin amontonar la información.
+   ========================================================================== */
+const Informe = {
+  rango(tipo, ref) {
+    if (tipo === 'mes') { const mk = ref.slice(0, 7); return { tipo, ini: mk + '-01', fin: `${mk}-${String(U.daysInMonth(mk)).padStart(2, '0')}`, mk, titulo: `Informe de ${U.monthName(mk).toLowerCase()}`, periodo: U.monthName(mk) }; }
+    const ini = U.addDays(ref, -monIdx(ref)), fin = U.addDays(ini, 6);
+    return { tipo, ini, fin, mk: fin.slice(0, 7), titulo: `Informe semanal`, periodo: `Del ${U.fDate(ini, { day: 'numeric', month: 'long' })} al ${U.fDate(fin, { day: 'numeric', month: 'long', year: 'numeric' })}` };
+  },
+  datos(r) {
+    const inD = f => f >= r.ini && f <= r.fin, inT = ts => !!ts && inD(U.dateOf(ts)), cfg = Store.cfg, casas = Store.casas(), T = U.today();
+    const factor = r.tipo === 'mes' ? 1 : 7 / U.daysInMonth(r.mk);
+    // Cuotas
+    const est = casas.map(u => Cuotas.estadoMes(u.id, r.mk)), pagadas = est.filter(e => e === 'pagado').length, revision = est.filter(e => e === 'revision').length;
+    const mor = Cuotas.morosos();
+    const recaudado = U.sum(D().pagos.filter(p => p.estado === 'validado' && inD(p.fecha)), p => p.monto);
+    const rentas = U.sum(D().reservas.filter(x => ['confirmada', 'finalizada'].includes(x.estado) && inT(x.validadaTs)), x => x.monto);
+    // Gastos y presupuesto
+    const gastos = D().gastos.filter(g => inD(g.fecha)).sort((a, b) => b.monto - a.monto);
+    const pres = cfg.presupuesto || {};
+    const presMes = U.sum(Object.values(pres), v => +v || 0), gastoMes = U.sum(D().gastos.filter(g => g.fecha.slice(0, 7) === r.mk && g.fecha <= r.fin), g => g.monto);
+    const cats = [...new Set([...Object.keys(pres).filter(k => +pres[k] > 0), ...gastos.map(g => g.categoria)])].map(c => ({ c, gasto: U.sum(gastos.filter(g => g.categoria === c), g => g.monto), pres: Math.round((+pres[c] || 0) * factor) })).filter(x => x.gasto || (r.tipo === 'mes' && x.pres)).sort((a, b) => b.gasto - a.gasto || b.pres - a.pres);
+    // Reportes
+    const solucion = rep => rep.timeline.find(t => ['resuelto', 'cerrado'].includes(t.estado));
+    const generados = D().reportes.filter(x => inT(x.creado));
+    const resueltos = D().reportes.filter(x => { const s = solucion(x); return s && inT(s.ts); });
+    const prom = resueltos.length ? U.sum(resueltos, x => (solucion(x).ts - x.creado) / 86400e3) / resueltos.length : 0;
+    const porCat = {}; generados.forEach(x => porCat[x.categoria] = (porCat[x.categoria] || 0) + 1);
+    // Comunidad
+    const reservas = D().reservas.filter(x => ['confirmada', 'finalizada'].includes(x.estado) && inD(x.fecha));
+    const porTerr = {}; reservas.forEach(x => { const t = Reservas.terraza(x.terrazaId); const k = t ? `${Reservas.icono(t)} ${t.nombre}` : 'Espacio'; porTerr[k] = (porTerr[k] || 0) + 1; });
+    const avisos = D().noticias.filter(n => inT(n.fecha)).sort((a, b) => a.fecha - b.fecha);
+    const obras = avisos.filter(n => n.categoria === 'obra');
+    const gObras = gastos.filter(g => /obra/i.test(g.categoria));
+    const encuestas = D().encuestas.filter(e => inT(e.creada) || (e.estado === 'cerrada' && inD(e.cierre)));
+    const asambleas = D().asambleas.filter(a => inD(a.fecha));
+    const nuevas = D().usuarios.filter(u => u.estado === 'activo' && inT(u.aprobadoTs));
+    const anuncios = D().anuncios.filter(a => inT(a.aprobadoTs));
+    const eventos = D().eventos.filter(e => e.fecha > r.fin && e.fecha <= U.addDays(r.fin, 45)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    return { casas: casas.length, pagadas, revision, pctCuota: casas.length ? Math.round(pagadas / casas.length * 100) : 0, pctCorriente: Cuotas.pct(), morosos: mor.length, adeudo: U.sum(mor, x => x.r.adeudo),
+      esperado: casas.length * cfg.cuota.monto, presMes, gastoMes, recaudado, rentas, ingresos: recaudado + rentas, gastos, totalGastos: U.sum(gastos, g => g.monto), cats, totalPres: U.sum(cats, x => x.pres),
+      generados, resueltos, abiertos: Reportes.abiertos().length, prom, porCat, reservas, porTerr, avisos, obras, gObras, encuestas, asambleas, nuevas, anuncios, eventos, parcial: r.fin > T, T };
+  },
+  mejorasSugeridas(d) {
+    return [...d.obras.map(n => n.titulo), ...d.gObras.map(g => `${g.concepto} (${U.mxn0(g.monto)})`), ...d.resueltos.map(x => `Reparado: ${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria} en ${x.ubicacion || 'la privada'}`)].join('\n');
+  },
+  html(r, d, { mensaje = '', mejoras = '' } = {}) {
+    const PAL = ['#0f766e', '#2563eb', '#f59e0b', '#db2777', '#7c3aed', '#16a34a', '#ea580c', '#0891b2', '#64748b', '#be123c'];
+    const ico = (n, c, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+    const bar = (v, max, color) => `<div class="rp-bar"><i style="width:${max ? Math.min(100, v / max * 100) : 0}%;background:${color}"></i></div>`;
+    const kpi = (icon, l, v, s, c, extra = '') => `<div class="rp-kpi" style="background:${c}12;border-color:${c}33"><div class="rp-ki" style="background:${c}">${ico(icon, '#fff', 17)}</div><div class="rp-kl">${l}</div><div class="rp-kv" style="color:${c}">${v}</div>${extra}<div class="rp-ks">${s}</div></div>`;
+    const sec = (icon, c, t, body, cls = '') => `<section class="rp-sec ${cls}" style="border-top:4px solid ${c}"><h2><span class="rp-hi" style="background:${c}1a">${ico(icon, c, 17)}</span>${t}</h2>${body}</section>`;
+    const tile = (emoji, l, v, c) => `<div class="rp-tile" style="background:${c}12"><span class="rp-em">${emoji}</span><span><span class="rp-tl">${l}</span><b style="color:${c}">${v}</b></span></div>`;
+    const mej = mejoras.split('\n').map(x => x.trim()).filter(Boolean);
+    const ringDash = pct => `${(pct / 100 * 2 * Math.PI * 42).toFixed(1)} ${(2 * Math.PI * 42).toFixed(1)}`;
+    const ringCol = d.pctCuota >= 80 ? '#16a34a' : d.pctCuota >= 50 ? '#f59e0b' : '#0f766e';
+    const sello = r.fin <= d.T || U.dayOfMonth() > Store.cfg.cuota.diaLimite ? (d.pctCuota >= 90 ? ['🏆', '¡Excelente cumplimiento!', '#16a34a'] : d.pctCuota >= 75 ? ['👏', 'Buen cumplimiento', '#0f766e'] : ['📣', 'Aún hay casas por pagar', '#ea580c']) : ['⏳', `El plazo vence el día ${Store.cfg.cuota.diaLimite}`, '#2563eb'];
+    const skyline = `<svg class="rp-sky" viewBox="0 0 260 90" aria-hidden="true"><g fill="#fff"><circle cx="222" cy="22" r="12" opacity=".25"/><rect x="0" y="86" width="260" height="4" opacity=".35"/><path d="M14 86V56l22-18 22 18v30z" opacity=".22"/><rect x="29" y="66" width="12" height="20" fill="#134e4a" opacity=".5"/><path d="M66 86V48l28-22 28 22v38z" opacity=".32"/><rect x="86" y="62" width="16" height="24" fill="#134e4a" opacity=".5"/><rect x="74" y="54" width="8" height="8" fill="#134e4a" opacity=".4"/><rect x="106" y="54" width="8" height="8" fill="#134e4a" opacity=".4"/><path d="M132 86V60l18-15 18 15v26z" opacity=".22"/><circle cx="186" cy="62" r="14" opacity=".28"/><rect x="184" y="70" width="4" height="16" opacity=".28"/><path d="M200 86V52l24-19 24 19v34z" opacity=".3"/><rect x="216" y="64" width="14" height="22" fill="#134e4a" opacity=".5"/><circle cx="250" cy="70" r="9" opacity=".22"/></g></svg>`;
+    const maxCat = Math.max(1, ...d.cats.map(x => Math.max(x.gasto, x.pres)));
+    const conGasto = d.cats.filter(x => x.gasto > 0), tg = U.sum(conGasto, x => x.gasto) || 1, C = 2 * Math.PI * 40;
+    let acc = 0;
+    const dona = conGasto.length ? `<svg viewBox="0 0 100 100" class="rp-donut">${conGasto.map((x, i) => { const len = x.gasto / tg * C; const s = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"/>`; acc += len; return s; }).join('')}<text x="50" y="47" text-anchor="middle" font-size="9" fill="#6b7280">Gastos</text><text x="50" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${U.mxn0(d.totalGastos).replace('.00', '')}</text></svg>` : '';
+    const colorDe = c => { const i = conGasto.findIndex(x => x.c === c); return PAL[(i < 0 ? 8 : i) % PAL.length]; };
+    const titulo = r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1);
+
+    let h = `<div class="rp">
+      <header class="rp-head"><div class="rp-logo">{{LOGO}}</div><div class="grow"><div class="rp-org">${U.esc(Store.cfg.nombre)}</div><h1>${U.esc(titulo)}</h1><div class="rp-per">📅 ${U.esc(r.periodo)}${d.parcial ? ` · datos al ${U.fDate(d.T, { day: 'numeric', month: 'long' })}` : ''}</div></div>${skyline}</header>
+      <div class="rp-kpis">
+        ${kpi('dollar', 'Cuotas pagadas', d.pctCuota + '%', `${d.pagadas} de ${d.casas} casas`, '#0f766e', bar(d.pctCuota, 100, '#0f766e'))}
+        ${kpi('checkc', 'Reportes resueltos', d.resueltos.length, `${d.generados.length} nuevos en el periodo`, '#2563eb')}
+        ${kpi('chart', 'Ingresos', U.mxn0(d.ingresos), `Cuotas y rentas de terrazas`, '#16a34a')}
+        ${kpi('file', 'Gastos', U.mxn0(d.totalGastos), r.tipo === 'mes' && d.totalPres ? `${Math.round(d.totalGastos / d.totalPres * 100)}% del presupuesto` : `${d.gastos.length} pagos realizados`, '#db2777')}
+      </div>`;
+    if (mensaje.trim()) h += `<section class="rp-sec rp-quote"><div class="rp-qm">“</div><div><div class="rp-qt">Mensaje de la mesa directiva</div><p class="rp-msg">${U.nl(mensaje.trim())}</p></div></section>`;
+    h += sec('dollar', '#0f766e', 'Cuotas de mantenimiento', `<div class="rp-row"><div class="rp-ringw"><svg viewBox="0 0 100 100" class="rp-ring"><circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="${ringCol}" stroke-width="12" stroke-dasharray="${ringDash(d.pctCuota)}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#111">${d.pctCuota}%</text><text x="50" y="64" text-anchor="middle" font-size="8" fill="#6b7280">pagado</text></svg><div class="rp-sello" style="background:${sello[2]}14;color:${sello[2]}">${sello[0]} ${sello[1]}</div></div>
+      <div class="grow"><div class="rp-tiles">${tile('🏡', `Pagaron ${U.monthName(r.mk).split(' ')[0].toLowerCase()}`, `${d.pagadas} / ${d.casas}`, '#0f766e')}${tile('💵', 'Recaudado', U.mxn0(d.recaudado), '#16a34a')}${r.tipo === 'mes' ? tile('🎯', 'Esperado', U.mxn0(d.esperado), '#2563eb') : tile('🔎', 'En revisión', d.revision, '#2563eb')}${tile('⚠️', 'Con adeudo hoy', `${d.morosos} casas`, '#ea580c')}</div>
+      <p class="rp-mut">✅ ${d.pctCorriente}% de las casas están al corriente hoy${d.adeudo ? ` · adeudo total ${U.mxn0(d.adeudo)}` : ''}.</p></div></div>`);
+    h += sec('chart', '#16a34a', 'Ingresos, gastos y presupuesto', `<div class="rp-tiles rp-t3">${tile('📥', 'Ingresos', U.mxn0(d.ingresos), '#16a34a')}${tile('📤', 'Gastos', U.mxn0(d.totalGastos), '#db2777')}${tile(d.ingresos - d.totalGastos >= 0 ? '📈' : '📉', 'Balance', U.mxn0(d.ingresos - d.totalGastos), d.ingresos - d.totalGastos >= 0 ? '#16a34a' : '#be123c')}</div>
+      ${!d.cats.length ? '<p class="rp-mut">Sin gastos registrados en el periodo.</p>' : `<div class="rp-row" style="align-items:flex-start">${dona}<div class="grow">${r.tipo === 'mes'
+        ? `<table class="rp-t"><thead><tr><th>Concepto</th><th style="width:38%"></th><th class="r">Gastado</th><th class="r">Presup.</th></tr></thead><tbody>${d.cats.map(x => `<tr><td><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}${x.pres && x.gasto > x.pres ? ' <span class="rp-warn">▲</span>' : ''}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}${x.pres ? bar(x.pres, maxCat, '#e2e8f0') : ''}</td><td class="r b">${U.mxn0(x.gasto)}</td><td class="r">${x.pres ? U.mxn0(x.pres) : '—'}</td></tr>`).join('')}</tbody></table><div class="rp-leg">Barra de color: gastado · barra gris: presupuesto · <span class="rp-warn">▲</span> arriba del presupuesto</div>`
+        : `<table class="rp-t">${d.cats.map(x => `<tr><td style="width:32%"><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}</td><td class="r b" style="width:90px">${U.mxn0(x.gasto)}</td></tr>`).join('')}</table>${d.presMes ? `<p class="rp-mut">🧮 Acumulado de ${U.monthName(r.mk).split(' ')[0].toLowerCase()} al ${U.fDate(r.fin, { day: 'numeric', month: 'short' })}: <b>${U.mxn0(d.gastoMes)}</b> de ${U.mxn0(d.presMes)} presupuestados (${Math.round(d.gastoMes / d.presMes * 100)}%).</p>` : ''}`}</div></div>`}`);
+    if (d.gastos.length) h += sec('file', '#db2777', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    if (d.generados.length || d.resueltos.length || d.abiertos) {
+      const pc = Object.entries(d.porCat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...pc.map(x => x[1]));
+      h += sec('alert', '#2563eb', 'Reportes e incidencias', `<div class="rp-tiles rp-t3">${tile('📝', 'Nuevos', d.generados.length, '#2563eb')}${tile('✅', 'Resueltos', d.resueltos.length, '#16a34a')}${tile('🛠️', 'En atención hoy', d.abiertos, '#f59e0b')}</div>
+        ${d.resueltos.length ? `<p class="rp-mut">⏱️ Tiempo promedio de solución: <b>${d.prom < 1 ? 'menos de 1 día' : d.prom.toFixed(1) + ' días'}</b></p>` : ''}
+        ${pc.length ? `<table class="rp-t">${pc.map(([k, n], i) => `<tr><td style="width:36%"><span class="rp-emo">${CATS[k] ? CATS[k][1] : '📌'}</span>${CATS[k] ? CATS[k][0] : k}</td><td>${bar(n, mx, PAL[(i + 1) % PAL.length])}</td><td class="r b" style="width:40px">${n}</td></tr>`).join('')}</table>` : ''}`);
+      if (d.resueltos.length) h += sec('checkc', '#16a34a', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td><span class="rp-emo">${CATS[x.categoria] ? CATS[x.categoria][1] : '📌'}</span>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || '—')}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    }
+    if (mej.length) h += sec('star', '#f59e0b', 'Mejoras y obras', `<div class="rp-mej">${mej.map(x => `<div><span class="rp-chk">✓</span>${U.esc(x)}</div>`).join('')}</div>`);
+    const com = [];
+    const box = (emoji, c, body) => `<div class="rp-box" style="background:${c}10;border-color:${c}2e"><span class="rp-em">${emoji}</span><div>${body}</div></div>`;
+    if (d.reservas.length) com.push(box('🎉', '#0f766e', `<b>${d.reservas.length}</b> reservas de áreas comunes<div class="rp-mut">${Object.entries(d.porTerr).map(([k, n]) => `${U.esc(k)}: ${n}`).join(' · ')}</div>`));
+    if (d.nuevas.length) com.push(box('🏡', '#16a34a', `<b>${d.nuevas.length}</b> ${d.nuevas.length === 1 ? 'casa nueva' : 'casas nuevas'} en la app`));
+    if (d.anuncios.length) com.push(box('📣', '#db2777', `<b>${d.anuncios.length}</b> anuncios de vecinos publicados`));
+    if (d.avisos.length) com.push(box('📰', '#2563eb', `<b>${d.avisos.length}</b> avisos publicados<div class="rp-mut">${d.avisos.slice(0, 5).map(n => U.esc(n.titulo)).join(' · ')}${d.avisos.length > 5 ? '…' : ''}</div>`));
+    if (d.asambleas.length) com.push(box('🏛️', '#7c3aed', `<b>Asambleas</b><div class="rp-mut">${d.asambleas.map(a => `${U.esc(a.titulo)} (${U.fDate(a.fecha, { day: 'numeric', month: 'short' })})`).join(', ')}</div>`));
+    d.encuestas.forEach(e => { const c = Encuestas.conteo(e), nv = Object.keys(e.votos).length, top = c.indexOf(Math.max(...c)); com.push(box('🗳️', '#7c3aed', `<b>Encuesta:</b> ${U.esc(e.pregunta)}<div class="rp-mut">${nv} casas votaron${nv ? ` · ${e.estado === 'cerrada' ? 'resultado' : 'va ganando'}: “${U.esc(e.opciones[top])}” (${Math.round(c[top] / nv * 100)}%)` : ''}</div>`)); });
+    if (d.eventos.length) com.push(box('📅', '#ea580c', `<b>Próximos eventos</b>${d.eventos.slice(0, 4).map(e => `<div class="rp-mut">${e.emoji || '🎉'} ${U.fDate(e.fecha, { day: 'numeric', month: 'short' })}, ${e.hora} · ${U.esc(e.titulo)}</div>`).join('')}`));
+    if (com.length) h += sec('users', '#7c3aed', 'Vida en comunidad', `<div class="rp-grid">${com.join('')}</div>`);
+    const foot = `<div class="rp-foot">💚 Gracias por hacer de ${U.esc(Store.cfg.nombre)} un mejor lugar para vivir.<br><span>Generado el ${U.fDT(Date.now())} por la mesa directiva</span></div>`;
+    const k = h.lastIndexOf('</section>'); h = k > -1 ? h.slice(0, k) + foot + h.slice(k) : h + foot; // el pie va dentro de la última sección para no dejar una hoja casi vacía
+    return h + '</div>';
+  },
+  conLogo(html) { return html.replace('{{LOGO}}', Store.cfg.logo ? `<img src="${Store.cfg.logo}" alt="">` : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>'); },
+  resumenTexto(r, d) { return `📊 ${Store.cfg.nombre} · ${r.titulo} (${r.periodo})\n\n✅ Cuotas pagadas: ${d.pctCuota}% (${d.pagadas} de ${d.casas} casas)\n🛠️ Reportes: ${d.generados.length} nuevos, ${d.resueltos.length} resueltos\n💰 Ingresos: ${U.mxn0(d.ingresos)}\n💸 Gastos: ${U.mxn0(d.totalGastos)}\n📈 Balance: ${U.mxn0(d.ingresos - d.totalGastos)}\n\nEl informe completo está en la app, sección Transparencia.`; },
+};
+
+Object.assign(S, { infTipo: 'mes', infMes: U.curMonth(), infDia: U.today(), infMsg: '', infMej: null, infKey: '' });
+Views.informe = el => {
+  const r = Informe.rango(S.infTipo, S.infTipo === 'mes' ? S.infMes : S.infDia), d = Informe.datos(r);
+  const key = r.tipo + r.ini; if (S.infKey !== key) { S.infKey = key; S.infMej = Informe.mejorasSugeridas(d); }
+  const html = Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej });
+  const pub = D().informes.filter(x => x.ini === r.ini && x.tipo === r.tipo)[0];
+  el.innerHTML = `<div class="page-h"><div><h2>Informe a vecinos</h2><p>Genera un resumen visual de la semana o del mes, descárgalo en PDF y compártelo.</p></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start">
+    <div class="card"><h3>${ic('settings')} Periodo y contenido</h3>
+      <div class="seg mb"><button class="${S.infTipo === 'semana' ? 'on' : ''}" onclick="A.tab('infTipo','semana')">Semanal</button><button class="${S.infTipo === 'mes' ? 'on' : ''}" onclick="A.tab('infTipo','mes')">Mensual</button></div>
+      ${S.infTipo === 'mes' ? `<div class="field"><label class="lbl" for="if_m">Mes</label><input type="month" id="if_m" value="${S.infMes}" max="${U.curMonth()}"></div>` : `<div class="field"><label class="lbl" for="if_d">Cualquier día de la semana</label><input type="date" id="if_d" value="${S.infDia}" max="${U.today()}"><span class="hint">${U.esc(r.periodo)}</span></div>`}
+      <div class="field"><label class="lbl" for="if_msg">Mensaje de la mesa directiva (opcional)</label><textarea id="if_msg" placeholder="Ej. Gracias a su puntualidad terminamos la repavimentación…">${U.esc(S.infMsg)}</textarea></div>
+      <div class="field"><label class="lbl" for="if_mej">Mejoras y obras (una por línea)</label><textarea id="if_mej" style="min-height:120px">${U.esc(S.infMej)}</textarea><span class="hint">Se llenó con los avisos de obra, gastos de obras y reportes resueltos del periodo. Edítalo libremente.</span></div>
+      <button class="btn btn-block" onclick="A.infActualizar()">${ic('refresh')} Actualizar vista previa</button>
+      <div class="grid mt" style="gap:8px"><button class="btn btn-primary btn-block" onclick="A.infPDF()">${ic('download')} Descargar PDF</button>
+      <button class="btn btn-soft btn-block" onclick="A.infPublicar()">${ic('send')} ${pub ? 'Volver a publicar (reemplaza el anterior)' : 'Publicar para vecinos'}</button>
+      <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${U.waShare(Informe.resumenTexto(r, d))}">${ic('wa')} Compartir resumen por WhatsApp</a></div>
+      ${pub ? `<p class="small muted mt mb0">Publicado el ${U.fDT(pub.ts)}. Los vecinos lo ven en Transparencia.</p>` : ''}</div>
+    <div><div class="small muted mb">Vista previa (así se verá el PDF)</div><div class="rp-paper">${Informe.conLogo(html)}</div></div></div>`;
+  const m = $('#if_m'), dd = $('#if_d');
+  if (m) m.onchange = e => e.target.value && A.tab('infMes', e.target.value);
+  if (dd) dd.onchange = e => e.target.value && A.tab('infDia', e.target.value);
+};
+A.infLeer = () => { S.infMsg = $('#if_msg').value; S.infMej = $('#if_mej').value; };
+A.infActualizar = () => { A.infLeer(); App.refresh(); };
+A.infActual = () => { A.infLeer(); const r = Informe.rango(S.infTipo, S.infTipo === 'mes' ? S.infMes : S.infDia), d = Informe.datos(r); return { r, d, html: Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej }) }; };
+A.infPDF = () => { const { html } = A.infActual(); Print.go(Informe.conLogo(html)); UI.toast('En el diálogo de impresión elige “Guardar como PDF”'); };
+A.infPublicar = async () => {
+  const { r, d, html } = A.infActual();
+  if (!await UI.confirm(`Se publicará el ${U.esc(r.titulo)} (${U.esc(r.periodo)}) para todos los vecinos en Transparencia y se enviará un aviso. ¿Continuar?`, { ok: 'Publicar' })) return;
+  D().informes = D().informes.filter(x => !(x.ini === r.ini && x.tipo === r.tipo));
+  D().informes.unshift({ id: U.uid('inf'), tipo: r.tipo, ini: r.ini, fin: r.fin, titulo: r.titulo, periodo: r.periodo, html, ts: Date.now(), autorId: Auth.u.id });
+  D().noticias.unshift({ id: U.uid('nw'), titulo: `📊 ${r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1)} (${r.periodo})`, texto: Informe.resumenTexto(r, d).split('\n').slice(2).join('\n'), imagen: null, fecha: Date.now(), autorId: Auth.u.id, categoria: NCATS.finanzas ? 'finanzas' : Object.keys(NCATS)[0], fijada: false, urgente: false, enterados: [], reacciones: { '👍': [], '❤️': [], '👏': [] } });
+  Notif.push('all', '📊 Nuevo informe de la mesa directiva', `${r.titulo} · ${r.periodo}`, '#/finanzas');
+  Log.add('Publicó informe a vecinos', `${r.titulo} · ${r.periodo}`); if (Store.save()) { App.refresh(); UI.toast('Informe publicado para los vecinos', 'ok'); }
+};
+A.verInforme = id => { const x = D().informes.find(i => i.id === id); UI.modal({ title: U.esc(x.titulo), wide: true, body: `<div class="rp-paper">${Informe.conLogo(x.html)}</div>`, footer: `<button class="btn btn-primary" onclick="A.pdfInforme('${id}')">${ic('download')} Descargar PDF</button>` }); };
+A.pdfInforme = id => { const x = D().informes.find(i => i.id === id); Print.go(Informe.conLogo(x.html)); };
+
 /* ------------------------------ Panel de administración ------------------------------ */
 /* ------------------------------ Administrar (centro de configuración) ------------------------------ */
 const ADM_SECS = [
@@ -2195,14 +2523,14 @@ const ADM_SECS = [
   ['registro', 'Cuentas y registro', 'userplus', 'Dispositivos por casa, correo obligatorio y cargos'],
   ['calles', 'Calles y casas', 'home', 'Calles y números que se pueden registrar'],
   ['reservas', 'Reservas', 'calendar', 'Reglas, cancelación y tipos de evento'],
-  ['terrazas', 'Terrazas', 'star', 'Precios, depósitos, horarios, fotos y reglas'],
+  ['terrazas', 'Terrazas y espacios', 'star', 'Agregar espacios, icono, precios, limpieza, horarios y fotos'],
   ['cuotas', 'Cuotas', 'dollar', 'Monto, recargos, descuentos y métodos de pago'],
   ['reportes', 'Reportes', 'alert', 'Categorías, fotos y visibilidad'],
   ['noticias', 'Noticias y avisos', 'news', 'Categorías y colores de los avisos'],
-  ['anuncios', 'Anuncios de vecinos', 'megaphone', 'Duración y categorías'],
+  ['anuncios', 'Anuncios de vecinos', 'megaphone', 'Días de vigencia y categorías'],
   ['reglamento', 'Reglamento', 'book', 'Capítulos, artículos y fecha de actualización'],
   ['directorio', 'Directorio', 'phone', 'Teléfonos útiles y sus categorías'],
-  ['finanzas', 'Transparencia', 'chart', 'Categorías de gastos'],
+  ['finanzas', 'Transparencia', 'chart', 'Categorías de gastos y presupuesto mensual'],
   ['encuestas', 'Encuestas y asambleas', 'vote', 'Opciones por defecto y tipos de asamblea'],
   ['sugerencias', 'Buzón de sugerencias', 'inbox', 'Temas y mensajes anónimos'],
   ['visitas', 'Pase de visita', 'qr', 'Nombre, imagen y link de la app de vigilancia'],
@@ -2234,14 +2562,19 @@ Views.admin = (el, args = []) => {
       <p class="small muted mt mb0">Total configurado: <b>${Registro.totalCasas()}</b> casas · con cuenta: <b>${Store.casas().length}</b> · en revisión: <b>${Registro.pendientes().length}</b></p></div>`;
   }
   if (sec === 'terrazas') {
-    h += `<div class="grid g2">${D().terrazas.map(t => `<div class="card"><h3>${t.id === 't_alberca' ? '🏊' : '🔥'} ${U.esc(t.nombre)}</h3>
+    h += `<div class="row mb"><p class="small muted grow m0">Cada espacio se puede reservar por separado. Desactívalo para ocultarlo sin perder su historial.</p><button class="btn btn-primary" onclick="A.nuevaTerraza()">${ic('plus')} Agregar espacio</button></div>
+      <div class="grid g2">${D().terrazas.map(t => { const ico = Reservas.icono(t); return `<div class="card" style="${t.activa === false ? 'opacity:.75' : ''}"><div class="row between mb"><h3 class="m0">${ico} ${U.esc(t.nombre)}</h3>${t.activa === false ? '<span class="badge">Desactivado</span>' : '<span class="badge b-ok">Disponible</span>'}</div>
       <div class="field"><label class="lbl">Nombre</label><input type="text" id="tz_n_${t.id}" value="${U.esc(t.nombre)}"></div>
+      <div class="field"><span class="lbl">Icono</span><input type="hidden" id="tz_i_${t.id}" value="${ico}"><div class="chips" style="flex-wrap:wrap" id="tzi_${t.id}">${ICONOS_ESPACIO.map(e => `<button type="button" class="chip ${e === ico ? 'on' : ''}" style="min-width:46px;justify-content:center;font-size:20px;padding:0 10px" onclick="A.elegirIcono('${t.id}',this,'${e}')">${e}</button>`).join('')}</div></div>
       <div class="frow">${num('tz_c_' + t.id, 'Capacidad', t.capacidad, 'min="1"')}${num('tz_p_' + t.id, 'Renta (MXN)', t.precio, 'min="0"')}</div>
       <div class="frow">${num('tz_d_' + t.id, 'Depósito (MXN)', t.deposito, 'min="0"')}<div class="field"><label class="lbl">Horario</label><div class="row nw"><input type="time" id="tz_hi_${t.id}" value="${t.horaInicio}" step="3600"><input type="time" id="tz_hf_${t.id}" value="${t.horaFin}" step="3600"></div></div></div>
       <div class="frow">${num('tz_mn_' + t.id, 'Duración mínima (h)', t.durMin, 'min="1"')}${num('tz_mx_' + t.id, 'Duración máxima (h)', t.durMax, 'min="1"')}</div>
+      <div class="paybox mb"><label class="check" style="justify-content:space-between;gap:16px"><span><b>Cobrar cuota de limpieza</b><br><span class="small muted">Se suma al total que paga el vecino al reservar.</span></span>${UI.sw('tz_la_' + t.id, t.limpiezaActiva, `document.getElementById('tzl_${t.id}').hidden=!this.checked`)}</label>
+        <div id="tzl_${t.id}" ${t.limpiezaActiva ? '' : 'hidden'}><div class="frow st mt-s">${num('tz_lm_' + t.id, 'Monto de limpieza (MXN)', t.limpiezaMonto || 0, 'min="0"')}<div class="field"><label class="lbl">Proveedor (opcional)</label><input type="text" id="tz_lp_${t.id}" value="${U.esc(t.limpiezaProveedor || '')}" placeholder="Ej. Limpieza Brillo"></div></div></div></div>
       <div class="field"><label class="lbl">Reglas de uso (una por línea)</label><textarea id="tz_r_${t.id}">${U.esc(t.reglas)}</textarea></div>
       <div class="field">${Up.html('tzf_' + t.id, { max: 4, accept: 'image/*', label: 'Fotos' })}</div>
-      <button class="btn btn-primary btn-block" onclick="A.guardarTerraza('${t.id}')">Guardar terraza</button></div>`).join('')}</div>
+      <label class="check" style="justify-content:space-between"><span><b>Disponible para reservar</b></span>${UI.sw('tz_ac_' + t.id, t.activa !== false)}</label>
+      <div class="row mt-s"><button class="btn btn-ghost" style="color:var(--danger)" onclick="A.borrarTerraza('${t.id}')">${ic('trash', 'sm')} Eliminar</button><span class="grow"></span><button class="btn btn-primary" onclick="A.guardarTerraza('${t.id}')">Guardar</button></div></div>`; }).join('')}</div>
       <p class="small muted mt">Los datos bancarios para el pago se configuran en “Privada y banco”.</p>`;
     el.innerHTML = h; D().terrazas.forEach(t => Up.set('tzf_' + t.id, t.fotos.map((d, i) => ({ name: `foto${i + 1}.jpg`, type: 'image/jpeg', data: d })))); return;
   }
@@ -2292,9 +2625,9 @@ Views.admin = (el, args = []) => {
       <button class="btn btn-primary mt" onclick="A.guardarReglasRep()">Guardar reglas</button></div>
       ${listCard('reportes', 'Categorías de reporte', 'Emoji y nombre. Las categorías con reportes no se pueden borrar, pero sí renombrar.', { keyed: true, emoji: true })}</div>`;
   if (sec === 'noticias') h += `<div class="grid g2">${listCard('noticias', 'Categorías de avisos', 'Nombre y color de la etiqueta.', { keyed: true, color: true })}</div>`;
-  if (sec === 'anuncios') h += `<div class="grid g2"><div class="card"><h3>${ic('megaphone')} Reglas de anuncios</h3>${num('an_d', 'Días que dura un anuncio', rg.anunciosDias, 'min="1" max="60"')}<p class="hint" style="margin-top:-8px">Cada casa puede tener un solo anuncio activo. Al vencer, se quita solo.</p><button class="btn btn-primary mt" onclick="A.guardarReglasAn()">Guardar</button></div>${listCard('anuncios', 'Categorías de anuncios')}</div>`;
+  if (sec === 'anuncios') h += `<div class="grid g2"><div class="card"><h3>${ic('megaphone')} Reglas de anuncios</h3>${num('an_d', 'Días que dura un anuncio', rg.anunciosDias, 'min="1" max="60"')}<p class="hint" style="margin-top:-8px">Los días cuentan desde que el comité aprueba el anuncio. Cada casa puede tener uno a la vez y al vencer se quita solo.</p><button class="btn btn-primary mt" onclick="A.guardarReglasAn()">Guardar</button></div>${listCard('anuncios', 'Categorías de anuncios')}</div>`;
   if (sec === 'directorio') h += `<div class="grid g2">${listCard('telefonos', 'Categorías de teléfonos útiles', 'Si renombras “Proveedores”, esos teléfonos dejarán de aparecer como responsables en los reportes.')}<div class="card"><div class="card-h"><h3>${ic('phone')} Teléfonos útiles</h3><button class="btn btn-sm" onclick="A.editTel()">${ic('plus', 'sm')} Agregar</button></div><div class="list">${D().telefonos.map(t => `<div class="item"><div class="grow"><div class="t ellip">${U.esc(t.nombre)}</div><div class="s">${U.esc(t.categoria)} · ${U.fTel(t.tel)}</div></div><button class="btn btn-sm" onclick="A.editTel('${t.id}')">${ic('edit', 'sm')}</button></div>`).join('')}</div></div></div>`;
-  if (sec === 'finanzas') h += `<div class="grid g2">${listCard('gastos', 'Categorías de gastos', 'Opciones al registrar un gasto en Transparencia.')}</div>`;
+  if (sec === 'finanzas') h += `<div class="grid g2">${listCard('gastos', 'Categorías de gastos', 'Opciones al registrar un gasto en Transparencia.')}<div class="card"><h3>${ic('chart')} Presupuesto mensual</h3><p class="small muted" style="margin-top:0">Se compara contra lo gastado en Transparencia y en el informe a vecinos. Deja en 0 lo que no tenga presupuesto.</p>${c.listas.gastos.map((g, i) => `<div class="row nw mb" style="gap:10px"><label class="grow" for="ps_${i}">${U.esc(g)}</label><input type="number" id="ps_${i}" data-cat="${U.esc(g)}" class="ps-in" min="0" value="${+(c.presupuesto || {})[g] || 0}" style="width:150px"></div>`).join('')}<div class="row between"><b>Total mensual: ${U.mxn0(U.sum(c.listas.gastos, g => +(c.presupuesto || {})[g] || 0))}</b><button class="btn btn-primary" onclick="A.guardarPresupuesto()">Guardar presupuesto</button></div></div></div>`;
   if (sec === 'encuestas') h += `<div class="grid g2"><div class="card"><h3>${ic('vote')} Encuestas</h3><div class="field"><label class="lbl">Opciones por defecto (una por línea)</label><textarea id="en_def">${U.esc(rg.encOpciones)}</textarea></div><p class="hint">Cada casa vota una sola vez por encuesta.</p><button class="btn btn-primary mt" onclick="A.guardarReglasEnc()">Guardar</button></div>${listCard('asambleas', 'Tipos de asamblea')}</div>`;
   if (sec === 'sugerencias') h += `<div class="grid g2"><div class="card"><h3>${ic('inbox')} Buzón</h3>${sw('sg_an', rg.sugAnonimas, 'Permitir sugerencias anónimas')}<button class="btn btn-primary mt" onclick="A.guardarReglasSug()">Guardar</button></div>${listCard('sugerencias', 'Temas del buzón')}</div>`;
   if (sec === 'visitas') { const v = c.vigilancia || {}; h += `<div class="card" style="max-width:640px"><h3>${ic('qr')} App de vigilancia</h3><p class="small muted" style="margin-top:0">Los vecinos verán la imagen y un botón para abrir este link en la sección “Pase de visita”.</p><div class="field"><label class="lbl">Nombre de la app</label><input type="text" id="cv_n" value="${U.esc(v.nombre || '')}"></div><div class="field"><label class="lbl">Link para generar el QR</label><input type="url" id="cv_l" value="${U.esc(v.link || '')}" placeholder="https://…"></div><div class="field">${Up.html('vigImg', { accept: 'image/*', label: 'Imagen de la app' })}</div><button class="btn btn-primary" onclick="A.guardarVigilancia()">Guardar</button></div>`; el.innerHTML = h; if (v.imagen) Up.set('vigImg', [{ name: 'app.jpg', type: 'image/jpeg', data: v.imagen }]); return; }
@@ -2325,6 +2658,7 @@ A.guardarLista = key => {
   else if (new Set(nueva.map(U.norm)).size !== nueva.length) return UI.toast('Hay opciones repetidas', 'err');
   Store.cfg.listas[key] = nueva; Listas.apply(); Log.add('Editó lista desplegable', `${key}: ${nueva.map(x => x.t || x).join(', ')}`); Store.save(); App.refresh(); UI.toast('Lista guardada', 'ok');
 };
+A.guardarPresupuesto = () => { const p = {}; $$('.ps-in').forEach(i => p[i.dataset.cat] = Math.max(0, +i.value || 0)); Store.cfg.presupuesto = p; Log.add('Actualizó presupuesto mensual', U.mxn0(U.sum(Object.values(p)))); Store.save(); App.refresh(); UI.toast('Presupuesto guardado', 'ok'); };
 const regla = (cambios, txt) => { Object.assign(Store.cfg.reglas, cambios); Log.add('Cambió reglas de la plataforma', txt); Store.save(); App.refresh(); UI.toast('Reglas guardadas', 'ok'); };
 A.guardarRegistro = () => { Store.cfg.maxDispositivos = Math.min(10, Math.max(1, +UI.val('rg_md') || 4)); regla({ correoObligatorio: UI.val('rg_co') }, `Dispositivos por casa: ${Store.cfg.maxDispositivos}`); };
 A.guardarReglasRep = () => regla({ repMaxFotos: Math.min(5, Math.max(1, +UI.val('rp_mx') || 3)), repFotoObligatoria: UI.val('rp_fo'), repPublicoDefault: UI.val('rp_pd') }, 'Reportes');
@@ -2385,12 +2719,29 @@ A.guardarCalles = () => {
   if (huerf.length) return UI.toast(`No puedes quitar casas con cuenta: ${huerf.slice(0, 3).map(U.casa).join(', ')}${huerf.length > 3 ? '…' : ''}`, 'err');
   Store.cfg.calles = rows; Log.add('Configuró calles y casas', rows.map(r => `${r.nombre} (${r.numeros.length})`).join(', ')); Store.save(); App.refresh(); UI.toast('Calles guardadas', 'ok');
 };
+const ICONOS_ESPACIO = ['🏊', '🔥', '🌳', '🎉', '🏛️', '⛱️', '🍖', '🎾', '🏀', '⚽', '🧘', '🎮', '🛝', '🍳', '🎪', '🌅', '🏠', '🎤'];
+A.elegirIcono = (id, btn, e) => { $('#tz_i_' + id).value = e; $$('#tzi_' + id + ' .chip').forEach(b => b.classList.remove('on')); btn.classList.add('on'); };
+A.nuevaTerraza = () => {
+  const t = { id: U.uid('t'), nombre: 'Nuevo espacio', icono: '🌳', capacidad: 20, precio: 800, deposito: 1000, horaInicio: '10:00', horaFin: '22:00', durMin: 2, durMax: 6, color: '#0f766e', fotos: [], reglas: 'Capacidad máxima 20 personas.\nEntregar limpio y con basura retirada.', activa: false, limpiezaActiva: false, limpiezaMonto: 0, limpiezaProveedor: '' };
+  D().terrazas.push(t); Log.add('Agregó espacio para rentar', t.nombre); Store.save(); App.refresh(); UI.toast('Espacio agregado (desactivado). Configúralo y actívalo para que se pueda reservar.', 'ok');
+  setTimeout(() => { const n = $('#tz_n_' + t.id); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); n.select(); } }, 80);
+};
+A.borrarTerraza = async id => {
+  const t = Reservas.terraza(id), usadas = D().reservas.filter(r => r.terrazaId === id).length;
+  if (usadas) return UI.toast(`“${t.nombre}” tiene ${usadas} reservas en su historial; desactívala en lugar de eliminarla.`, 'err');
+  if (D().terrazas.length <= 1) return UI.toast('Debe quedar al menos un espacio', 'err');
+  if (!await UI.confirm(`¿Eliminar “${U.esc(t.nombre)}”?`, { ok: 'Eliminar', danger: true })) return;
+  D().terrazas = D().terrazas.filter(x => x.id !== id); Log.add('Eliminó espacio para rentar', t.nombre); Store.save(); App.refresh();
+};
 A.guardarTerraza = id => {
   const t = Reservas.terraza(id), g = k => $(`#tz_${k}_${id}`).value;
-  const d = { nombre: g('n').trim(), capacidad: +g('c'), precio: +g('p'), deposito: +g('d'), horaInicio: g('hi'), horaFin: g('hf'), durMin: +g('mn'), durMax: +g('mx'), reglas: g('r').trim(), fotos: Up.get('tzf_' + id).map(f => f.data) };
+  const d = { nombre: g('n').trim(), icono: g('i') || '🏛️', capacidad: +g('c'), precio: +g('p'), deposito: +g('d'), horaInicio: g('hi'), horaFin: g('hf'), durMin: +g('mn'), durMax: +g('mx'), reglas: g('r').trim(), fotos: Up.get('tzf_' + id).map(f => f.data),
+    limpiezaActiva: $(`#tz_la_${id}`).checked, limpiezaMonto: +g('lm') || 0, limpiezaProveedor: g('lp').trim(), activa: $(`#tz_ac_${id}`).checked };
   if (!d.nombre || d.durMin < 1 || d.durMax < d.durMin) return UI.toast('Revisa nombre y duraciones', 'err');
   if (U.toMin(d.horaFin) - U.toMin(d.horaInicio) < d.durMin * 60) return UI.toast('El horario es menor que la duración mínima', 'err');
-  Object.assign(t, d); Log.add('Configuró terraza', `${t.nombre}: renta ${U.mxn(t.precio)}, depósito ${U.mxn(t.deposito)}, ${t.horaInicio}–${t.horaFin}`); Store.save(); App.refresh(); UI.toast('Terraza guardada', 'ok');
+  if (d.limpiezaActiva && !(d.limpiezaMonto > 0)) return UI.toast('Indica el monto de la cuota de limpieza o desactívala', 'err');
+  if (!d.activa && Reservas.proximas().some(r => r.terrazaId === id)) UI.toast('Ojo: este espacio tiene reservas próximas; esas se mantienen.');
+  Object.assign(t, d); Log.add('Configuró espacio', `${t.icono} ${t.nombre}: renta ${U.mxn(t.precio)}, depósito ${U.mxn(t.deposito)}, limpieza ${t.limpiezaActiva ? U.mxn(t.limpiezaMonto) : 'no'}, ${t.activa ? 'disponible' : 'desactivado'}`); Store.save(); App.refresh(); UI.toast('Espacio guardado', 'ok');
 };
 A.guardarCuota = () => { const q = Store.cfg.cuota; Object.assign(q, { monto: +UI.val('cq_m'), diaLimite: +UI.val('cq_d'), recargo: +UI.val('cq_r'), inicioCobro: UI.val('cq_i') || q.inicioCobro, descProntoPago: +UI.val('cq_pp'), diaProntoPago: +UI.val('cq_pd'), descAnual: +UI.val('cq_a') }); Log.add('Configuró cuota', `${U.mxn(q.monto)} · límite día ${q.diaLimite} · recargo ${U.mxn(q.recargo)}`); Store.save(); App.refresh(); UI.toast('Configuración de cuota guardada', 'ok'); };
 A.guardarReglasRes = () => { const r = Store.cfg.reservas; Object.assign(r, { bloquearMorosos: UI.val('cr_b'), limiteMes: +UI.val('cr_l'), horasApartado: +UI.val('cr_h') || 24, horasCancel: +UI.val('cr_c'), politicaCancel: UI.val('cr_p') }); Log.add('Configuró reglas de reserva', `Bloqueo morosos: ${r.bloquearMorosos ? 'sí' : 'no'} · límite ${r.limiteMes}/mes · apartado ${r.horasApartado} h`); Store.save(); App.refresh(); UI.toast('Reglas guardadas', 'ok'); };
@@ -2411,7 +2762,7 @@ const ROUTES = {
   finanzas: { t: 'Transparencia', v: Views.finanzas }, encuestas: { t: 'Encuestas', v: Views.encuestas }, asambleas: { t: 'Asambleas', v: Views.asambleas },
   eventos: { t: 'Eventos', v: Views.eventos }, visitas: { t: 'Pase de visita', v: Views.visitas }, sugerencias: { t: 'Sugerencias', v: Views.sugerencias },
   perdidos: { t: 'Perdidos y encontrados', v: Views.perdidos }, notificaciones: { t: 'Notificaciones', v: Views.notificaciones }, perfil: { t: 'Mi perfil', v: Views.perfil }, mas: { t: 'Más', v: Views.mas },
-  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
+  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, informe: { t: 'Informe a vecinos', v: Views.informe, need: () => Auth.admin }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
 };
 
 /* ------------------------------ PWA básica (manifest e íconos generados) ------------------------------ */
