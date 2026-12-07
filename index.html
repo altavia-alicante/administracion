@@ -343,66 +343,160 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 .le-row .le-c{width:auto;flex:none}
 .le-row .icon-btn{width:36px;height:40px;font-size:16px;font-weight:700;color:var(--muted)}
 @media(max-width:520px){.le-row .le-c{max-width:110px}.le-row{gap:2px}.le-row .icon-btn{width:30px}}
-/* ---------- Informe a vecinos (vista previa y PDF) ---------- */
-.rp-paper{background:#fff;color:#111;border-radius:14px;box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);overflow:hidden}
-.rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;font-size:13px;line-height:1.45}
+/* ---------- Informe a vecinos: estructura común ---------- */
+.rp-paper{border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;background:#fff}
+.rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.45;padding:24px}
 .rp .grow{flex:1;min-width:0}
-.rp-head{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
-.rp-head::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
-.rp-sky{position:absolute;right:0;bottom:0;width:260px;height:90px}
-.rp-head>*{position:relative}
-.rp-logo{width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.rp-logo img{width:100%;height:100%;object-fit:cover}
-.rp-org{font-size:12px;opacity:.85}
-.rp h1{margin:2px 0;font-size:23px;color:#fff;line-height:1.2}
-.rp-per{font-size:13px;opacity:.92}
-.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.rp-kpi{border:1px solid #e5e7eb;border-radius:14px;padding:11px 12px;break-inside:avoid;position:relative}
-.rp-ki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:6px}
-.rp-kl{font-size:11px;color:#4b5563;font-weight:700}
-.rp-kv{font-size:23px;font-weight:800;margin:1px 0;line-height:1.15}
-.rp-ks{font-size:11px;color:#6b7280}
-.rp-kpi .rp-bar{margin:4px 0 3px;background:#ffffff}
-.rp-sec{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px 13px;margin-bottom:11px;break-inside:avoid;page-break-inside:avoid;background:#fff}
-.rp-sec.rp-long{break-inside:auto;page-break-inside:auto}
-.rp h2{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 10px;color:#111;break-after:avoid;page-break-after:avoid}
-.rp-hi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
-.rp-quote{display:flex;gap:12px;background:linear-gradient(135deg,#f0fdfa,#fefce8);border-color:#ccfbf1}
-.rp-qm{font-size:46px;line-height:.9;color:#0f766e;font-family:Georgia,serif}
-.rp-qt{font-size:11px;font-weight:700;color:#0f766e;margin-bottom:2px}
-.rp-msg{font-size:13.5px;margin:0;font-style:italic;color:#1f2937}
+.rp .r{text-align:right}
 .rp-t{width:100%;border-collapse:collapse;font-size:12.5px}
-.rp-t td,.rp-t th{padding:6px 4px;border-bottom:1px solid #f1f5f9;text-align:left;white-space:normal;position:static;background:none;color:#111}
-.rp-t th{font-size:11px;color:#6b7280;font-weight:700;text-transform:none;letter-spacing:0;z-index:auto}
+.rp-t td,.rp-t th{padding:6px 4px;text-align:left;white-space:normal;position:static;background:none;color:inherit;text-transform:none;letter-spacing:0;z-index:auto}
+.rp-t th{font-size:11px;font-weight:600}
 .rp-t tr{break-inside:avoid;page-break-inside:avoid}
-.rp .r{text-align:right}.rp .b{font-weight:700}
-.rp-bar{height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden;margin:2px 0}
-.rp-bar i{display:block;height:100%;border-radius:4px}
+.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.rp-kpi,.rp-box,.rp-tile{break-inside:avoid}
+.rp-sec{margin-bottom:11px;break-inside:avoid;page-break-inside:avoid}
+.rp-sec.rp-long{break-inside:auto;page-break-inside:auto}
+.rp h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;break-after:avoid;page-break-after:avoid}
 .rp-row{display:flex;gap:18px;align-items:center}
 .rp-ringw{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
-.rp-ring{width:112px;height:112px}
-.rp-sello{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.rp-donut{width:118px;height:118px;flex:none}
+.rp-ring{width:108px;height:108px}
+.rp-donut{width:112px;height:112px;flex:none}
 .rp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rp-tiles.rp-t3{grid-template-columns:repeat(3,1fr)}
-.rp-tile{display:flex;gap:9px;align-items:center;border-radius:12px;padding:8px 10px}
-.rp-tile .rp-em{font-size:20px}
-.rp-tl{display:block;font-size:11px;color:#4b5563}
-.rp-tile b{font-size:16px}
-.rp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
-.rp-emo{margin-right:6px}
-.rp-warn{color:#be123c;font-size:10px}
-.rp-leg{font-size:11px;color:#6b7280;margin-top:6px}
-.rp-mut{color:#6b7280;font-size:12px;margin:4px 0}
-.rp-mej{display:grid;gap:6px}
-.rp-mej div{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border-radius:10px;padding:7px 10px}
-.rp-chk{width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+.rp-tile{display:flex;gap:9px;align-items:center}
+.rp-tl{display:block;font-size:11px}
 .rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rp-box{display:flex;gap:10px;align-items:flex-start;border:1px solid #e5e7eb;border-radius:12px;padding:9px 11px;font-size:12.5px;break-inside:avoid}
-.rp-box .rp-em{font-size:22px;line-height:1}
-.rp-foot{font-size:12px;color:#0f766e;text-align:center;margin-top:12px;padding-top:10px;border-top:1px dashed #e5e7eb;font-weight:600}
-.rp-foot span{font-size:10.5px;color:#9ca3af;font-weight:400}
-@media screen and (max-width:700px){.rp-paper{padding:12px}.rp-kpis,.rp-tiles{grid-template-columns:1fr 1fr}.rp-grid,.rp-tiles.rp-t3{grid-template-columns:1fr}.rp-row{flex-direction:column;align-items:stretch}.rp-ringw,.rp-donut{align-self:center}.rp-sky{opacity:.5}}
+.rp-box{display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
+.rp-mut{font-size:12px;margin:4px 0}
+.rp-dot{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:0}
+.rp-leg{font-size:11px;margin-top:6px}
+.rp-bar{height:7px;overflow:hidden;margin:2px 0}
+.rp-bar i{display:block;height:100%}
+.rp-logo{display:grid;place-items:center;overflow:hidden;flex:none}
+.rp-logo img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- Diseños sobrios (olivo, negro, azul, vino) ---------- */
+.sob{--a:#55623a;--tx:#2b2d2a;--mut:#6b6e66;--paper:#fff;--kpi:#f3f0e8;--tile:#f7f5ef;--line:#ece8de;--brd:#e4e0d6;--track:#e7e3d8;--neg:#8c3b2e;--ibg:#fff;--hf:Georgia,"Times New Roman",serif;background:var(--paper);color:var(--tx)}
+.sob.th-negro{--a:#b8954f;--tx:#1a1a1a;--mut:#6b6b6b;--paper:#fff;--kpi:#111;--tile:#f6f5f2;--line:#ececea;--brd:#e2e1dd;--track:#e8e6e1;--neg:#a33a2f;--ibg:#111;--hf:"Didot","Bodoni 72","Bodoni MT",Georgia,serif}
+.sob.th-azul{--a:#1f3a5f;--tx:#1d2733;--mut:#5f6b7a;--kpi:#eaf0f7;--tile:#f4f7fb;--line:#e3e9f1;--brd:#dbe3ee;--track:#e1e7ef;--neg:#a33a2f}
+.sob.th-vino{--a:#6e1f2e;--tx:#2a2022;--mut:#76686a;--kpi:#f5eee6;--tile:#faf6f1;--line:#efe6dc;--brd:#e8ddd1;--track:#ede4da;--neg:#a33a2f}
+.sob .rp-head{display:flex;gap:14px;align-items:center;padding:4px 0 14px;margin-bottom:14px;border-bottom:2px solid var(--a)}
+.sob .rp-logo{width:50px;height:50px;border-radius:8px;background:var(--a)}
+.sob .rp-org{font-size:11.5px;color:var(--mut);letter-spacing:.2px}
+.sob h1{margin:2px 0;font-family:var(--hf);font-weight:400;font-size:25px;color:var(--tx);line-height:1.15}
+.sob .rp-per{font-size:12.5px;color:var(--a);font-weight:600}
+.sob .rp-kpi{background:var(--kpi);border-radius:8px;padding:11px 12px}
+.sob .rp-kl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);font-weight:600}
+.sob .rp-kl svg{stroke:var(--a)}
+.sob .rp-kv{font-family:var(--hf);font-size:24px;margin:3px 0 1px;line-height:1.15;color:var(--tx)}
+.sob .rp-ks{font-size:11px;color:var(--mut)}
+.sob .rp-kpi .rp-bar{margin:4px 0 3px;background:var(--track)}
+.sob .rp-sec{border:1px solid var(--brd);border-radius:8px;padding:12px 16px 13px;background:var(--paper)}
+.sob h2{font-family:var(--hf);font-weight:400;font-size:16px;padding-bottom:7px;border-bottom:1px solid var(--line);color:var(--tx)}
+.sob .rp-hi svg{stroke:var(--a)}
+.sob .rp-quote{background:var(--kpi);border:0;border-left:3px solid var(--a);border-radius:4px}
+.sob .rp-qt{font-size:11px;font-weight:600;color:var(--a);margin-bottom:3px}
+.sob .rp-msg{font-family:var(--hf);font-size:14px;margin:0;font-style:italic;color:var(--tx)}
+.sob .rp-t td,.sob .rp-t th{border-bottom:1px solid var(--line)}
+.sob .rp-t th{color:var(--mut)}
+.sob .b{font-weight:600}
+.sob .rp-bar{background:var(--line);border-radius:2px}
+.sob .rp-bar i{border-radius:2px}
+.sob .rp-sello{font-size:10.5px;font-weight:600;color:var(--a);border:1px solid var(--brd);padding:3px 9px;border-radius:3px;white-space:nowrap}
+.sob .rp-ring text,.sob .rp-donut text{fill:var(--tx)}
+.sob .rp-tile{border-radius:6px;padding:8px 10px;background:var(--tile);border:1px solid var(--line)}
+.sob .rp-ti{width:28px;height:28px;border-radius:50%;background:var(--ibg);border:1px solid var(--brd);display:grid;place-items:center;flex:none}
+.sob .rp-ti svg{stroke:var(--a)}
+.sob .rp-tl,.sob .rp-mut,.sob .rp-leg{color:var(--mut)}
+.sob .rp-tile b{font-size:15px;font-weight:600}
+.sob .rp-dot{border-radius:2px}
+.sob .rp-warn{color:var(--neg);font-size:10.5px}
+.sob .rp-mej{margin:0;padding-left:18px}
+.sob .rp-mej li{margin:3px 0}
+.sob .rp-mej li::marker{color:var(--a)}
+.sob .rp-box{background:var(--tile);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+.sob .rp-foot{font-size:10.5px;color:var(--mut);text-align:center;margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+
+/* Elegante negro: hoja blanca, bloques negros con letra blanca y acentos dorados */
+.sob.th-negro .rp-head{background:#111;border:0;border-bottom:3px solid var(--a);border-radius:6px;padding:16px 18px;margin-bottom:12px}
+.sob.th-negro .rp-logo{background:transparent;border:1px solid var(--a)}
+.sob.th-negro .rp-logo svg{stroke:var(--a)}
+.sob.th-negro h1{color:#fff;letter-spacing:.4px}
+.sob.th-negro .rp-org{color:#a9a9a9}
+.sob.th-negro .rp-per{color:var(--a)}
+.sob.th-negro .rp-kpi{background:#111;border-top:2px solid var(--a)}
+.sob.th-negro .rp-kpi .rp-kl{color:#bdbdbd}
+.sob.th-negro .rp-kpi .rp-kv{color:#fff!important}
+.sob.th-negro .rp-kpi .rp-ks{color:#9a9a9a}
+.sob.th-negro .rp-kpi .rp-bar{background:#333}
+.sob.th-negro .rp-sec{padding-top:0;overflow:hidden}
+.sob.th-negro h2{background:#111;color:#fff;margin:0 -16px 10px;padding:8px 16px;border-bottom:2px solid var(--a)}
+.sob.th-negro .rp-quote{background:#111;color:#fff;padding-top:12px}
+.sob.th-negro .rp-quote .rp-msg{color:#f2f2f2}
+.sob.th-negro .rp-ti{background:#111;border-color:#111}
+.sob.th-negro .rp-sello{background:#111;color:var(--a);border-color:#111}
+
+/* ---------- Diseño colorido ---------- */
+.vivo{background:#fff;color:#111}
+.vivo .rp-head{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.vivo .rp-head::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.vivo .rp-sky{position:absolute;right:0;bottom:0;width:260px;height:90px}
+.vivo .rp-head>*{position:relative}
+.vivo .rp-logo{width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.vivo .rp-org{font-size:12px;opacity:.85}
+.vivo h1{margin:2px 0;font-size:23px;color:#fff;line-height:1.2}
+.vivo .rp-per{font-size:13px;opacity:.92}
+.vivo .rp-kpi{border:1px solid #e5e7eb;border-radius:14px;padding:11px 12px}
+.vivo .rp-ki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:6px}
+.vivo .rp-kl{font-size:11px;color:#4b5563;font-weight:700}
+.vivo .rp-kv{font-size:23px;font-weight:800;margin:1px 0;line-height:1.15}
+.vivo .rp-ks{font-size:11px;color:#6b7280}
+.vivo .rp-kpi .rp-bar{margin:4px 0 3px;background:#fff}
+.vivo .rp-sec{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px 13px;background:#fff}
+.vivo h2{font-size:15px;color:#111}
+.vivo .rp-hi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
+.vivo .rp-quote{display:flex;gap:12px;background:linear-gradient(135deg,#f0fdfa,#fefce8);border-color:#ccfbf1}
+.vivo .rp-qm{font-size:46px;line-height:.9;color:#0f766e;font-family:Georgia,serif}
+.vivo .rp-qt{font-size:11px;font-weight:700;color:#0f766e;margin-bottom:2px}
+.vivo .rp-msg{font-size:13.5px;margin:0;font-style:italic;color:#1f2937}
+.vivo .rp-t td,.vivo .rp-t th{border-bottom:1px solid #f1f5f9}
+.vivo .rp-t th{color:#6b7280;font-weight:700}
+.vivo .b{font-weight:700}
+.vivo .rp-bar{height:8px;background:#f1f5f9;border-radius:4px}
+.vivo .rp-bar i{border-radius:4px}
+.vivo .rp-ring{width:112px;height:112px}
+.vivo .rp-sello{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.vivo .rp-donut{width:118px;height:118px}
+.vivo .rp-tile{border-radius:12px;padding:8px 10px}
+.vivo .rp-tile .rp-em{font-size:20px}
+.vivo .rp-tl{color:#4b5563}
+.vivo .rp-tile b{font-size:16px}
+.vivo .rp-dot{width:9px;height:9px;border-radius:50%}
+.vivo .rp-emo{margin-right:6px}
+.vivo .rp-warn{color:#be123c;font-size:10px}
+.vivo .rp-leg,.vivo .rp-mut{color:#6b7280}
+.vivo .rp-mej{display:grid;gap:6px}
+.vivo .rp-mej div{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border-radius:10px;padding:7px 10px}
+.vivo .rp-chk{width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+.vivo .rp-box{border:1px solid #e5e7eb;border-radius:12px;padding:9px 11px}
+.vivo .rp-box .rp-em{font-size:22px;line-height:1}
+.vivo .rp-foot{font-size:12px;color:#0f766e;text-align:center;margin-top:12px;padding-top:10px;border-top:1px dashed #e5e7eb;font-weight:600}
+.vivo .rp-foot span{font-size:10.5px;color:#9ca3af;font-weight:400}
+
+.ms-head,.ms-row{display:grid;grid-template-columns:64px 1fr 1.3fr auto;gap:8px;align-items:center}
+.ms-head{padding:0 0 6px}
+.ms-row{margin-bottom:8px}
+.ms-row .icon-btn{width:34px;height:40px;font-weight:700;color:var(--muted)}
+@media(max-width:700px){.ms-head{display:none}.ms-row{grid-template-columns:64px 1fr auto;padding:10px;border:1px solid var(--border);border-radius:12px}.ms-row .ms-u{grid-column:1/-1;grid-row:2}}
+/* Selector de diseño */
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tema{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer}
+.tema.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.tema b{font-size:13.5px}
+.tema small{font-size:11.5px;color:var(--muted);line-height:1.25}
+.tm-sw{display:flex;gap:3px;margin-bottom:4px}
+.tm-sw i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
+@media screen and (max-width:700px){.rp{padding:14px}.rp-kpis,.rp-tiles{grid-template-columns:1fr 1fr}.rp-grid,.rp-tiles.rp-t3{grid-template-columns:1fr}.rp-row{flex-direction:column;align-items:stretch}.rp-ringw,.rp-donut{align-self:center}.vivo .rp-sky{opacity:.5}}
 /* ---------- Impresión (recibos y reglamento en PDF) ---------- */
 #print-area{display:none}
 @media print{
@@ -415,33 +509,37 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
   #print-area td,#print-area th{border:1px solid #999;padding:5pt;white-space:normal;position:static;background:#fff;color:#000;font-size:11pt;text-transform:none}
   @page{size:A4;margin:12mm}
   #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #print-area .rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:9.5pt}
-  #print-area .rp h1{font-size:17pt;color:#fff;margin:1px 0}
-  #print-area .rp h2{font-size:11.5pt;margin:0 0 6px}
-  #print-area .rp-t td,#print-area .rp-t th{border:0;border-bottom:1px solid #eee;padding:3px 4px;font-size:9pt;background:none}
+  #print-area .rp{padding:0;font-size:9pt;line-height:1.35}
+  #print-area .rp h1{font-size:19pt;margin:1px 0}
+  #print-area .rp h2{font-size:12pt;margin:0 0 6px;gap:7px;padding-bottom:5px}
+  #print-area .rp-t td,#print-area .rp-t th{border-top:0;border-left:0;border-right:0;padding:2px 4px;font-size:8.5pt;background:none;color:inherit}
+  #print-area .sob .rp-t td,#print-area .sob .rp-t th{border-bottom:1px solid var(--line)}
+  #print-area .vivo .rp-t td,#print-area .vivo .rp-t th{border-bottom:1px solid #f1f5f9}
   #print-area .rp-sec{padding:8px 13px 9px;margin-bottom:7px}
-  #print-area .rp-head{padding:13px 16px;margin-bottom:10px}
+  #print-area .sob .rp-head{padding:0 0 9px;margin-bottom:10px}
+  #print-area .vivo .rp-head{padding:13px 16px;margin-bottom:10px}
   #print-area .rp-kpis{margin-bottom:8px}
+  #print-area .rp-kpi{padding:7px 9px}
   #print-area .rp-kv{font-size:17pt}
   #print-area .rp-ring{width:96px;height:96px}
   #print-area .rp-donut{width:104px;height:104px}
-  #print-area .rp-tile b{font-size:12pt}
   #print-area .rp-tile{padding:6px 9px}
-  #print-area .rp{font-size:9pt;line-height:1.35}
-  #print-area .rp-ki,#print-area .rp-hi{width:22px;height:22px;border-radius:7px;margin-bottom:3px}
-  #print-area .rp-ki svg,#print-area .rp-hi svg{width:13px;height:13px}
-  #print-area .rp h2{font-size:11pt;margin:0 0 5px;gap:7px}
-  #print-area .rp-kpi{padding:7px 9px}
+  #print-area .rp-tile b{font-size:12pt}
   #print-area .rp-tiles{gap:6px;margin-bottom:5px}
+  #print-area .rp-ti{width:22px;height:22px}
+  #print-area .vivo .rp-ki,#print-area .vivo .rp-hi{width:22px;height:22px;border-radius:7px}
   #print-area .rp-tile .rp-em,#print-area .rp-box .rp-em{font-size:15px}
   #print-area .rp-box{padding:6px 9px}
-  #print-area .rp-mej div{padding:4px 9px}
+  #print-area .vivo .rp-mej div{padding:4px 9px}
   #print-area .rp-mut{margin:2px 0}
-  #print-area .rp-t td,#print-area .rp-t th{padding:2px 4px;font-size:8.5pt}
   #print-area .rp-foot{margin-top:7px;padding-top:6px}
   #print-area .rp-quote{padding:7px 12px}
-  #print-area .rp-qm{font-size:32px}
-  #print-area .rp-bar{height:7px}
+  #print-area .th-negro .rp-sec{padding-top:0}
+  #print-area .th-negro h2{margin:0 -13px 7px;padding:6px 13px}
+  #print-area .th-negro .rp-head{padding:11px 14px}
+  #print-area .rp-msg{font-size:10.5pt}
+  #print-area .vivo .rp-qm{font-size:32px}
+}
 }
 </style>
 </head>
@@ -512,7 +610,7 @@ const U = {
     return U.fDT(ts);
   },
   name: u => u ? `${u.nombre} ${u.apellidos}` : '—',
-  casa: u => u ? (u.calle ? `${u.calle} #${u.numero}` : 'Cuenta de plataforma') : '',
+  casa: u => u ? (u.calle ? `${u.calle} #${u.numero}` : 'Caseta') : '',
   casaKey: u => `${u.calle}-${u.numero}`,
   initials: u => u ? ((u.nombre || '?')[0] + ((u.apellidos || ' ')[0] || '')).toUpperCase() : '?',
   digits: t => String(t || '').replace(/\D/g, ''),
@@ -1112,6 +1210,7 @@ const Listas = {
     c.reglas = Object.assign({}, DEF.reglas, c.reglas || {});
     if (!c.presupuesto) c.presupuesto = { 'Vigilancia': 22000, 'Jardinería': 6500, 'Luz': 4500, 'Agua': 2000, 'Mantenimiento': 7000, 'Limpieza': 4000, 'Obras': 15000, 'Administración': 1000, 'Otros': 1000 };
     if (!Array.isArray(D().informes)) D().informes = [];
+    if (!Array.isArray(c.mesa)) Mesa.migrar();
     D().anuncios.forEach(a => { if (!a.estado) { a.estado = 'aprobado'; a.aprobadoTs = a.aprobadoTs || a.fecha; } });
     D().terrazas.forEach(t => { if (!t.icono) t.icono = t.id === 't_asadores' ? '🔥' : '🏊'; if (t.activa === undefined) t.activa = true; if (t.limpiezaActiva === undefined) { t.limpiezaActiva = false; t.limpiezaMonto = 0; t.limpiezaProveedor = ''; } });
     this.apply();
@@ -1123,6 +1222,25 @@ const Listas = {
   },
   /* Cuántos registros usan una opción (no se puede borrar si está en uso) */
   usos(lista, k) { return lista === 'reportes' ? D().reportes.filter(r => r.categoria === k).length : lista === 'noticias' ? D().noticias.filter(n => n.categoria === k).length : lista === 'metodos' ? D().pagos.filter(p => p.metodo === k).length : 0; },
+};
+
+/* ---------------------------- Mesa directiva (organigrama editable) ----------------------------
+   config.mesa = [{ id, cargo, nivel (1 = más alto), uid (vecino asignado o '' si está vacante) }] */
+const Mesa = {
+  nivelDe(c) { return /presiden/i.test(c) && !/vice/i.test(c) ? 1 : /vice|secretar|tesor/i.test(c) ? 2 : 3; },
+  migrar() {
+    const orden = DEF.listas.cargos;
+    Store.cfg.mesa = D().usuarios.filter(u => u.cargo && Store.ok(u) && u.rol !== 'plataforma')
+      .sort((a, b) => { const ix = c => { const i = orden.indexOf(c); return i < 0 ? 999 : i; }; return ix(a.cargo) - ix(b.cargo); })
+      .map(u => ({ id: U.uid('m'), cargo: u.cargo, nivel: this.nivelDe(u.cargo), uid: u.id }));
+    if (!Store.cfg.periodo) Store.cfg.periodo = `Enero ${U.curMonth().slice(0, 4)} – Diciembre ${+U.curMonth().slice(0, 4) + 1}`;
+  },
+  niveles() { const m = {}; (Store.cfg.mesa || []).forEach(p => (m[p.nivel] = m[p.nivel] || []).push(p)); return Object.keys(m).map(Number).sort((a, b) => a - b).map(n => ({ n, puestos: m[n] })); },
+  /* Copia el cargo a la ficha de cada vecino (lo usan el directorio y los reportes) */
+  sincronizar() {
+    const porUid = {}; (Store.cfg.mesa || []).forEach(p => { if (p.uid) (porUid[p.uid] = porUid[p.uid] || []).push(p.cargo); });
+    D().usuarios.forEach(u => { if (u.rol !== 'plataforma') u.cargo = (porUid[u.id] || []).join(' y '); });
+  },
 };
 
 /* ---------------------------- Reservas de terrazas ---------------------------- */
@@ -2087,11 +2205,12 @@ Views.directorio = el => {
   if (!tabs.some(t => t[0] === S.dirTab)) S.dirTab = 'org';
   let h = `<div class="page-h"><div><h2>Directorio</h2><p>${U.esc(Store.cfg.nombre)} · ${Store.casas().length} casas</p></div></div>` + UI.tabs(tabs, S.dirTab, "A.tab.bind(null,'dirTab')");
   if (S.dirTab === 'org') {
-    const by = c => D().usuarios.find(u => u.cargo === c && u.activo !== false);
-    const card = (u, top) => u ? `<div class="card org-card ${top ? 'top' : ''}">${UI.avatar(u, 'lg')}<div class="cargo">${U.esc(u.cargo)}</div><div class="b">${U.esc(U.name(u))}</div><div class="small muted">${U.esc(U.casa(u))}</div><div class="small">${U.fTel(u.telefono)}</div>${telBtns(u.telefono, u.nombre)}</div>` : '';
-    const vocales = D().usuarios.filter(u => /^Vocal/.test(u.cargo) && u.activo !== false);
-    h += `<div class="alert alert-info mb">${ic('info')}<div class="small">Periodo de gestión: <b>${U.esc(Store.cfg.periodo || 'Enero ' + U.curMonth().slice(0, 4) + ' – Diciembre ' + (+U.curMonth().slice(0, 4) + 1))}</b></div></div>
-      <div class="org"><div class="org-row">${card(by('Presidente'), true)}</div><div class="org-row">${['Vicepresidenta', 'Vicepresidente', 'Secretario', 'Secretaria', 'Tesorera', 'Tesorero'].map(c => card(by(c))).join('')}</div><div class="org-row">${vocales.map(u => card(u)).join('')}</div></div>`;
+    const card = (p, top) => { const u = p.uid && Store.user(p.uid); return u && Store.ok(u)
+      ? `<div class="card org-card ${top ? 'top' : ''}">${UI.avatar(u, 'lg')}<div class="cargo">${U.esc(p.cargo)}</div><div class="b">${U.esc(U.name(u))}</div><div class="small muted">${U.esc(U.casa(u))}</div><div class="small">${U.fTel(u.telefono)}</div>${telBtns(u.telefono, u.nombre)}</div>`
+      : `<div class="card org-card" style="border-style:dashed;box-shadow:none"><div class="avatar lg" style="background:var(--surface2);color:var(--muted)">?</div><div class="cargo">${U.esc(p.cargo)}</div><div class="small muted">Vacante</div></div>`; };
+    const nv = Mesa.niveles();
+    h += `<div class="alert alert-info mb">${ic('info')}<div class="small grow">Periodo de gestión: <b>${U.esc(Store.cfg.periodo || '')}</b></div>${Auth.plat ? `<a class="btn btn-sm" href="#/admin/mesa">${ic('edit', 'sm')} Editar mesa directiva</a>` : ''}</div>
+      ${nv.length ? `<div class="org">${nv.map((lv, k) => `<div class="org-row">${lv.puestos.map(p => card(p, k === 0)).join('')}</div>`).join('')}</div>` : `<div class="card">${UI.empty('Aún no se ha capturado la mesa directiva.', 'users')}</div>`}`;
   } else if (S.dirTab === 'vecinos') {
     const q = U.norm(S.dirQ); const cs = Store.casas().filter(u => !q || U.norm(`${U.name(u)} ${u.calle} ${u.numero} ${U.casa(u)}`).includes(q));
     h += `<div class="search mb">${ic('search')}<input type="search" id="dq" placeholder="Buscar por nombre, calle o número" value="${U.esc(S.dirQ)}"></div>
@@ -2372,6 +2491,14 @@ A.instalar = () => {
    Las secciones sin actividad se omiten; cada sección evita partirse entre páginas,
    así el PDF usa solo las hojas necesarias sin amontonar la información.
    ========================================================================== */
+/* Diseños disponibles para el informe */
+const TEMAS_INFORME = {
+  olivo: { nombre: 'Formal olivo', desc: 'Verde olivo, beige y gris', muestra: ['#55623a', '#f3f0e8', '#9a9d94'], a: '#55623a', a2: '#7a8656', tx: '#2b2d2a', mut: '#6b6e66', neg: '#8c3b2e', track: '#e7e3d8', pal: ['#55623a', '#8a9466', '#b3a77f', '#7a7262', '#9a9d94', '#4a4e45', '#c9bfa3', '#6d7356', '#a89b7a', '#3d4630'] },
+  negro: { nombre: 'Elegante negro', desc: 'Hoja blanca, secciones negras y dorado', muestra: ['#111111', '#b8954f', '#e8e6e1'], a: '#b8954f', a2: '#8a6d35', tx: '#1a1a1a', mut: '#6b6b6b', neg: '#a33a2f', track: '#e8e6e1', pal: ['#111111', '#b8954f', '#7a7a7a', '#d9c48f', '#3d3d3d', '#a8a8a8', '#8a6d35', '#cfcfcf', '#575757', '#e9dfc4'] },
+  azul: { nombre: 'Azul institucional', desc: 'Azul marino y gris perla', muestra: ['#1f3a5f', '#eaf0f7', '#94a3b8'], a: '#1f3a5f', a2: '#4a6a94', tx: '#1d2733', mut: '#5f6b7a', neg: '#a33a2f', track: '#e1e7ef', pal: ['#1f3a5f', '#4a6a94', '#8aa4c4', '#5f6b7a', '#a9b4c2', '#2e5077', '#c5d2e3', '#6c86a8', '#94a3b8', '#14263f'] },
+  vino: { nombre: 'Vino y crema', desc: 'Tinto, crema y arena', muestra: ['#6e1f2e', '#f5eee6', '#b8a99a'], a: '#6e1f2e', a2: '#9a4a55', tx: '#2a2022', mut: '#76686a', neg: '#a33a2f', track: '#ede4da', pal: ['#6e1f2e', '#9a4a55', '#c79a8f', '#7a6a5f', '#b8a99a', '#4a1520', '#dcc7b4', '#8c5a50', '#a89080', '#3d2a2a'] },
+  vivo: { nombre: 'Colorido', desc: 'Iconos y colores vivos', muestra: ['#0f766e', '#2563eb', '#db2777'] },
+};
 const Informe = {
   rango(tipo, ref) {
     if (tipo === 'mes') { const mk = ref.slice(0, 7); return { tipo, ini: mk + '-01', fin: `${mk}-${String(U.daysInMonth(mk)).padStart(2, '0')}`, mk, titulo: `Informe de ${U.monthName(mk).toLowerCase()}`, periodo: U.monthName(mk) }; }
@@ -2415,7 +2542,66 @@ const Informe = {
   mejorasSugeridas(d) {
     return [...d.obras.map(n => n.titulo), ...d.gObras.map(g => `${g.concepto} (${U.mxn0(g.monto)})`), ...d.resueltos.map(x => `Reparado: ${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria} en ${x.ubicacion || 'la privada'}`)].join('\n');
   },
-  html(r, d, { mensaje = '', mejoras = '' } = {}) {
+  htmlSobrio(r, d, { mensaje = '', mejoras = '' } = {}, tema = 'olivo') {
+    const TH = TEMAS_INFORME[tema] || TEMAS_INFORME.olivo;
+    const OL = TH.a, OL2 = TH.a2, TX = TH.tx, GR = TH.mut, NEG = TH.neg, PAL = TH.pal, TRK = TH.track;
+    const ico = (n, c = OL, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+    const bar = (v, max, color) => `<div class="rp-bar"><i style="width:${max ? Math.min(100, v / max * 100) : 0}%;background:${color}"></i></div>`;
+    const kpi = (icon, l, v, s, extra = '', col = TX) => `<div class="rp-kpi"><div class="rp-kl">${ico(icon, OL, 14)}${l}</div><div class="rp-kv" style="color:${col}">${v}</div>${extra}<div class="rp-ks">${s}</div></div>`;
+    const sec = (icon, t, body, cls = '') => `<section class="rp-sec ${cls}"><h2><span class="rp-hi">${ico(icon, OL, 15)}</span>${t}</h2>${body}</section>`;
+    const tile = (icon, l, v, col = TX) => `<div class="rp-tile"><span class="rp-ti">${ico(icon, OL, 15)}</span><span><span class="rp-tl">${l}</span><b style="color:${col}">${v}</b></span></div>`;
+    const mej = mejoras.split('\n').map(x => x.trim()).filter(Boolean);
+    const ringDash = pct => `${(pct / 100 * 2 * Math.PI * 42).toFixed(1)} ${(2 * Math.PI * 42).toFixed(1)}`;
+    const vencido = r.fin < d.T || U.dayOfMonth() > Store.cfg.cuota.diaLimite || r.mk < U.curMonth();
+    const sello = !vencido ? `Plazo de pago: día ${Store.cfg.cuota.diaLimite}` : d.pctCuota >= 90 ? 'Cumplimiento sobresaliente' : d.pctCuota >= 75 ? 'Cumplimiento adecuado' : 'Cumplimiento por mejorar';
+    const maxCat = Math.max(1, ...d.cats.map(x => Math.max(x.gasto, x.pres)));
+    const conGasto = d.cats.filter(x => x.gasto > 0), tg = U.sum(conGasto, x => x.gasto) || 1, C = 2 * Math.PI * 40;
+    let acc = 0;
+    const dona = conGasto.length ? `<svg viewBox="0 0 100 100" class="rp-donut">${conGasto.map((x, i) => { const len = x.gasto / tg * C; const s = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"/>`; acc += len; return s; }).join('')}<text x="50" y="47" text-anchor="middle" font-size="8.5" fill="${GR}">Gastos</text><text x="50" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="${TX}">${U.mxn0(d.totalGastos)}</text></svg>` : '';
+    const colorDe = c => { const i = conGasto.findIndex(x => x.c === c); return PAL[(i < 0 ? 8 : i) % PAL.length]; };
+    const titulo = r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1);
+    const bal = d.ingresos - d.totalGastos;
+
+    let h = `<div class="rp sob th-${tema}">
+      <header class="rp-head"><div class="rp-logo">{{LOGO}}</div><div class="grow"><div class="rp-org">${U.esc(Store.cfg.nombre)} · Mesa directiva</div><h1>${U.esc(titulo)}</h1><div class="rp-per">${U.esc(r.periodo)}${d.parcial ? ` · información al ${U.fDate(d.T, { day: 'numeric', month: 'long' })}` : ''}</div></div></header>
+      <div class="rp-kpis">
+        ${kpi('dollar', 'Cuotas pagadas', d.pctCuota + '%', `${d.pagadas} de ${d.casas} casas`, bar(d.pctCuota, 100, OL))}
+        ${kpi('checkc', 'Reportes resueltos', d.resueltos.length, `${d.generados.length} nuevos en el periodo`)}
+        ${kpi('chart', 'Ingresos', U.mxn0(d.ingresos), 'Cuotas y rentas de áreas comunes')}
+        ${kpi('file', 'Gastos', U.mxn0(d.totalGastos), r.tipo === 'mes' && d.totalPres ? `${Math.round(d.totalGastos / d.totalPres * 100)}% del presupuesto` : `${d.gastos.length} pagos realizados`)}
+      </div>`;
+    if (mensaje.trim()) h += `<section class="rp-sec rp-quote"><div class="rp-qt">Mensaje de la mesa directiva</div><p class="rp-msg">${U.nl(mensaje.trim())}</p></section>`;
+    h += sec('dollar', 'Cuotas de mantenimiento', `<div class="rp-row"><div class="rp-ringw"><svg viewBox="0 0 100 100" class="rp-ring"><circle cx="50" cy="50" r="42" fill="none" stroke="${TRK}" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${OL}" stroke-width="10" stroke-dasharray="${ringDash(d.pctCuota)}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" font-size="19" font-weight="700" fill="${TX}" font-family="Georgia,serif">${d.pctCuota}%</text><text x="50" y="65" text-anchor="middle" font-size="7.5" fill="${GR}">pagado</text></svg><div class="rp-sello">${sello}</div></div>
+      <div class="grow"><div class="rp-tiles">${tile('home', `Pagaron ${U.monthName(r.mk).split(' ')[0].toLowerCase()}`, `${d.pagadas} de ${d.casas}`)}${tile('dollar', 'Recaudado', U.mxn0(d.recaudado))}${r.tipo === 'mes' ? tile('chart', 'Esperado', U.mxn0(d.esperado)) : tile('clock', 'En revisión', d.revision)}${tile('alert', 'Casas con adeudo (hoy)', d.morosos)}</div>
+      <p class="rp-mut">${d.pctCorriente}% de las casas se encuentran al corriente a la fecha${d.adeudo ? `; adeudo total de ${U.mxn0(d.adeudo)}` : ''}.</p></div></div>`);
+    h += sec('chart', 'Ingresos, gastos y presupuesto', `<div class="rp-tiles rp-t3">${tile('download', 'Ingresos', U.mxn0(d.ingresos))}${tile('upload', 'Gastos', U.mxn0(d.totalGastos))}${tile('chart', 'Balance del periodo', U.mxn0(bal), bal < 0 ? NEG : OL)}</div>
+      ${!d.cats.length ? '<p class="rp-mut">Sin gastos registrados en el periodo.</p>' : `<div class="rp-row" style="align-items:flex-start">${dona}<div class="grow">${r.tipo === 'mes'
+        ? `<table class="rp-t"><thead><tr><th>Concepto</th><th style="width:38%"></th><th class="r">Ejercido</th><th class="r">Presupuesto</th></tr></thead><tbody>${d.cats.map(x => `<tr><td><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}${x.pres && x.gasto > x.pres ? ' <span class="rp-warn">(excedido)</span>' : ''}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}${x.pres ? bar(x.pres, maxCat, TRK) : ''}</td><td class="r b">${U.mxn0(x.gasto)}</td><td class="r">${x.pres ? U.mxn0(x.pres) : '—'}</td></tr>`).join('')}</tbody></table><div class="rp-leg">Barra superior: monto ejercido. Barra inferior: presupuesto mensual.</div>`
+        : `<table class="rp-t">${d.cats.map(x => `<tr><td style="width:32%"><span class="rp-dot" style="background:${colorDe(x.c)}"></span>${U.esc(x.c)}</td><td>${bar(x.gasto, maxCat, colorDe(x.c))}</td><td class="r b" style="width:90px">${U.mxn0(x.gasto)}</td></tr>`).join('')}</table>${d.presMes ? `<p class="rp-mut">Acumulado de ${U.monthName(r.mk).split(' ')[0].toLowerCase()} al ${U.fDate(r.fin, { day: 'numeric', month: 'short' })}: <b>${U.mxn0(d.gastoMes)}</b> de ${U.mxn0(d.presMes)} presupuestados (${Math.round(d.gastoMes / d.presMes * 100)}%).</p>` : ''}`}</div></div>`}`);
+    if (d.gastos.length) h += sec('file', `Detalle de gastos (${d.gastos.length})`, `<table class="rp-t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead><tbody>${d.gastos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${U.fDate(g.fecha, { day: 'numeric', month: 'short' })}</td><td>${U.esc(g.concepto)}</td><td><span class="rp-dot" style="background:${colorDe(g.categoria)}"></span>${U.esc(g.categoria)}</td><td class="r">${U.mxn(g.monto)}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    if (d.generados.length || d.resueltos.length || d.abiertos) {
+      const pc = Object.entries(d.porCat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...pc.map(x => x[1]));
+      h += sec('alert', 'Reportes e incidencias', `<div class="rp-tiles rp-t3">${tile('file', 'Nuevos', d.generados.length)}${tile('checkc', 'Resueltos', d.resueltos.length)}${tile('clock', 'En atención (hoy)', d.abiertos)}</div>
+        ${d.resueltos.length ? `<p class="rp-mut">Tiempo promedio de solución: <b>${d.prom < 1 ? 'menos de 1 día' : d.prom.toFixed(1) + ' días'}</b>.</p>` : ''}
+        ${pc.length ? `<table class="rp-t">${pc.map(([k, n]) => `<tr><td style="width:36%">${CATS[k] ? CATS[k][0] : k}</td><td>${bar(n, mx, OL2)}</td><td class="r b" style="width:40px">${n}</td></tr>`).join('')}</table>` : ''}`);
+      if (d.resueltos.length) h += sec('checkc', `Reportes resueltos (${d.resueltos.length})`, `<table class="rp-t"><thead><tr><th>Folio</th><th>Problema</th><th>Ubicación</th><th>Atendió</th></tr></thead><tbody>${d.resueltos.map(x => `<tr><td>${x.folio}</td><td>${CATS[x.categoria] ? CATS[x.categoria][0] : x.categoria}</td><td>${U.esc(x.ubicacion || '—')}</td><td>${U.esc(x.asignado || '—')}</td></tr>`).join('')}</tbody></table>`, 'rp-long');
+    }
+    if (mej.length) h += sec('star', 'Mejoras y obras', `<ul class="rp-mej">${mej.map(x => `<li>${U.esc(x)}</li>`).join('')}</ul>`);
+    const com = [];
+    const box = (icon, body) => `<div class="rp-box"><span class="rp-ti">${ico(icon, OL, 15)}</span><div>${body}</div></div>`;
+    if (d.reservas.length) com.push(box('calendar', `<b>${d.reservas.length}</b> reservas de áreas comunes<div class="rp-mut">${Object.entries(d.porTerr).map(([k, n]) => `${U.esc(k.replace(/^\S+\s/, ''))}: ${n}`).join(' · ')}</div>`));
+    if (d.nuevas.length) com.push(box('home', `<b>${d.nuevas.length}</b> ${d.nuevas.length === 1 ? 'casa incorporada' : 'casas incorporadas'} a la plataforma`));
+    if (d.anuncios.length) com.push(box('megaphone', `<b>${d.anuncios.length}</b> anuncios de vecinos publicados`));
+    if (d.avisos.length) com.push(box('news', `<b>${d.avisos.length}</b> avisos publicados<div class="rp-mut">${d.avisos.slice(0, 5).map(n => U.esc(n.titulo)).join(' · ')}${d.avisos.length > 5 ? '…' : ''}</div>`));
+    if (d.asambleas.length) com.push(box('clipboard', `<b>Asambleas</b><div class="rp-mut">${d.asambleas.map(a => `${U.esc(a.titulo)} (${U.fDate(a.fecha, { day: 'numeric', month: 'short' })})`).join(', ')}</div>`));
+    d.encuestas.forEach(e => { const c = Encuestas.conteo(e), nv = Object.keys(e.votos).length, top = c.indexOf(Math.max(...c)); com.push(box('vote', `<b>Encuesta:</b> ${U.esc(e.pregunta)}<div class="rp-mut">${nv} casas votaron${nv ? ` · ${e.estado === 'cerrada' ? 'resultado' : 'tendencia'}: “${U.esc(e.opciones[top])}” (${Math.round(c[top] / nv * 100)}%)` : ''}</div>`)); });
+    if (d.eventos.length) com.push(box('star', `<b>Próximos eventos</b>${d.eventos.slice(0, 4).map(e => `<div class="rp-mut">${U.fDate(e.fecha, { day: 'numeric', month: 'short' })}, ${e.hora} h · ${U.esc(e.titulo)}</div>`).join('')}`));
+    if (com.length) h += sec('users', 'Vida en comunidad', `<div class="rp-grid">${com.join('')}</div>`);
+    const foot = `<div class="rp-foot">${U.esc(Store.cfg.nombre)} · Informe elaborado por la mesa directiva el ${U.fDT(Date.now())}</div>`;
+    const k = h.lastIndexOf('</section>'); h = k > -1 ? h.slice(0, k) + foot + h.slice(k) : h + foot; // el pie va dentro de la última sección para no dejar una hoja casi vacía
+    return h + '</div>';
+  },
+  htmlVivo(r, d, { mensaje = '', mejoras = '' } = {}) {
     const PAL = ['#0f766e', '#2563eb', '#f59e0b', '#db2777', '#7c3aed', '#16a34a', '#ea580c', '#0891b2', '#64748b', '#be123c'];
     const ico = (n, c, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
     const bar = (v, max, color) => `<div class="rp-bar"><i style="width:${max ? Math.min(100, v / max * 100) : 0}%;background:${color}"></i></div>`;
@@ -2425,16 +2611,16 @@ const Informe = {
     const mej = mejoras.split('\n').map(x => x.trim()).filter(Boolean);
     const ringDash = pct => `${(pct / 100 * 2 * Math.PI * 42).toFixed(1)} ${(2 * Math.PI * 42).toFixed(1)}`;
     const ringCol = d.pctCuota >= 80 ? '#16a34a' : d.pctCuota >= 50 ? '#f59e0b' : '#0f766e';
-    const sello = r.fin <= d.T || U.dayOfMonth() > Store.cfg.cuota.diaLimite ? (d.pctCuota >= 90 ? ['🏆', '¡Excelente cumplimiento!', '#16a34a'] : d.pctCuota >= 75 ? ['👏', 'Buen cumplimiento', '#0f766e'] : ['📣', 'Aún hay casas por pagar', '#ea580c']) : ['⏳', `El plazo vence el día ${Store.cfg.cuota.diaLimite}`, '#2563eb'];
+    const vencido = r.fin < d.T || U.dayOfMonth() > Store.cfg.cuota.diaLimite || r.mk < U.curMonth();
+    const sello = vencido ? (d.pctCuota >= 90 ? ['🏆', '¡Excelente cumplimiento!', '#16a34a'] : d.pctCuota >= 75 ? ['👏', 'Buen cumplimiento', '#0f766e'] : ['📣', 'Aún hay casas por pagar', '#ea580c']) : ['⏳', `El plazo vence el día ${Store.cfg.cuota.diaLimite}`, '#2563eb'];
     const skyline = `<svg class="rp-sky" viewBox="0 0 260 90" aria-hidden="true"><g fill="#fff"><circle cx="222" cy="22" r="12" opacity=".25"/><rect x="0" y="86" width="260" height="4" opacity=".35"/><path d="M14 86V56l22-18 22 18v30z" opacity=".22"/><rect x="29" y="66" width="12" height="20" fill="#134e4a" opacity=".5"/><path d="M66 86V48l28-22 28 22v38z" opacity=".32"/><rect x="86" y="62" width="16" height="24" fill="#134e4a" opacity=".5"/><rect x="74" y="54" width="8" height="8" fill="#134e4a" opacity=".4"/><rect x="106" y="54" width="8" height="8" fill="#134e4a" opacity=".4"/><path d="M132 86V60l18-15 18 15v26z" opacity=".22"/><circle cx="186" cy="62" r="14" opacity=".28"/><rect x="184" y="70" width="4" height="16" opacity=".28"/><path d="M200 86V52l24-19 24 19v34z" opacity=".3"/><rect x="216" y="64" width="14" height="22" fill="#134e4a" opacity=".5"/><circle cx="250" cy="70" r="9" opacity=".22"/></g></svg>`;
     const maxCat = Math.max(1, ...d.cats.map(x => Math.max(x.gasto, x.pres)));
     const conGasto = d.cats.filter(x => x.gasto > 0), tg = U.sum(conGasto, x => x.gasto) || 1, C = 2 * Math.PI * 40;
     let acc = 0;
-    const dona = conGasto.length ? `<svg viewBox="0 0 100 100" class="rp-donut">${conGasto.map((x, i) => { const len = x.gasto / tg * C; const s = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"/>`; acc += len; return s; }).join('')}<text x="50" y="47" text-anchor="middle" font-size="9" fill="#6b7280">Gastos</text><text x="50" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${U.mxn0(d.totalGastos).replace('.00', '')}</text></svg>` : '';
+    const dona = conGasto.length ? `<svg viewBox="0 0 100 100" class="rp-donut">${conGasto.map((x, i) => { const len = x.gasto / tg * C; const s = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"/>`; acc += len; return s; }).join('')}<text x="50" y="47" text-anchor="middle" font-size="9" fill="#6b7280">Gastos</text><text x="50" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${U.mxn0(d.totalGastos)}</text></svg>` : '';
     const colorDe = c => { const i = conGasto.findIndex(x => x.c === c); return PAL[(i < 0 ? 8 : i) % PAL.length]; };
     const titulo = r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1);
-
-    let h = `<div class="rp">
+    let h = `<div class="rp vivo">
       <header class="rp-head"><div class="rp-logo">{{LOGO}}</div><div class="grow"><div class="rp-org">${U.esc(Store.cfg.nombre)}</div><h1>${U.esc(titulo)}</h1><div class="rp-per">📅 ${U.esc(r.periodo)}${d.parcial ? ` · datos al ${U.fDate(d.T, { day: 'numeric', month: 'long' })}` : ''}</div></div>${skyline}</header>
       <div class="rp-kpis">
         ${kpi('dollar', 'Cuotas pagadas', d.pctCuota + '%', `${d.pagadas} de ${d.casas} casas`, '#0f766e', bar(d.pctCuota, 100, '#0f766e'))}
@@ -2470,24 +2656,29 @@ const Informe = {
     if (d.eventos.length) com.push(box('📅', '#ea580c', `<b>Próximos eventos</b>${d.eventos.slice(0, 4).map(e => `<div class="rp-mut">${e.emoji || '🎉'} ${U.fDate(e.fecha, { day: 'numeric', month: 'short' })}, ${e.hora} · ${U.esc(e.titulo)}</div>`).join('')}`));
     if (com.length) h += sec('users', '#7c3aed', 'Vida en comunidad', `<div class="rp-grid">${com.join('')}</div>`);
     const foot = `<div class="rp-foot">💚 Gracias por hacer de ${U.esc(Store.cfg.nombre)} un mejor lugar para vivir.<br><span>Generado el ${U.fDT(Date.now())} por la mesa directiva</span></div>`;
-    const k = h.lastIndexOf('</section>'); h = k > -1 ? h.slice(0, k) + foot + h.slice(k) : h + foot; // el pie va dentro de la última sección para no dejar una hoja casi vacía
+    const k = h.lastIndexOf('</section>'); h = k > -1 ? h.slice(0, k) + foot + h.slice(k) : h + foot;
     return h + '</div>';
   },
+  html(r, d, opts = {}) { const t = opts.tema || Store.cfg.informeTema || 'olivo'; return t === 'vivo' ? this.htmlVivo(r, d, opts) : this.htmlSobrio(r, d, opts, t); },
+  /* Para imprimir: el diseño negro pinta toda la hoja */
+  imprimir(html) { Print.go(this.conLogo(html)); },
   conLogo(html) { return html.replace('{{LOGO}}', Store.cfg.logo ? `<img src="${Store.cfg.logo}" alt="">` : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>'); },
   resumenTexto(r, d) { return `📊 ${Store.cfg.nombre} · ${r.titulo} (${r.periodo})\n\n✅ Cuotas pagadas: ${d.pctCuota}% (${d.pagadas} de ${d.casas} casas)\n🛠️ Reportes: ${d.generados.length} nuevos, ${d.resueltos.length} resueltos\n💰 Ingresos: ${U.mxn0(d.ingresos)}\n💸 Gastos: ${U.mxn0(d.totalGastos)}\n📈 Balance: ${U.mxn0(d.ingresos - d.totalGastos)}\n\nEl informe completo está en la app, sección Transparencia.`; },
 };
 
-Object.assign(S, { infTipo: 'mes', infMes: U.curMonth(), infDia: U.today(), infMsg: '', infMej: null, infKey: '' });
+Object.assign(S, { infTema: null, infTipo: 'mes', infMes: U.curMonth(), infDia: U.today(), infMsg: '', infMej: null, infKey: '' });
 Views.informe = el => {
   const r = Informe.rango(S.infTipo, S.infTipo === 'mes' ? S.infMes : S.infDia), d = Informe.datos(r);
   const key = r.tipo + r.ini; if (S.infKey !== key) { S.infKey = key; S.infMej = Informe.mejorasSugeridas(d); }
-  const html = Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej });
+  const tema = S.infTema || Store.cfg.informeTema || 'olivo';
+  const html = Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej, tema });
   const pub = D().informes.filter(x => x.ini === r.ini && x.tipo === r.tipo)[0];
   el.innerHTML = `<div class="page-h"><div><h2>Informe a vecinos</h2><p>Genera un resumen visual de la semana o del mes, descárgalo en PDF y compártelo.</p></div></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start">
     <div class="card"><h3>${ic('settings')} Periodo y contenido</h3>
       <div class="seg mb"><button class="${S.infTipo === 'semana' ? 'on' : ''}" onclick="A.tab('infTipo','semana')">Semanal</button><button class="${S.infTipo === 'mes' ? 'on' : ''}" onclick="A.tab('infTipo','mes')">Mensual</button></div>
       ${S.infTipo === 'mes' ? `<div class="field"><label class="lbl" for="if_m">Mes</label><input type="month" id="if_m" value="${S.infMes}" max="${U.curMonth()}"></div>` : `<div class="field"><label class="lbl" for="if_d">Cualquier día de la semana</label><input type="date" id="if_d" value="${S.infDia}" max="${U.today()}"><span class="hint">${U.esc(r.periodo)}</span></div>`}
+      <div class="field"><span class="lbl">Diseño del informe</span><div class="temas">${Object.entries(TEMAS_INFORME).map(([k, t]) => `<button type="button" class="tema ${k === tema ? 'on' : ''}" onclick="A.infTema('${k}')"><span class="tm-sw">${t.muestra.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${t.nombre}</b><small>${t.desc}</small></button>`).join('')}</div><span class="hint">El diseño elegido queda guardado como predeterminado.</span></div>
       <div class="field"><label class="lbl" for="if_msg">Mensaje de la mesa directiva (opcional)</label><textarea id="if_msg" placeholder="Ej. Gracias a su puntualidad terminamos la repavimentación…">${U.esc(S.infMsg)}</textarea></div>
       <div class="field"><label class="lbl" for="if_mej">Mejoras y obras (una por línea)</label><textarea id="if_mej" style="min-height:120px">${U.esc(S.infMej)}</textarea><span class="hint">Se llenó con los avisos de obra, gastos de obras y reportes resueltos del periodo. Edítalo libremente.</span></div>
       <button class="btn btn-block" onclick="A.infActualizar()">${ic('refresh')} Actualizar vista previa</button>
@@ -2500,10 +2691,11 @@ Views.informe = el => {
   if (m) m.onchange = e => e.target.value && A.tab('infMes', e.target.value);
   if (dd) dd.onchange = e => e.target.value && A.tab('infDia', e.target.value);
 };
+A.infTema = t => { A.infLeer(); S.infTema = t; Store.cfg.informeTema = t; Store.save(); App.refresh(); };
 A.infLeer = () => { S.infMsg = $('#if_msg').value; S.infMej = $('#if_mej').value; };
 A.infActualizar = () => { A.infLeer(); App.refresh(); };
-A.infActual = () => { A.infLeer(); const r = Informe.rango(S.infTipo, S.infTipo === 'mes' ? S.infMes : S.infDia), d = Informe.datos(r); return { r, d, html: Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej }) }; };
-A.infPDF = () => { const { html } = A.infActual(); Print.go(Informe.conLogo(html)); UI.toast('En el diálogo de impresión elige “Guardar como PDF”'); };
+A.infActual = () => { A.infLeer(); const r = Informe.rango(S.infTipo, S.infTipo === 'mes' ? S.infMes : S.infDia), d = Informe.datos(r); return { r, d, html: Informe.html(r, d, { mensaje: S.infMsg, mejoras: S.infMej, tema: S.infTema || Store.cfg.informeTema || 'olivo' }) }; };
+A.infPDF = () => { const { html } = A.infActual(); Informe.imprimir(html); UI.toast('En el diálogo de impresión elige “Guardar como PDF”'); };
 A.infPublicar = async () => {
   const { r, d, html } = A.infActual();
   if (!await UI.confirm(`Se publicará el ${U.esc(r.titulo)} (${U.esc(r.periodo)}) para todos los vecinos en Transparencia y se enviará un aviso. ¿Continuar?`, { ok: 'Publicar' })) return;
@@ -2514,13 +2706,14 @@ A.infPublicar = async () => {
   Log.add('Publicó informe a vecinos', `${r.titulo} · ${r.periodo}`); if (Store.save()) { App.refresh(); UI.toast('Informe publicado para los vecinos', 'ok'); }
 };
 A.verInforme = id => { const x = D().informes.find(i => i.id === id); UI.modal({ title: U.esc(x.titulo), wide: true, body: `<div class="rp-paper">${Informe.conLogo(x.html)}</div>`, footer: `<button class="btn btn-primary" onclick="A.pdfInforme('${id}')">${ic('download')} Descargar PDF</button>` }); };
-A.pdfInforme = id => { const x = D().informes.find(i => i.id === id); Print.go(Informe.conLogo(x.html)); };
+A.pdfInforme = id => { const x = D().informes.find(i => i.id === id); Informe.imprimir(x.html); };
 
 /* ------------------------------ Panel de administración ------------------------------ */
 /* ------------------------------ Administrar (centro de configuración) ------------------------------ */
 const ADM_SECS = [
   ['vecinos', 'Vecinos y roles', 'users', 'Altas, bajas, roles y cargos de cada casa'],
-  ['registro', 'Cuentas y registro', 'userplus', 'Dispositivos por casa, correo obligatorio y cargos'],
+  ['mesa', 'Mesa directiva', 'users', 'Cargos, niveles del organigrama, integrantes y periodo', () => Auth.plat],
+  ['registro', 'Cuentas y registro', 'userplus', 'Dispositivos por casa y correo obligatorio'],
   ['calles', 'Calles y casas', 'home', 'Calles y números que se pueden registrar'],
   ['reservas', 'Reservas', 'calendar', 'Reglas, cancelación y tipos de evento'],
   ['terrazas', 'Terrazas y espacios', 'star', 'Agregar espacios, icono, precios, limpieza, horarios y fotos'],
@@ -2538,10 +2731,10 @@ const ADM_SECS = [
   ['datos', 'Respaldo y datos', 'download', 'Exportar, importar y reiniciar'],
 ];
 Views.admin = (el, args = []) => {
-  const sec = args[0], c = Store.cfg, meta = ADM_SECS.find(x => x[0] === sec);
+  const sec = args[0], c = Store.cfg, meta = ADM_SECS.find(x => x[0] === sec && (!x[4] || x[4]()));
   if (!meta) {
     el.innerHTML = `<div class="page-h"><div><h2>Administrar</h2><p>Edita las listas desplegables, reglas y datos de cada sección de la plataforma.</p></div></div>
-      <div class="grid g3">${ADM_SECS.map(([id, t, i, d]) => `<a class="card clickable" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center" href="#/admin/${id}"><div class="ico-box">${ic(i)}</div><div class="grow"><div class="t b">${t}</div><div class="small muted">${d}</div></div>${ic('right', 'sm')}</a>`).join('')}</div>`;
+      <div class="grid g3">${ADM_SECS.filter(x => !x[4] || x[4]()).map(([id, t, i, d]) => `<a class="card clickable" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center" href="#/admin/${id}"><div class="ico-box">${ic(i)}</div><div class="grow"><div class="t b">${t}</div><div class="small muted">${d}</div></div>${ic('right', 'sm')}</a>`).join('')}</div>`;
     return;
   }
   $('#pageTitle').textContent = meta[1];
@@ -2616,8 +2809,16 @@ Views.admin = (el, args = []) => {
       ${num('rg_md', 'Dispositivos conectados al mismo tiempo por casa', c.maxDispositivos || 4, 'min="1" max="10"')}<p class="hint" style="margin-top:-8px">Cada casa tiene una sola cuenta que comparte con su familia.</p>
       ${sw('rg_co', rg.correoObligatorio, 'Correo obligatorio al registrarse', 'Si está apagado, solo se piden nombre, teléfono y contraseña.')}
       <div class="alert alert-info small mt-s">${ic('info')}<div>Las solicitudes las autorizan el Presidente y la administración de plataforma. Las calles y números permitidos están en <a href="#/admin/calles">Calles y casas</a>.</div></div>
-      <button class="btn btn-primary mt" onclick="A.guardarRegistro()">Guardar</button></div>
-      ${listCard('cargos', 'Cargos de la mesa directiva', 'Aparecen al editar un vecino y en el organigrama del directorio.')}</div>`;
+      <button class="btn btn-primary mt" onclick="A.guardarRegistro()">Guardar</button></div></div>`;
+  if (sec === 'mesa') {
+    const casas = Store.casas();
+    h += `<div class="card mb"><div class="frow st"><div class="field mb0"><label class="lbl" for="ms_per">Periodo de gestión</label><input type="text" id="ms_per" value="${U.esc(c.periodo || '')}" placeholder="Ej. Enero 2026 – Diciembre 2027"></div><div class="field mb0"><span class="lbl">Cómo funciona</span><span class="small muted">El <b>nivel 1</b> va hasta arriba del organigrama; los puestos con el mismo nivel aparecen en la misma fila. Solo se pueden asignar vecinos <b>registrados y autorizados</b> por la mesa directiva.</span></div></div></div>
+      <div class="card"><div class="card-h"><h3>${ic('users')} Puestos</h3><button class="btn btn-sm" onclick="A.mesaAdd()">${ic('plus', 'sm')} Agregar puesto</button></div>
+      <div class="ms-head small muted"><span>Nivel</span><span>Cargo</span><span>Integrante</span><span></span></div>
+      <div id="ms_rows">${(c.mesa || []).slice().sort((a, b) => a.nivel - b.nivel).map(p => A.mesaRow(p, casas)).join('')}</div>
+      <div class="alert alert-info small mt">${ic('info')}<div>El cargo solo define el organigrama. Los <b>permisos</b> (Presidente, Tesorería, Comité) se asignan en <a href="#/admin/vecinos">Vecinos y roles</a>.</div></div>
+      <div class="row mt"><a class="btn" href="#/directorio" onclick="S.dirTab='org'">${ic('eye')} Ver organigrama</a><span class="grow"></span><button class="btn btn-primary" onclick="A.guardarMesa()">Guardar mesa directiva</button></div></div>`;
+  }
   if (sec === 'reportes') h += `<div class="grid g2"><div class="card"><h3>${ic('alert')} Reglas de reportes</h3>
       ${num('rp_mx', 'Máximo de fotos por reporte', rg.repMaxFotos, 'min="1" max="5"')}
       ${sw('rp_fo', rg.repFotoObligatoria, 'Foto de evidencia obligatoria')}
@@ -2682,17 +2883,29 @@ A.guardarReglamento = async () => {
   if (re) { D().usuarios.forEach(u => { if (u.id !== Auth.u.id && u.rol !== 'plataforma') u.aceptoReglamento = false; }); Notif.push('all', '📘 Se actualizó el reglamento', 'Revisa los cambios y acéptalo al entrar.', '#/reglamento'); }
   Log.add('Editó el reglamento', `${caps.length} capítulos, ${U.sum(caps, c => c.arts.length)} artículos${re ? ' · se pidió nueva aceptación' : ''}`); Store.save(); App.refresh(); UI.toast('Reglamento guardado', 'ok');
 };
+A.mesaRow = (p, casas) => `<div class="ms-row" data-id="${p.id}"><select class="ms-n" aria-label="Nivel">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${+p.nivel === n ? 'selected' : ''}>${n}</option>`).join('')}</select><input type="text" class="ms-c" value="${U.esc(p.cargo)}" placeholder="Ej. Vocal de seguridad" aria-label="Cargo"><select class="ms-u" aria-label="Integrante"><option value="">— Vacante —</option>${casas.map(u => `<option value="${u.id}" ${u.id === p.uid ? 'selected' : ''}>${U.esc(U.name(u))} · ${U.esc(U.casa(u))}</option>`).join('')}</select><span class="row nw" style="gap:0"><button type="button" class="icon-btn" aria-label="Subir" onclick="const r=this.closest('.ms-row');r.previousElementSibling&&r.parentElement.insertBefore(r,r.previousElementSibling)">↑</button><button type="button" class="icon-btn" aria-label="Bajar" onclick="const r=this.closest('.ms-row');r.nextElementSibling&&r.parentElement.insertBefore(r.nextElementSibling,r)">↓</button><button type="button" class="icon-btn" aria-label="Quitar" style="color:var(--danger)" onclick="this.closest('.ms-row').remove()">${ic('trash', 'sm')}</button></span></div>`;
+A.mesaAdd = () => { const max = Math.max(1, ...$$('#ms_rows .ms-n').map(s => +s.value)); $('#ms_rows').insertAdjacentHTML('beforeend', A.mesaRow({ id: U.uid('m'), cargo: '', nivel: max, uid: '' }, Store.casas())); const last = $('#ms_rows .ms-row:last-child .ms-c'); last.focus(); };
+A.guardarMesa = () => {
+  if (!Auth.plat) return UI.toast('Solo el administrador de la plataforma puede editar la mesa directiva', 'err');
+  const rows = $$('#ms_rows .ms-row').map(r => ({ id: r.dataset.id, nivel: +$('.ms-n', r).value, cargo: $('.ms-c', r).value.trim(), uid: $('.ms-u', r).value }));
+  if (rows.some(r => !r.cargo)) return UI.toast('Escribe el nombre de cada cargo o quita los renglones vacíos', 'err');
+  const malo = rows.find(r => { if (!r.uid) return false; const u = Store.user(r.uid); return !(Store.ok(u) && u.calle && u.estado === 'activo'); });
+  if (malo) return UI.toast(`“${malo.cargo}”: la persona asignada no tiene una cuenta de casa registrada y autorizada. Déjalo vacante o elige a otro vecino.`, 'err');
+  Store.cfg.mesa = rows.sort((a, b) => a.nivel - b.nivel); Store.cfg.periodo = UI.val('ms_per');
+  Mesa.sincronizar(); Log.add('Actualizó la mesa directiva', rows.map(r => `${r.cargo}: ${r.uid ? U.name(Store.user(r.uid)) : 'vacante'}`).join(' · '));
+  Store.save(); App.refresh(); UI.toast('Mesa directiva guardada', 'ok');
+};
 A.editVecino = id => {
   const u = id ? Store.user(id) : null; const calles = Registro.calles();
   const m = UI.modal({ title: u ? 'Editar vecino' : 'Alta de casa / vecino', wide: true, body: `<div class="frow st"><div class="field"><label class="lbl">Nombre(s)</label><input type="text" id="ev_n" value="${U.esc(u ? u.nombre : '')}"></div><div class="field"><label class="lbl">Apellidos</label><input type="text" id="ev_a" value="${U.esc(u ? u.apellidos : '')}"></div></div>
     <div class="frow"><div class="field"><label class="lbl">Calle</label><select id="ev_c"><option value="">— Sin casa (solo plataforma) —</option>${calles.map(c => `<option ${u ? (u.calle === c ? 'selected' : '') : (c === calles[0] ? 'selected' : '')}>${U.esc(c)}</option>`).join('')}</select></div><div class="field"><label class="lbl">Número de casa</label><input type="number" id="ev_num" min="1" value="${u ? u.numero : ''}"></div></div>
     <div class="frow st"><div class="field"><label class="lbl">Teléfono</label><input type="tel" id="ev_t" value="${U.esc(u ? u.telefono : '')}"></div><div class="field"><label class="lbl">Correo</label><input type="email" id="ev_e" value="${U.esc(u ? u.correo : '')}"></div></div>
-    <div class="frow st"><div class="field"><label class="lbl">Rol de acceso</label><select id="ev_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u && u.rol === k ? 'selected' : (!u && k === 'vecino' ? 'selected' : '')}>${v}</option>`).join('')}</select></div><div class="field"><label class="lbl">Cargo en mesa directiva</label><select id="ev_cg"><option value="">— Ninguno —</option>${Store.cfg.listas.cargos.map(x => `<option ${u && u.cargo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+    <div class="frow st"><div class="field"><label class="lbl">Rol de acceso</label><select id="ev_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u && u.rol === k ? 'selected' : (!u && k === 'vecino' ? 'selected' : '')}>${v}</option>`).join('')}</select></div><div class="field"><label class="lbl">Cargo en mesa directiva</label><input type="text" value="${U.esc(u && u.cargo ? u.cargo : 'Ninguno')}" disabled><span class="hint">Lo asigna el administrador de la plataforma en Administrar → Mesa directiva.</span></div></div>
     <div class="frow st"><div class="field"><label class="lbl">Residentes</label><input type="number" id="ev_res" min="1" value="${u ? u.residentes : 1}"></div><div class="field"><label class="lbl">Contraseña ${u ? '(dejar vacío para no cambiar)' : 'inicial'}</label><input type="text" id="ev_pw" value="${u ? '' : 'demo123'}"></div></div>
     ${u ? `<label class="check"><input type="checkbox" id="ev_act" ${u.activo !== false ? 'checked' : ''}><span>Cuenta activa (desmarca para dar de baja)</span></label>` : ''}`,
     footer: `${u && u.id !== Auth.u.id ? `<button class="btn btn-danger" id="ev_del">${ic('trash', 'sm')} Eliminar</button>` : ''}<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ev_go">Guardar</button>` });
   $('#ev_go', m).onclick = () => {
-    const d = { nombre: $('#ev_n').value.trim(), apellidos: $('#ev_a').value.trim(), calle: $('#ev_c').value.trim(), numero: +$('#ev_num').value, telefono: $('#ev_t').value.trim(), correo: $('#ev_e').value.trim(), rol: $('#ev_r').value, cargo: $('#ev_cg').value, residentes: +$('#ev_res').value || 1 };
+    const d = { nombre: $('#ev_n').value.trim(), apellidos: $('#ev_a').value.trim(), calle: $('#ev_c').value.trim(), numero: +$('#ev_num').value, telefono: $('#ev_t').value.trim(), correo: $('#ev_e').value.trim(), rol: $('#ev_r').value, residentes: +$('#ev_res').value || 1 };
     if (!d.nombre) return UI.toast('El nombre es obligatorio', 'err');
     if (d.rol !== 'plataforma') { if (!d.calle || !d.numero) return UI.toast('Elige calle y número de casa', 'err'); const cc = Store.cfg.calles.find(c => c.nombre === d.calle); if (!cc || !cc.numeros.includes(d.numero)) return UI.toast(`El número ${d.numero} no existe en ${d.calle}. Revisa “Calles y casas”.`, 'err'); }
     else if (!d.calle) { d.calle = null; d.numero = null; }
