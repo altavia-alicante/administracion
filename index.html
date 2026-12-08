@@ -356,6 +356,14 @@ mark{background:#fde68a;color:#1b1b1b;border-radius:3px;padding:0 2px}
 [data-theme=dark] .ag-ev .ag-tag{background:#20402c;color:#8fd4a6}[data-theme=dark] .ag-as .ag-tag{background:#4a3a17;color:#f0c46e}
 .ag-dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:0}
 .ag-dot.ag-ev{background:#5aa874}.ag-dot.ag-as{background:#e0a63c}
+.ag-img{width:100%;max-height:60vh;object-fit:contain;background:var(--surface2);border-radius:14px;display:block}
+.ag-mini{width:64px;height:112px;object-fit:cover;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+/* Comunicados e imágenes */
+.gen{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.gen{grid-template-columns:minmax(0,1fr) 340px}.gen-prev{position:sticky;top:80px}}
+.gen-prev canvas{width:100%;max-width:340px;aspect-ratio:9/16;height:auto;display:block;margin:0 auto;border-radius:18px;box-shadow:0 14px 40px -12px rgba(0,0,0,.35);background:#eee}
+.gen-tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.gen-tipos .tema:disabled{opacity:.5;cursor:not-allowed}
 /* ---------- Informe a vecinos: estructura común ---------- */
 .rp-paper{border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;background:#fff}
 .rp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.45;padding:24px}
@@ -1663,7 +1671,7 @@ const NAV = [
   { id: 'visitas', t: 'Pase de visita', i: 'qr' }, { id: 'sugerencias', t: 'Buzón de sugerencias', i: 'inbox' }, { id: 'perdidos', t: 'Perdidos y encontrados', i: 'package' },
   { sec: 'Administración', need: () => Auth.staff || Auth.plat },
   { id: 'solicitudes', t: 'Solicitudes de registro', i: 'userplus', need: () => Auth.mgr, plat: true },
-  { id: 'pendientes', t: 'Pendientes por validar', i: 'checkc', need: () => Auth.fin }, { id: 'informe', t: 'Informe a vecinos', i: 'file', need: () => Auth.admin }, { id: 'bitacora', t: 'Bitácora', i: 'list', need: () => Auth.mgr, plat: true },
+  { id: 'pendientes', t: 'Pendientes por validar', i: 'checkc', need: () => Auth.fin }, { id: 'informe', t: 'Informe a vecinos', i: 'file', need: () => Auth.admin }, { id: 'comunicados', t: 'Comunicados e imágenes', i: 'camera', need: () => Auth.admin }, { id: 'bitacora', t: 'Bitácora', i: 'list', need: () => Auth.mgr, plat: true },
   { id: 'admin', t: 'Administrar', i: 'settings', need: () => Auth.mgr, plat: true },
 ];
 const navItems = () => NAV.filter(n => (!n.need || n.need()) && (!Auth.plat || n.plat || n.sec));
@@ -2408,11 +2416,11 @@ A.nuevaEncuesta = () => {
 /* ------------------------------ Asambleas ------------------------------ */
 A.asamblea = id => {
   UI.closeAll(); const a = D().asambleas.find(x => x.id === id);
-  UI.modal({ title: U.esc(a.titulo), wide: true, body: `<dl class="kv mb"><dt>Tipo</dt><dd>${U.esc(a.tipo)}</dd><dt>Fecha</dt><dd>${U.fDateL(a.fecha)}, ${a.hora} h</dd><dt>Lugar</dt><dd>${U.esc(a.lugar)}</dd><dt>Estado</dt><dd>${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</dd></dl>
+  UI.modal({ title: U.esc(a.titulo), wide: true, body: `<img class="ag-img mb" src="${a.imagen || PH.img(a.titulo, '#e0a63c', '#9a5b08', '🏛️', U.fDate(a.fecha, { day: 'numeric', month: 'long' }) + ' · ' + a.hora + ' h')}" alt="">${a.descripcion ? `<p style="margin:0 0 14px">${U.nl(a.descripcion)}</p>` : ''}<dl class="kv mb"><dt>Tipo</dt><dd>${U.esc(a.tipo)}</dd><dt>Fecha</dt><dd>${U.fDateL(a.fecha)}, ${a.hora} h</dd><dt>Lugar</dt><dd>${U.esc(a.lugar)}</dd><dt>Estado</dt><dd>${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</dd></dl>
     <h4>Orden del día</h4><ol>${a.ordenDia.map(x => `<li>${U.esc(x)}</li>`).join('')}</ol>
     <h4>Acuerdos</h4>${a.acuerdos.length ? `<ol>${a.acuerdos.map(x => `<li>${U.esc(x)}</li>`).join('')}</ol>` : '<p class="small muted">Se registrarán después de la asamblea.</p>'}
     <h4>Acta</h4>${a.acta ? `<div class="thumbs">${Media.thumb(a.acta)}</div><div class="small muted mt-s">${U.esc(a.acta.name)}</div>` : '<p class="small muted">Aún no se sube el acta.</p>'}`,
-    footer: `${Auth.staff ? `<button class="btn" onclick="A.editAsamblea('${a.id}')">${ic('edit', 'sm')} Editar / subir acta</button>` : ''}<a class="btn btn-wa" target="_blank" rel="noopener" href="${U.waShare(`📣 ${Store.cfg.nombre}: ${a.titulo}\n${U.fDateL(a.fecha)}, ${a.hora} h en ${a.lugar}.\n\nOrden del día:\n${a.ordenDia.map((x, i) => `${i + 1}. ${x}`).join('\n')}`)}">${ic('wa')} Compartir convocatoria</a>` });
+    footer: `${Auth.admin ? `<button class="btn" onclick="A.genPara('junta','${a.id}')">${ic('camera', 'sm')} ${a.imagen ? 'Cambiar imagen' : 'Crear imagen'}</button>` : ''}${Auth.staff ? `<button class="btn" onclick="A.editAsamblea('${a.id}')">${ic('edit', 'sm')} Editar / subir acta</button>` : ''}<a class="btn btn-wa" target="_blank" rel="noopener" href="${U.waShare(`📣 ${Store.cfg.nombre}: ${a.titulo}\n${U.fDateL(a.fecha)}, ${a.hora} h en ${a.lugar}.\n\nOrden del día:\n${a.ordenDia.map((x, i) => `${i + 1}. ${x}`).join('\n')}`)}">${ic('wa')} Compartir convocatoria</a>` });
 };
 A.editAsamblea = id => {
   UI.closeAll(); const a = id ? D().asambleas.find(x => x.id === id) : null;
@@ -2420,13 +2428,16 @@ A.editAsamblea = id => {
     <div class="frow"><div class="field"><label class="lbl">Tipo</label><select id="as_k">${Store.cfg.listas.asambleas.map(x => `<option ${a && a.tipo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label class="lbl">Estado</label><select id="as_e"><option value="convocada" ${a && a.estado === 'convocada' ? 'selected' : ''}>Convocada</option><option value="celebrada" ${a && a.estado === 'celebrada' ? 'selected' : ''}>Celebrada</option></select></div></div>
     <div class="frow"><div class="field"><label class="lbl">Fecha</label><input type="date" id="as_f" value="${a ? a.fecha : U.addDays(U.today(), 15)}"></div><div class="field"><label class="lbl">Hora</label><input type="time" id="as_h" value="${a ? a.hora : '19:00'}"></div></div>
     <div class="field"><label class="lbl">Lugar</label><input type="text" id="as_l" value="${U.esc(a ? a.lugar : 'Terraza Asadores')}"></div>
+    <div class="field"><label class="lbl">Descripción breve</label><textarea id="as_ds">${U.esc(a ? a.descripcion || '' : '')}</textarea></div>
+    <div class="field">${Up.html('asImg', { accept: 'image/*', label: 'Imagen (opcional)' })}</div>
     <div class="field"><label class="lbl">Orden del día (uno por línea)</label><textarea id="as_o">${U.esc(a ? a.ordenDia.join('\n') : 'Lista de asistencia y quórum\nInforme de la mesa directiva\nAsuntos generales')}</textarea></div>
     <div class="field"><label class="lbl">Acuerdos (uno por línea)</label><textarea id="as_a">${U.esc(a ? a.acuerdos.join('\n') : '')}</textarea></div>
     ${Up.html('actaPdf', { accept: 'application/pdf,image/*', label: 'Acta (PDF)' })}`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="as_go">Guardar</button>` });
   if (a && a.acta) Up.set('actaPdf', [a.acta]);
+  if (a && a.imagen) Up.set('asImg', [{ name: 'imagen.jpg', type: 'image/jpeg', data: a.imagen }]);
   $('#as_go', m).onclick = () => { const lines = id => $(id).value.split('\n').map(x => x.trim()).filter(Boolean); const o = a || { id: U.uid('a') };
-    Object.assign(o, { titulo: $('#as_t').value.trim(), tipo: $('#as_k').value, estado: $('#as_e').value, fecha: $('#as_f').value, hora: $('#as_h').value, lugar: $('#as_l').value.trim(), ordenDia: lines('#as_o'), acuerdos: lines('#as_a'), acta: Up.get('actaPdf')[0] || null });
+    Object.assign(o, { titulo: $('#as_t').value.trim(), tipo: $('#as_k').value, estado: $('#as_e').value, fecha: $('#as_f').value, hora: $('#as_h').value, lugar: $('#as_l').value.trim(), ordenDia: lines('#as_o'), acuerdos: lines('#as_a'), acta: Up.get('actaPdf')[0] || null, descripcion: $('#as_ds').value.trim(), imagen: (Up.get('asImg')[0] || {}).data || null });
     if (!o.titulo || !o.fecha) return UI.toast('Título y fecha son obligatorios', 'err');
     if (!a) { D().asambleas.push(o); Notif.push('all', '📣 Convocatoria a asamblea', `${o.titulo} · ${U.fDate(o.fecha)} ${o.hora} h`, '#/asambleas'); }
     Log.add(a ? 'Editó asamblea' : 'Convocó asamblea', o.titulo); Store.save(); m._close(); App.refresh(); UI.toast('Asamblea guardada', 'ok'); };
@@ -2446,13 +2457,13 @@ Views.eventos = el => {
   const card = x => {
     const fut = x.fecha >= T, mes = U.fDate(x.fecha, { month: 'short' }).replace('.', ''), dia = +x.fecha.slice(8);
     if (x.k === 'ev') { const e = x.o, yo = e.asistentes.includes(Auth.u.id);
-      return `<div class="card ag ag-ev"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div><div class="grow"><span class="badge ag-tag">${e.emoji || '🎉'} Evento</span><div class="b mt-s">${U.esc(e.titulo)}</div><div class="small muted">${U.cap(U.fDate(e.fecha, { weekday: 'long' }))} · ${e.hora} h · ${U.esc(e.lugar)}</div>${e.descripcion ? `<p class="small" style="margin:6px 0">${U.esc(e.descripcion)}</p>` : ''}
-        ${fut ? `<div class="row mt-s"><button class="btn btn-sm ${yo ? 'btn-soft' : ''}" onclick="A.asistir('${e.id}')">${yo ? '✓ Asistiré' : '¿Asistirás?'}</button><span class="xs muted">${e.asistentes.length} confirmados</span>${Auth.staff ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarEvento('${e.id}')" aria-label="Eliminar">${ic('trash', 'sm')}</button>` : ''}</div>` : ''}</div></div></div>`; }
+      return `<div class="card ag ag-ev clickable" onclick="A.evento('${e.id}')"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div>${e.imagen ? `<img class="ag-mini" src="${e.imagen}" alt="">` : ''}<div class="grow"><span class="badge ag-tag">${e.emoji || '🎉'} Evento</span><div class="b mt-s">${U.esc(e.titulo)}</div><div class="small muted">${U.cap(U.fDate(e.fecha, { weekday: 'long' }))} · ${e.hora} h · ${U.esc(e.lugar)}</div>${e.descripcion ? `<p class="small" style="margin:6px 0">${U.esc(e.descripcion)}</p>` : ''}
+        ${fut ? `<div class="row mt-s" onclick="event.stopPropagation()"><button class="btn btn-sm ${yo ? 'btn-soft' : ''}" onclick="A.asistir('${e.id}')">${yo ? '✓ Asistiré' : '¿Asistirás?'}</button><span class="xs muted">${e.asistentes.length} confirmados</span>${Auth.staff ? `<button class="btn btn-sm btn-ghost" onclick="A.borrarEvento('${e.id}')" aria-label="Eliminar">${ic('trash', 'sm')}</button>` : ''}</div>` : ''}</div></div></div>`; }
     const a = x.o;
-    return `<div class="card ag ag-as clickable" onclick="A.asamblea('${a.id}')"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div><div class="grow"><div class="row" style="gap:6px"><span class="badge ag-tag">🏛️ ${U.esc(/^junta/i.test(a.tipo) ? a.tipo : 'Asamblea ' + a.tipo.toLowerCase())}</span><span class="badge ${a.estado === 'convocada' ? 'b-warn' : 'b-ok'}">${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</span></div><div class="b mt-s">${U.esc(a.titulo)}</div><div class="small muted">${U.cap(U.fDate(a.fecha, { weekday: 'long' }))} · ${a.hora} h · ${U.esc(a.lugar)}</div><div class="small mt-s">${a.ordenDia.length} puntos en el orden del día${a.acuerdos.length ? ` · ${a.acuerdos.length} acuerdos` : ''}${a.acta ? ' · 📄 Acta disponible' : ''}</div></div>${ic('right', 'sm')}</div></div>`;
+    return `<div class="card ag ag-as clickable" onclick="A.asamblea('${a.id}')"><div class="row nw" style="align-items:flex-start"><div class="ag-date"><div class="xs b">${mes}</div><div class="ag-d">${dia}</div></div><div class="grow"><div class="row" style="gap:6px"><span class="badge ag-tag">🏛️ ${U.esc(/^junta/i.test(a.tipo) ? a.tipo : 'Asamblea ' + a.tipo.toLowerCase())}</span><span class="badge ${a.estado === 'convocada' ? 'b-warn' : 'b-ok'}">${a.estado === 'convocada' ? 'Convocada' : 'Celebrada'}</span></div><div class="b mt-s">${U.esc(a.titulo)}</div><div class="small muted">${U.cap(U.fDate(a.fecha, { weekday: 'long' }))} · ${a.hora} h · ${U.esc(a.lugar)}</div><div class="small mt-s">${a.ordenDia.length} puntos en el orden del día${a.acuerdos.length ? ` · ${a.acuerdos.length} acuerdos` : ''}${a.acta ? ' · 📄 Acta disponible' : ''}</div></div>${a.imagen ? `<img class="ag-mini" src="${a.imagen}" alt="">` : ic('right', 'sm')}</div></div>`;
   };
   const nEv = D().eventos.filter(e => e.fecha >= T).length, nAs = D().asambleas.filter(a => a.fecha >= T).length;
-  el.innerHTML = `<div class="page-h"><div><h2>Eventos y asambleas</h2><p>Actividades de la comunidad, asambleas y juntas de la mesa directiva.</p></div>${Auth.staff ? `<div class="row"><button class="btn btn-soft" onclick="A.nuevoEvento()">${ic('plus')} Evento</button><button class="btn btn-primary" onclick="A.editAsamblea()">${ic('plus')} Asamblea o junta</button></div>` : ''}</div>
+  el.innerHTML = `<div class="page-h"><div><h2>Eventos y asambleas</h2><p>Actividades de la comunidad, asambleas y juntas de la mesa directiva.</p></div>${Auth.staff ? `<div class="row">${Auth.admin ? `<a class="btn" href="#/comunicados" onclick="S.gen=null">${ic('camera')} Crear imagen</a>` : ''}<button class="btn btn-soft" onclick="A.nuevoEvento()">${ic('plus')} Evento</button><button class="btn btn-primary" onclick="A.editAsamblea()">${ic('plus')} Asamblea o junta</button></div>` : ''}</div>
     <div class="chips"><button class="chip ${!f ? 'on' : ''}" onclick="A.tab('agF','')">Todo</button><button class="chip ${f === 'ev' ? 'on' : ''}" onclick="A.tab('agF','ev')"><i class="ag-dot ag-ev"></i>Eventos <span class="muted">${nEv}</span></button><button class="chip ${f === 'as' ? 'on' : ''}" onclick="A.tab('agF','as')"><i class="ag-dot ag-as"></i>Asambleas y juntas <span class="muted">${nAs}</span></button></div>
     <h3 class="mb">Próximos</h3><div class="grid g2 mb">${prox.map(card).join('') || `<div class="card">${UI.empty('No hay nada programado', 'calendar')}</div>`}</div>
     ${pas.length ? `<h3 class="muted mb">Anteriores</h3><div class="grid g2">${pas.map(card).join('')}</div>` : ''}`;
@@ -2460,9 +2471,9 @@ Views.eventos = el => {
 A.asistir = id => { const e = D().eventos.find(x => x.id === id); const i = e.asistentes.indexOf(Auth.u.id); i > -1 ? e.asistentes.splice(i, 1) : e.asistentes.push(Auth.u.id); Store.save(); App.refresh(); };
 A.borrarEvento = async id => { if (!await UI.confirm('¿Eliminar el evento?', { danger: true, ok: 'Eliminar' })) return; D().eventos = D().eventos.filter(x => x.id !== id); Store.save(); App.refresh(); };
 A.nuevoEvento = () => {
-  const m = UI.modal({ title: 'Nuevo evento', body: `<div class="field"><label class="lbl">Título</label><input type="text" id="ev_t"></div><div class="frow"><div class="field"><label class="lbl">Fecha</label><input type="date" id="ev_f" min="${U.today()}"></div><div class="field"><label class="lbl">Hora</label><input type="time" id="ev_h" value="18:00"></div></div><div class="frow"><div class="field"><label class="lbl">Lugar</label><input type="text" id="ev_l" value="Terraza Alberca"></div><div class="field"><label class="lbl">Emoji</label><input type="text" id="ev_e" value="🎉" maxlength="4"></div></div><div class="field"><label class="lbl">Descripción</label><textarea id="ev_d"></textarea></div>`,
+  const m = UI.modal({ title: 'Nuevo evento', body: `<div class="field"><label class="lbl">Título</label><input type="text" id="ev_t"></div><div class="frow"><div class="field"><label class="lbl">Fecha</label><input type="date" id="ev_f" min="${U.today()}"></div><div class="field"><label class="lbl">Hora</label><input type="time" id="ev_h" value="18:00"></div></div><div class="frow"><div class="field"><label class="lbl">Lugar</label><input type="text" id="ev_l" value="Terraza Alberca"></div><div class="field"><label class="lbl">Emoji</label><input type="text" id="ev_e" value="🎉" maxlength="4"></div></div><div class="field"><label class="lbl">Descripción</label><textarea id="ev_d"></textarea></div>${Up.html('evImg', { accept: 'image/*', label: 'Imagen (opcional)' })}${Auth.admin ? '<p class="hint">¿Sin imagen? Créala en Comunicados e imágenes con una plantilla.</p>' : ''}`,
     footer: `<button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ev_go">Publicar</button>` });
-  $('#ev_go', m).onclick = () => { const e = { id: U.uid('ev'), titulo: $('#ev_t').value.trim(), fecha: $('#ev_f').value, hora: $('#ev_h').value, lugar: $('#ev_l').value.trim(), emoji: $('#ev_e').value.trim(), descripcion: $('#ev_d').value.trim(), asistentes: [] }; if (!e.titulo || !e.fecha) return UI.toast('Título y fecha son obligatorios', 'err'); D().eventos.push(e); Notif.push('all', `${e.emoji} Nuevo evento`, `${e.titulo} · ${U.fDate(e.fecha)}`, '#/eventos'); Log.add('Publicó evento', e.titulo); Store.save(); m._close(); App.refresh(); };
+  $('#ev_go', m).onclick = () => { const e = { id: U.uid('ev'), titulo: $('#ev_t').value.trim(), fecha: $('#ev_f').value, hora: $('#ev_h').value, lugar: $('#ev_l').value.trim(), emoji: $('#ev_e').value.trim(), descripcion: $('#ev_d').value.trim(), imagen: (Up.get('evImg')[0] || {}).data || null, asistentes: [] }; if (!e.titulo || !e.fecha) return UI.toast('Título y fecha son obligatorios', 'err'); D().eventos.push(e); Notif.push('all', `${e.emoji} Nuevo evento`, `${e.titulo} · ${U.fDate(e.fecha)}`, '#/eventos'); Log.add('Publicó evento', e.titulo); Store.save(); m._close(); App.refresh(); };
 };
 
 /* ------------------------------ Pase de visita (app de vigilancia externa) ------------------------------ */
@@ -2844,6 +2855,256 @@ A.infPublicar = async () => {
 A.verInforme = id => { const x = D().informes.find(i => i.id === id); UI.modal({ title: U.esc(x.titulo), wide: true, body: `<div class="rp-paper">${Informe.conLogo(x.html)}</div>`, footer: `<button class="btn btn-primary" onclick="A.pdfInforme('${id}')">${ic('download')} Descargar PDF</button>` }); };
 A.pdfInforme = id => { const x = D().informes.find(i => i.id === id); Informe.imprimir(x.html); };
 
+/* ==========================================================================
+   COMUNICADOS E IMÁGENES (Presidencia)
+   Genera imágenes tamaño historia de Instagram (1080 × 1920) con plantillas:
+   Aviso · Comunicado de junta · Imagen de evento. Siempre llevan firma al pie.
+   ========================================================================== */
+const GEN = {
+  W: 1080, H: 1920,
+  tipos: {
+    aviso: { n: 'Aviso', d: 'Mantenimiento, cortes, objeto perdido, seguridad…', i: 'megaphone' },
+    junta: { n: 'Comunicado de junta', d: 'Convocatoria a asamblea o junta directiva', i: 'clipboard' },
+    evento: { n: 'Imagen de evento', d: 'Día del niño, Navidad, Halloween y más', i: 'star' },
+  },
+  plantillas: {
+    aviso: [
+      { k: 'mantenimiento', n: 'Mantenimiento', e: '🔧', c: '#0f766e', t: 'Aviso de mantenimiento', m: 'Se realizarán trabajos de mantenimiento en las áreas comunes. Agradecemos su comprensión.', cat: 'general' },
+      { k: 'agua', n: 'Corte de agua', e: '💧', c: '#1d6fb8', t: 'Corte de agua programado', m: 'Habrá suspensión del servicio de agua por trabajos en la red. Le recomendamos almacenar agua.', cat: 'importante' },
+      { k: 'luz', n: 'Corte de luz', e: '⚡', c: '#b7791f', t: 'Suspensión de energía eléctrica', m: 'CFE realizará trabajos en la zona. Desconecte aparatos sensibles durante el corte.', cat: 'importante' },
+      { k: 'fumigacion', n: 'Fumigación', e: '🌿', c: '#4d7c0f', t: 'Fumigación de áreas comunes', m: 'Mantenga a sus mascotas dentro de casa durante el horario indicado y hasta 2 horas después.', cat: 'general' },
+      { k: 'perdido', n: 'Objeto perdido', e: '🔎', c: '#6d28d9', t: 'Objeto encontrado', m: 'Se encontró el objeto de la foto. Puede recogerlo en caseta presentando una identificación.', foto: true, cat: 'general' },
+      { k: 'seguridad', n: 'Seguridad', e: '🛡️', c: '#b42318', t: 'Aviso de seguridad', m: 'Registre siempre a sus visitas y reporte cualquier situación sospechosa a caseta.', cat: 'seguridad' },
+      { k: 'obra', n: 'Obra', e: '🚧', c: '#c2410c', t: 'Trabajos de obra', m: 'Se realizarán trabajos de obra en la zona indicada. Por favor no estacione su vehículo en el área.', cat: 'obra' },
+      { k: 'pago', n: 'Recordatorio de pago', e: '💳', c: '#0f766e', t: 'Recordatorio de cuota', m: 'La cuota de mantenimiento vence el día 10 de cada mes. ¡Gracias por su puntualidad!', cat: 'finanzas', sinFecha: true },
+      { k: 'general', n: 'Aviso general', e: '📢', c: '#334155', t: 'Aviso importante', m: 'Escriba aquí el mensaje para los vecinos.', cat: 'importante' },
+    ],
+    junta: [
+      { k: 'ordinaria', n: 'Asamblea ordinaria', t: 'Convocatoria a Asamblea Ordinaria', tipo: 'Ordinaria', m: 'Se convoca a todos los condóminos. Su asistencia es muy importante para tomar los acuerdos de la privada.' },
+      { k: 'extraordinaria', n: 'Asamblea extraordinaria', t: 'Convocatoria a Asamblea Extraordinaria', tipo: 'Extraordinaria', m: 'Se convoca a asamblea extraordinaria para tratar un asunto urgente de la privada.' },
+      { k: 'junta', n: 'Junta de mesa directiva', t: 'Junta de Mesa Directiva', tipo: 'Junta de mesa directiva', m: 'Se cita a los integrantes de la mesa directiva para revisar los pendientes del mes.' },
+    ],
+    evento: [
+      { k: 'formal', n: 'Formal de la privada', e: '✨', bg: ['#173a33', '#0b1d19'], ac: '#d4b26a', t: 'Te invitamos', m: 'Acompáñanos a convivir con tus vecinos.', deco: ['✦'], serif: true },
+      { k: 'nino', n: 'Día del Niño', e: '🎈', bg: ['#ffcc4d', '#e8436f'], ac: '#ffffff', t: '¡Feliz Día del Niño!', m: 'Inflables, juegos y dulces para los niños de la privada.', deco: ['🎈', '🎉', '🍭', '⭐', '🪁'] },
+      { k: 'madre', n: 'Día de las Madres', e: '💐', bg: ['#f9a8d4', '#be185d'], ac: '#ffffff', t: 'Feliz Día de las Madres', m: 'Celebremos juntos a todas las mamás de nuestra comunidad.', deco: ['🌸', '💐', '💗', '🌷'] },
+      { k: 'padre', n: 'Día del Padre', e: '👔', bg: ['#60a5fa', '#1e3a8a'], ac: '#ffffff', t: 'Feliz Día del Padre', m: 'Un convivio para todos los papás de la privada.', deco: ['👔', '🍖', '⚽', '🏆'] },
+      { k: 'halloween', n: 'Halloween', e: '🎃', bg: ['#f97316', '#1c1917'], ac: '#fde68a', t: 'Noche de Halloween', m: 'Trae a tus niños disfrazados para pedir dulces por la privada.', deco: ['🎃', '👻', '🦇', '🍬', '🕸️'] },
+      { k: 'muertos', n: 'Día de Muertos', e: '💀', bg: ['#f59e0b', '#6b21a8'], ac: '#ffffff', t: 'Día de Muertos', m: 'Te invitamos a la ofrenda comunitaria. Trae una foto de tus seres queridos.', deco: ['🌼', '💀', '🕯️', '🌺'] },
+      { k: 'patrias', n: 'Fiestas patrias', e: '🇲🇽', bg: ['#047857', '#b91c1c'], ac: '#ffffff', t: '¡Viva México!', m: 'Noche mexicana con antojitos, música y el grito de independencia.', deco: ['🌶️', '🎺', '🌮', '🎉'] },
+      { k: 'posada', n: 'Posada', e: '🪅', bg: ['#c81e1e', '#14532d'], ac: '#fde68a', t: 'Posada navideña', m: 'Piñatas, ponche y tamales. Trae un platillo para compartir.', deco: ['🪅', '⭐', '🍊', '🕯️'] },
+      { k: 'navidad', n: 'Navidad', e: '🎄', bg: ['#166534', '#7f1d1d'], ac: '#fde68a', t: 'Feliz Navidad', m: 'La mesa directiva les desea una feliz Navidad en compañía de sus seres queridos.', deco: ['🎄', '❄️', '🎁', '⭐'], sinFecha: true },
+      { k: 'anio', n: 'Año Nuevo', e: '🎆', bg: ['#312e81', '#020617'], ac: '#fcd34d', t: 'Feliz Año Nuevo', m: 'Que el próximo año esté lleno de salud y armonía para todos.', deco: ['🎆', '✨', '🥂', '🎉'], sinFecha: true },
+      { k: 'reyes', n: 'Día de Reyes', e: '👑', bg: ['#fbbf24', '#9a3412'], ac: '#ffffff', t: 'Partida de rosca de Reyes', m: 'La mesa directiva invita la rosca y el chocolate.', deco: ['👑', '⭐', '🎁'] },
+      { k: 'limpieza', n: 'Jornada de limpieza', e: '🧹', bg: ['#86efac', '#166534'], ac: '#ffffff', t: 'Jornada de limpieza', m: 'Ayúdanos a mantener bonita nuestra privada. Habrá desayuno para los voluntarios.', deco: ['🌳', '🧹', '🌱', '♻️'] },
+    ],
+  },
+  tpl(st) { return this.plantillas[st.tipo].find(p => p.k === st.k) || this.plantillas[st.tipo][0]; },
+  firmas() {
+    const out = (Store.cfg.mesa || []).filter(p => p.uid && Store.ok(Store.user(p.uid))).sort((a, b) => a.nivel - b.nivel).map(p => ({ id: p.uid, nombre: U.name(Store.user(p.uid)), cargo: p.cargo }));
+    out.push({ id: 'mesa', nombre: 'Mesa Directiva', cargo: '' });
+    return out;
+  },
+  _logo: null,
+  logo() { if (!Store.cfg.logo) return null; if (this._logo && this._logo.src === Store.cfg.logo) return this._logo.complete ? this._logo : null; this._logo = new Image(); this._logo.onload = () => A.genDraw && A.genDraw(); this._logo.src = Store.cfg.logo; return null; },
+
+  /* ---------- utilidades de dibujo ---------- */
+  rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
+  lines(c, text, maxW) { const out = []; String(text || '').split('\n').forEach(par => { let line = ''; par.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; },
+  text(c, text, x, y, { size = 44, weight = 400, color = '#222', font = 'sans', align = 'center', maxW = 900, lh = 1.25, max = 99 } = {}) {
+    c.font = `${weight} ${size}px ${font === 'serif' ? 'Georgia, "Times New Roman", serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'}`;
+    c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic';
+    let ls = this.lines(c, text, maxW); if (max <= 0) return y; if (ls.length > max) { ls = ls.slice(0, max); ls[max - 1] = ls[max - 1].replace(/\s*\S*$/, '…'); }
+    ls.forEach((l, i) => c.fillText(l, x, y + i * size * lh)); return y + ls.length * size * lh;
+  },
+  emoji(c, e, x, y, size) { c.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, x, y); c.textBaseline = 'alphabetic'; },
+  casa(c, x, y, s, color) { c.save(); c.translate(x, y); c.scale(s / 24, s / 24); c.strokeStyle = color; c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(new Path2D('M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z')); c.restore(); },
+  sello(c, cx, cy, r, fill, stroke) {
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
+    const img = this.logo(); if (img) { c.clip(); c.drawImage(img, cx - r, cy - r, r * 2, r * 2); } else this.casa(c, cx - r * .55, cy - r * .58, r * 1.1, stroke);
+    c.restore();
+  },
+  /* Renglones que caben antes de la zona de firma (evita que el texto se encime) */
+  cabe(y, size, lh) { return Math.max(0, Math.floor((this.H - 400 - y) / (size * lh)) + 1); },
+  fecha(st) { return st.fecha ? U.cap(U.fDateL(st.fecha)) : ''; },
+  firma(c, st, y, { color = '#1f2937', sub = '#6b7280', linea = '#9ca3af', serif = false } = {}) {
+    const f = this.firmas().find(x => x.id === st.firma) || this.firmas()[0];
+    c.strokeStyle = linea; c.lineWidth = 3; c.beginPath(); c.moveTo(340, y); c.lineTo(740, y); c.stroke();
+    let yy = this.text(c, f.nombre, 540, y + 58, { size: 42, weight: 700, color, font: serif ? 'serif' : 'sans' });
+    if (f.cargo) yy = this.text(c, f.cargo, 540, yy + 4, { size: 34, color: sub });
+    this.text(c, `Mesa Directiva · ${Store.cfg.nombre}`, 540, yy + 6, { size: 28, color: sub });
+  },
+  infoRows(st) { const r = []; if (st.fecha) r.push(['📅', this.fecha(st)]); if (st.hora) r.push(['🕐', `${st.hora} h`]); if (st.lugar) r.push(['📍', st.lugar]); return r; },
+
+  /* ---------- plantillas ---------- */
+  render(cv, st) {
+    const c = cv.getContext('2d'), W = this.W, H = this.H, t = this.tpl(st);
+    c.clearRect(0, 0, W, H); c.save();
+    if (st.tipo === 'aviso') this.dAviso(c, st, t); else if (st.tipo === 'junta') this.dJunta(c, st, t); else this.dEvento(c, st, t);
+    c.restore();
+  },
+  dAviso(c, st, t) {
+    const W = this.W, H = this.H;
+    c.fillStyle = '#f7f5f0'; c.fillRect(0, 0, W, H);
+    const g = c.createLinearGradient(0, 0, W, 560); g.addColorStop(0, t.c); g.addColorStop(1, this.osc(t.c, -28)); c.fillStyle = g; c.fillRect(0, 0, W, 560);
+    c.save(); c.globalAlpha = .08; c.strokeStyle = '#fff'; c.lineWidth = 18; for (let i = -600; i < W; i += 70) { c.beginPath(); c.moveTo(i, 560); c.lineTo(i + 560, 0); c.stroke(); } c.restore();
+    this.sello(c, 150, 150, 62, 'rgba(255,255,255,.18)', '#fff');
+    this.text(c, Store.cfg.nombre, 236, 140, { size: 40, weight: 700, color: '#fff', align: 'left', maxW: 760 });
+    this.text(c, 'Comunicado a vecinos', 236, 190, { size: 30, color: 'rgba(255,255,255,.8)', align: 'left' });
+    c.fillStyle = 'rgba(255,255,255,.2)'; this.rr(c, 390, 290, 300, 72, 36); c.fill(); this.text(c, 'Aviso', 540, 340, { size: 36, weight: 700, color: '#fff' });
+    c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 40; c.shadowOffsetY = 12; c.beginPath(); c.arc(540, 560, 150, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.beginPath(); c.arc(540, 560, 128, 0, Math.PI * 2); c.fillStyle = this.claro(t.c, .9); c.fill(); this.emoji(c, t.e, 540, 568, 130);
+    let y = this.text(c, st.titulo, 540, 820, { size: 80, weight: 800, color: '#1c1c1c', maxW: 920, lh: 1.15, max: 3 });
+    const rows = t.sinFecha ? [] : this.infoRows(st);
+    if (rows.length) { const hgt = 60 + rows.length * 78; c.save(); c.shadowColor = 'rgba(0,0,0,.06)'; c.shadowBlur = 30; c.fillStyle = '#fff'; this.rr(c, 90, y + 30, 900, hgt, 32); c.fill(); c.restore(); c.fillStyle = t.c; this.rr(c, 90, y + 30, 12, hgt, 6); c.fill();
+      rows.forEach((r, i) => { this.emoji(c, r[0], 170, y + 92 + i * 78, 46); this.text(c, r[1], 220, y + 108 + i * 78, { size: 44, weight: 600, color: '#222', align: 'left', maxW: 740, max: 1 }); }); y += hgt + 60; } else y += 40;
+    if (t.foto && st.foto && st._img) { const fw = 760, fh = 520; c.save(); this.rr(c, 160, y, fw, fh, 28); c.clip(); const im = st._img, s = Math.max(fw / im.width, fh / im.height); c.drawImage(im, 160 + (fw - im.width * s) / 2, y + (fh - im.height * s) / 2, im.width * s, im.height * s); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 10; this.rr(c, 160, y, fw, fh, 28); c.stroke(); y += fh + 50; }
+    this.text(c, st.msg, 540, y + 40, { size: 42, color: '#4b4b4b', maxW: 860, lh: 1.4, max: this.cabe(y + 40, 42, 1.4) });
+    this.firma(c, st, H - 300, { linea: t.c });
+  },
+  dJunta(c, st, t) {
+    const W = this.W, H = this.H, gold = '#d4b26a';
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#12352f'); g.addColorStop(1, '#091c18'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = gold; c.lineWidth = 3; this.rr(c, 50, 50, W - 100, H - 100, 24); c.stroke(); c.globalAlpha = .4; this.rr(c, 66, 66, W - 132, H - 132, 18); c.stroke(); c.globalAlpha = 1;
+    this.sello(c, 540, 210, 74, 'rgba(212,178,106,.15)', gold);
+    this.text(c, Store.cfg.nombre, 540, 340, { size: 36, color: 'rgba(255,255,255,.75)' });
+    this.text(c, t.k === 'junta' ? 'Citatorio' : 'Convocatoria', 540, 420, { size: 38, weight: 700, color: gold });
+    let y = this.text(c, st.titulo, 540, 520, { size: 76, color: '#fff', font: 'serif', maxW: 880, lh: 1.15, max: 3 });
+    if (st.fecha) { const d = U.toDate(st.fecha);
+      this.text(c, U.cap(U.fDate(st.fecha, { weekday: 'long' })), 540, y + 70, { size: 40, color: 'rgba(255,255,255,.8)' });
+      this.text(c, String(d.getUTCDate()), 540, y + 250, { size: 190, weight: 700, color: gold, font: 'serif' });
+      y = this.text(c, U.cap(U.fDate(st.fecha, { month: 'long', year: 'numeric' })), 540, y + 320, { size: 42, color: '#fff' }); }
+    const meta = [st.hora ? `${st.hora} h` : '', st.lugar].filter(Boolean).join('  ·  ');
+    if (meta) y = this.text(c, meta, 540, y + 30, { size: 40, weight: 600, color: '#fff', maxW: 880 });
+    const od = (st.orden || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 7);
+    if (od.length) { const hh = 110 + od.length * 66; c.fillStyle = 'rgba(255,255,255,.06)'; this.rr(c, 110, y + 50, 860, hh, 24); c.fill(); this.text(c, 'Orden del día', 160, y + 120, { size: 38, weight: 700, color: gold, align: 'left' });
+      od.forEach((o, i) => this.text(c, `${i + 1}. ${o}`, 160, y + 190 + i * 66, { size: 36, color: '#f1f1f1', align: 'left', maxW: 770, max: 1 })); y += hh + 60; } else y += 40;
+    if (st.msg) this.text(c, st.msg, 540, y + 30, { size: 36, color: 'rgba(255,255,255,.82)', maxW: 860, lh: 1.4, max: this.cabe(y + 30, 36, 1.4) });
+    this.firma(c, st, H - 290, { color: '#fff', sub: 'rgba(255,255,255,.7)', linea: gold, serif: true });
+  },
+  dEvento(c, st, t) {
+    const W = this.W, H = this.H, R = U.rnd(st.k.length * 97 + 13);
+    const g = c.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, t.bg[0]); g.addColorStop(1, t.bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H; if (y > 420 && y < 1500 && x > 140 && x < 940) continue; c.globalAlpha = .18 + R() * .3; c.translate(x, y); c.rotate((R() - .5) * 1.2); if (t.serif) { c.fillStyle = t.ac; c.font = `${30 + R() * 40}px Georgia`; c.textAlign = 'center'; c.fillText('✦', 0, 0); } else this.emoji(c, t.deco[i % t.deco.length], 0, 0, 70 + R() * 80); c.setTransform(1, 0, 0, 1, 0, 0); } c.restore();
+    c.globalAlpha = 1;
+    this.sello(c, 540, 150, 56, 'rgba(255,255,255,.18)', '#fff');
+    this.text(c, Store.cfg.nombre, 540, 262, { size: 36, weight: 600, color: 'rgba(255,255,255,.92)' });
+    if (t.serif) { c.strokeStyle = t.ac; c.lineWidth = 3; this.rr(c, 60, 60, W - 120, H - 120, 24); c.stroke(); }
+    c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30; this.emoji(c, t.e, 540, 520, 260); c.restore();
+    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18; c.shadowOffsetY = 4;
+    let y = this.text(c, st.titulo, 540, 790, { size: t.serif ? 92 : 104, weight: t.serif ? 400 : 900, color: '#fff', font: t.serif ? 'serif' : 'sans', maxW: 920, lh: 1.08, max: 3 });
+    c.restore();
+    const rows = t.sinFecha ? [] : this.infoRows(st);
+    if (rows.length) { const hgt = 50 + rows.length * 76; c.fillStyle = 'rgba(255,255,255,.92)'; this.rr(c, 120, y + 40, 840, hgt, 40); c.fill();
+      rows.forEach((r, i) => { this.emoji(c, r[0], 195, y + 98 + i * 76, 44); this.text(c, r[1], 240, y + 113 + i * 76, { size: 42, weight: 700, color: this.osc(t.bg[1], -10), align: 'left', maxW: 680, max: 1 }); }); y += hgt + 70; } else y += 50;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 12;
+    this.text(c, st.msg, 540, y + 30, { size: 44, weight: 500, color: '#fff', maxW: 860, lh: 1.35, max: this.cabe(y + 30, 44, 1.35) }); c.restore();
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, H - 360, W, 360);
+    this.firma(c, st, H - 290, { color: '#fff', sub: 'rgba(255,255,255,.8)', linea: t.ac, serif: t.serif });
+  },
+  hex(c) { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; },
+  osc(c, p) { const [r, g, b] = this.hex(c), f = v => Math.max(0, Math.min(255, Math.round(v + v * p / 100))); return `rgb(${f(r)},${f(g)},${f(b)})`; },
+  claro(c, a) { const [r, g, b] = this.hex(c), f = v => Math.round(v + (255 - v) * a); return `rgb(${f(r)},${f(g)},${f(b)})`; },
+  /* Copia reducida en JPEG para guardar (cuida el espacio del navegador) */
+  copia(cv) { const s = document.createElement('canvas'); s.width = 540; s.height = 960; s.getContext('2d').drawImage(cv, 0, 0, 540, 960); return s.toDataURL('image/jpeg', .86); },
+};
+
+Object.assign(S, { gen: null });
+const genDefault = (tipo = 'aviso', k) => { const t = (GEN.plantillas[tipo].find(p => p.k === k) || GEN.plantillas[tipo][0]);
+  return { tipo, k: t.k, titulo: t.t, msg: t.m, fecha: U.addDays(U.today(), 3), hora: tipo === 'junta' ? '19:00' : tipo === 'evento' ? '18:00' : '09:00', lugar: tipo === 'aviso' ? 'Áreas comunes' : 'Terraza Asadores', orden: tipo === 'junta' ? 'Lista de asistencia y quórum\nInforme de la mesa directiva\nEstado financiero\nAsuntos generales' : '', foto: null, firma: (GEN.firmas()[0] || {}).id, attach: null }; };
+
+Views.comunicados = el => {
+  const st = S.gen = S.gen || genDefault(), t = GEN.tpl(st);
+  const at = st.attach && (st.attach.tipo === 'evento' ? D().eventos.find(x => x.id === st.attach.id) : D().asambleas.find(x => x.id === st.attach.id));
+  el.innerHTML = `<div class="page-h"><div><h2>Comunicados e imágenes</h2><p>Elige el tipo y la plantilla; la imagen se diseña sola en tamaño historia de Instagram.</p></div></div>
+    ${at ? `<div class="alert alert-info mb">${ic('info')}<div>Estás creando la imagen para <b>${U.esc(at.titulo)}</b>. <a href="#" onclick="event.preventDefault();S.gen=null;App.refresh()">Empezar uno nuevo</a></div></div>` : ''}
+    <div class="gen">
+    <div class="card">
+      <div class="lbl mb">1. ¿Qué quieres crear?</div>
+      <div class="gen-tipos">${Object.entries(GEN.tipos).map(([k, x]) => `<button class="tema ${st.tipo === k ? 'on' : ''}" onclick="A.genTipo('${k}')" ${at ? 'disabled' : ''}><span class="ico-box" style="width:38px;height:38px">${ic(x.i)}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div>
+      <div class="lbl mt mb">2. Plantilla</div>
+      <div class="chips" style="flex-wrap:wrap">${GEN.plantillas[st.tipo].map(p => `<button class="chip ${p.k === st.k ? 'on' : ''}" onclick="A.genTpl('${p.k}')">${p.e ? p.e + ' ' : ''}${p.n}</button>`).join('')}</div>
+      <div class="lbl mt mb">3. Datos</div>
+      <div class="field"><label class="lbl" for="gn_t">Título</label><input type="text" id="gn_t" maxlength="70" value="${U.esc(st.titulo)}"></div>
+      ${t.sinFecha ? '' : `<div class="frow"><div class="field"><label class="lbl" for="gn_f">Fecha</label><input type="date" id="gn_f" value="${st.fecha}"></div><div class="field"><label class="lbl" for="gn_h">Hora</label><input type="time" id="gn_h" value="${st.hora}"></div></div>
+      <div class="field"><label class="lbl" for="gn_l">Lugar</label><input type="text" id="gn_l" maxlength="50" value="${U.esc(st.lugar)}"></div>`}
+      ${st.tipo === 'junta' ? `<div class="field"><label class="lbl" for="gn_o">Orden del día (uno por línea)</label><textarea id="gn_o">${U.esc(st.orden)}</textarea></div>` : ''}
+      <div class="field"><label class="lbl" for="gn_m">Mensaje</label><textarea id="gn_m" maxlength="260">${U.esc(st.msg)}</textarea></div>
+      ${t.foto ? `<div class="field">${Up.html('genFoto', { accept: 'image/*', label: 'Foto del objeto (opcional)' })}</div>` : ''}
+      <div class="field"><label class="lbl" for="gn_s">Firma</label><select id="gn_s">${GEN.firmas().map(f => `<option value="${f.id}" ${f.id === st.firma ? 'selected' : ''}>${U.esc(f.nombre)}${f.cargo ? ' · ' + U.esc(f.cargo) : ''}</option>`).join('')}</select></div>
+    </div>
+    <div class="gen-prev"><canvas id="gen_cv" width="1080" height="1920" aria-label="Vista previa"></canvas>
+      <div class="grid" style="gap:8px;margin-top:12px"><button class="btn btn-primary btn-block" onclick="A.genDescargar()">${ic('download')} Descargar imagen</button>
+      <button class="btn btn-block" onclick="A.genCompartir()">${ic('send')} Compartir</button>
+      <button class="btn btn-soft btn-block" onclick="A.genPublicar()">${ic('upload')} ${at ? 'Usar en ' + (st.attach.tipo === 'evento' ? 'este evento' : 'esta asamblea') : st.tipo === 'aviso' ? 'Publicar como aviso' : st.tipo === 'junta' ? 'Convocar y publicar' : 'Crear evento con esta imagen'}</button></div>
+      <p class="xs muted center mt-s">1080 × 1920 px · formato historia</p></div>
+    </div>`;
+  if (t.foto && st.foto) Up.set('genFoto', [st.foto]);
+  const leer = () => { const v = id => { const e = $('#' + id); return e ? e.value : undefined; };
+    Object.assign(st, { titulo: v('gn_t'), msg: v('gn_m'), firma: v('gn_s') }); ['fecha:gn_f', 'hora:gn_h', 'lugar:gn_l', 'orden:gn_o'].forEach(p => { const [k, id] = p.split(':'); if ($('#' + id)) st[k] = v(id); });
+    if (t.foto) { const f = Up.get('genFoto')[0]; if ((f && f.data) !== (st.foto && st.foto.data)) { st.foto = f || null; st._img = null; if (f) { const im = new Image(); im.onload = () => { st._img = im; A.genDraw(); }; im.src = f.data; } } } };
+  A.genDraw = () => { const cv = $('#gen_cv'); if (!cv) return; leer(); GEN.render(cv, st); };
+  $$('.gen input, .gen textarea, .gen select').forEach(i => { i.addEventListener('input', U.debounce(A.genDraw, 150)); i.addEventListener('change', A.genDraw); });
+  const obs = $('#upt_genFoto'); if (obs) new MutationObserver(A.genDraw).observe(obs, { childList: true });
+  if (t.foto && st.foto && !st._img) { const im = new Image(); im.onload = () => { st._img = im; A.genDraw(); }; im.src = st.foto.data; }
+  A.genDraw();
+};
+A.genTipo = k => { S.gen = genDefault(k); App.refresh(); };
+A.genTpl = k => { const st = S.gen, t = GEN.plantillas[st.tipo].find(p => p.k === k); A.genDraw && A.genDraw(); Object.assign(st, { k, titulo: t.t, msg: t.m }); if (st.tipo === 'junta' && !st.attach) st.lugar = st.lugar || 'Terraza Asadores'; App.refresh(); };
+A.genBlob = () => new Promise(res => { A.genDraw(); $('#gen_cv').toBlob(res, 'image/png'); });
+A.genNombre = () => `${S.gen.tipo}_${S.gen.k}_${U.today()}.png`;
+A.genDescargar = async () => { U.download(A.genNombre(), await A.genBlob()); UI.toast('Imagen descargada', 'ok'); };
+A.genCompartir = async () => {
+  const b = await A.genBlob(), f = new File([b], A.genNombre(), { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: S.gen.titulo }); } catch (e) { } }
+  else { U.download(A.genNombre(), b); UI.toast('Tu navegador no permite compartir directo: se descargó la imagen para que la envíes por WhatsApp o Instagram.'); }
+};
+A.genPublicar = async () => {
+  A.genDraw(); const st = S.gen, t = GEN.tpl(st), img = GEN.copia($('#gen_cv'));
+  const det = [st.fecha && !t.sinFecha ? GEN.fecha(st) : '', st.hora && !t.sinFecha ? st.hora + ' h' : '', st.lugar && !t.sinFecha ? st.lugar : ''].filter(Boolean).join(' · ');
+  if (st.attach) {
+    const o = st.attach.tipo === 'evento' ? D().eventos.find(x => x.id === st.attach.id) : D().asambleas.find(x => x.id === st.attach.id);
+    o.imagen = img; Log.add('Agregó imagen', o.titulo); if (Store.save()) { const a = st.attach; S.gen = null; location.hash = '#/eventos'; setTimeout(() => a.tipo === 'evento' ? A.evento(a.id) : A.asamblea(a.id), 120); UI.toast('Imagen guardada', 'ok'); } return;
+  }
+  if (st.tipo === 'aviso') {
+    if (!await UI.confirm('Se publicará en Noticias y avisos con esta imagen y se notificará a todos los vecinos.', { ok: 'Publicar' })) return;
+    D().noticias.unshift({ id: U.uid('nw'), titulo: st.titulo, texto: [st.msg, det].filter(Boolean).join('\n\n'), imagen: img, fecha: Date.now(), autorId: Auth.u.id, categoria: NCATS[t.cat] ? t.cat : Object.keys(NCATS)[0], fijada: false, urgente: ['agua', 'luz', 'seguridad'].includes(t.k), enterados: [], reacciones: { '👍': [], '❤️': [], '👏': [] } });
+    Notif.push('all', '📢 ' + st.titulo, det || st.msg.slice(0, 80), '#/noticias'); Log.add('Publicó aviso con imagen', st.titulo);
+    if (Store.save()) { S.gen = null; location.hash = '#/noticias'; UI.toast('Aviso publicado', 'ok'); }
+  } else if (st.tipo === 'junta') {
+    if (!st.fecha) return UI.toast('Indica la fecha', 'err');
+    if (!await UI.confirm('Se creará la convocatoria en Eventos y asambleas y se notificará a todos.', { ok: 'Convocar' })) return;
+    const a = { id: U.uid('a'), titulo: st.titulo, tipo: t.tipo, fecha: st.fecha, hora: st.hora, lugar: st.lugar, estado: 'convocada', ordenDia: st.orden.split('\n').map(x => x.trim()).filter(Boolean), acuerdos: [], acta: null, descripcion: st.msg, imagen: img };
+    D().asambleas.push(a); Notif.push('all', '📣 ' + st.titulo, det, '#/eventos'); Log.add('Convocó con imagen', st.titulo);
+    if (Store.save()) { S.gen = null; S.agF = ''; location.hash = '#/eventos'; setTimeout(() => A.asamblea(a.id), 120); UI.toast('Convocatoria publicada', 'ok'); }
+  } else {
+    if (!t.sinFecha && !st.fecha) return UI.toast('Indica la fecha', 'err');
+    if (!await UI.confirm('Se creará el evento en Eventos y asambleas con esta imagen y se notificará a todos.', { ok: 'Crear evento' })) return;
+    const e = { id: U.uid('ev'), titulo: st.titulo, fecha: st.fecha || U.today(), hora: st.hora || '18:00', lugar: st.lugar || '', emoji: t.e, descripcion: st.msg, imagen: img, asistentes: [] };
+    D().eventos.push(e); Notif.push('all', `${t.e} ${st.titulo}`, det, '#/eventos'); Log.add('Creó evento con imagen', st.titulo);
+    if (Store.save()) { S.gen = null; S.agF = ''; location.hash = '#/eventos'; setTimeout(() => A.evento(e.id), 120); UI.toast('Evento creado', 'ok'); }
+  }
+};
+/* Abrir el generador con los datos de un evento o asamblea existente */
+A.genPara = (tipo, id) => {
+  UI.closeAll();
+  if (tipo === 'evento') { const e = D().eventos.find(x => x.id === id); const t = GEN.plantillas.evento.find(p => p.e === e.emoji) || GEN.plantillas.evento[0];
+    S.gen = Object.assign(genDefault('evento', t.k), { titulo: e.titulo, msg: e.descripcion || t.m, fecha: e.fecha, hora: e.hora, lugar: e.lugar, attach: { tipo, id } }); }
+  else { const a = D().asambleas.find(x => x.id === id); const t = GEN.plantillas.junta.find(p => p.tipo === a.tipo) || GEN.plantillas.junta[0];
+    S.gen = Object.assign(genDefault('junta', t.k), { titulo: a.titulo, msg: a.descripcion || t.m, fecha: a.fecha, hora: a.hora, lugar: a.lugar, orden: a.ordenDia.join('\n'), attach: { tipo, id } }); }
+  location.hash = '#/comunicados';
+};
+
+/* ------------------------------ Ventana de evento ------------------------------ */
+A.evento = id => {
+  UI.closeAll(); const e = D().eventos.find(x => x.id === id); if (!e) return; const yo = e.asistentes.includes(Auth.u.id), fut = e.fecha >= U.today();
+  UI.modal({ title: U.esc(e.titulo), body: `<img class="ag-img" src="${e.imagen || PH.img(e.titulo, '#5aa874', '#2f6b45', e.emoji || '🎉', U.fDate(e.fecha, { day: 'numeric', month: 'long' }))}" alt="">
+    <div class="row mt mb"><span class="badge ag-tag" style="background:#dcefe2;color:#2f7d4f">${e.emoji || '🎉'} Evento</span>${fut ? '' : '<span class="badge">Ya pasó</span>'}</div>
+    <dl class="kv mb"><dt>Fecha</dt><dd>${U.fDateL(e.fecha)}</dd><dt>Hora</dt><dd>${e.hora} h</dd><dt>Lugar</dt><dd>${U.esc(e.lugar)}</dd><dt>Asistentes</dt><dd>${e.asistentes.length} confirmados</dd></dl>
+    ${e.descripcion ? `<p style="margin:0">${U.nl(e.descripcion)}</p>` : ''}`,
+    footer: `${Auth.admin ? `<button class="btn" onclick="A.genPara('evento','${e.id}')">${ic('camera', 'sm')} ${e.imagen ? 'Cambiar imagen' : 'Crear imagen'}</button>` : ''}${e.imagen ? `<button class="btn" onclick="Media.dl(Media.ref({name:'evento.jpg',type:'image/jpeg',data:D().eventos.find(x=>x.id==='${e.id}').imagen}))">${ic('download', 'sm')} Imagen</button>` : ''}${fut ? `<button class="btn ${yo ? 'btn-soft' : 'btn-primary'}" onclick="A.asistir('${e.id}');A.evento('${e.id}')">${yo ? '✓ Asistiré' : '¿Asistirás?'}</button>` : ''}` });
+};
+
 /* ------------------------------ Panel de administración ------------------------------ */
 /* ------------------------------ Administrar (centro de configuración) ------------------------------ */
 const ADM_SECS = [
@@ -3116,7 +3377,7 @@ const ROUTES = {
   finanzas: { t: 'Transparencia', v: Views.finanzas }, encuestas: { t: 'Encuestas', v: Views.encuestas }, asambleas: { t: 'Eventos y asambleas', v: (el, a) => { S.agF = 'as'; Views.eventos(el, a); } },
   eventos: { t: 'Eventos y asambleas', v: Views.eventos }, visitas: { t: 'Pase de visita', v: Views.visitas }, sugerencias: { t: 'Sugerencias', v: Views.sugerencias },
   perdidos: { t: 'Perdidos y encontrados', v: Views.perdidos }, notificaciones: { t: 'Notificaciones', v: Views.notificaciones }, perfil: { t: 'Mi perfil', v: Views.perfil }, mas: { t: 'Más', v: Views.mas },
-  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, informe: { t: 'Informe a vecinos', v: Views.informe, need: () => Auth.admin }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
+  pendientes: { t: 'Pendientes por validar', v: Views.pendientes, need: () => Auth.fin }, bitacora: { t: 'Bitácora', v: Views.bitacora, need: () => Auth.mgr }, informe: { t: 'Informe a vecinos', v: Views.informe, need: () => Auth.admin }, comunicados: { t: 'Comunicados e imágenes', v: Views.comunicados, need: () => Auth.admin }, admin: { t: 'Administrar', v: Views.admin, need: () => Auth.mgr },
 };
 
 /* ------------------------------ PWA básica (manifest e íconos generados) ------------------------------ */
